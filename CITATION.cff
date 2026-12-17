@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: fnirs-pipeline
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+license: MIT
+repository-code: 'https://github.com/christinahbr/fnirs-pipeline-public'
+authors:
+  - given-names: Christina
+    family-names: Huber
+    orcid: 'https://orcid.org/0009-0001-4729-6748'
+  - given-names: Ashley
+    family-names: Binnquist
+    orcid: 'https://orcid.org/0000-0001-7993-943X'
+  - given-names: Shannon
+    family-names: Burns
+    orcid: 'https://orcid.org/0000-0001-8953-2406'
+references:
+  - type: software
+    title: SCN fNIRS preprocessing pipeline (fNIRSpreProcessing)
+    authors:
+      - given-names: Ashley
+        family-names: Binnquist
+      - given-names: Shannon
+        family-names: Burns
+    repository-code: 'https://github.com/abinnquist/fNIRSpreProcessing'

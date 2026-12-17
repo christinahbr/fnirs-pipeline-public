@@ -1,0 +1,64 @@
+function [channelmask, QCoDvector] = testQCoD(QCoDthresh, suppressPlot, device, testsubjectpath)
+    if nargin < 3 || isempty(device), device = 1; end   % 1 = NIRx   
+%       plots the power spectral density graphs of the given test subject, 
+%       as well as the automatic bad channel detection to make sure your 
+%       chosen CoV threshold is performing as you want it to. Does NOT do any 
+%       other preprocessing, so channels might be saturated. It's
+%       recommended that you do this with several subject folders first
+%       before the full preprocessing job.
+
+%INPUTS: testsubjpath: relative path to one scan folder with all raw nirx files
+%        QCoDthresh: QCoD threshold to test out. The default threshold in
+%                   removeBadChannels comes from datasets/defaults.json (0.6 - 0.03 x sampling rate); [] = use it
+%        suppressPlot: 0 or 1. 0 to let plots happen, 1 to keep them from
+%                   coming up.
+%
+%        device: 1 = NIRScout/NIRSport1, 2 = .nirs, 3 = .snirf
+%        testsubjectpath: optional scan folder (default: choose in a dialog)
+%OUTPUTS: the channelmask and vector of QCoD values
+
+    if nargin < 4 || isempty(testsubjectpath), testsubjectpath = uigetdir('', 'Choose A Scan Folder of Subject to Test'); end
+    if device ==1
+        [d, ~, samprate] = extractNIRxData(testsubjectpath);
+    elseif device ==2
+        [d, samprate, ~, ~, ~, ~] = extractTechEnData(testsubjectpath);
+    else
+        [d, samprate, ~, ~, ~, ~] = snirfExtract(testsubjectpath);
+    end
+
+    numchannels = size(d,2)/2;
+    channelmask = ones(1,numchannels);
+    QCoDvector = nan(2,numchannels);
+    if isempty(QCoDthresh), QCoDthresh = qcodThreshold(pipelineParams(), samprate); end   % the pipeline's threshold (datasets/defaults.json)
+    
+    %check CoV of each channel
+    for c=1:numchannels
+        meand=d(:,c)-mean(d(:,c));
+        [psd1,~]=pwelch(meand,[],[],[],samprate);
+        psdquarters=round(length(psd1)/4);
+        Q1 = sum(psd1(1:psdquarters));
+        Q4 = sum(psd1(3*psdquarters+1:end));
+        QCoD = (Q1-Q4)/(Q1+Q4);
+        QCoDvector(1,c)=QCoD;
+         if QCoD<QCoDthresh
+             channelmask(1,c)=0;
+         end
+        meand=d(:,c+numchannels)-mean(d(:,c+numchannels));
+        [psd2,fs]=pwelch(meand,[],[],[],samprate);
+        Q1 = sum(psd2(1:psdquarters));
+        Q4 = sum(psd2(3*psdquarters+1:end));
+        QCoD = (Q1-Q4)/(Q1+Q4);
+        QCoDvector(2,c)=QCoD;
+        if QCoD<QCoDthresh
+            channelmask(1,c)=0;
+        end
+
+        if ~suppressPlot
+            figure()
+            plot(fs,psd1)
+            title(strcat('Channel- ', num2str(c)))
+            hold on
+            plot(fs,psd2, 'r')
+        end
+    end
+end

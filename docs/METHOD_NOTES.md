@@ -1,0 +1,48 @@
+# Method notes
+
+This document explains why some steps work the way they do. Every value named here is a setting in `datasets/defaults.json`; sources are in `PARAMETERS.md`.
+
+## Handling recording edges
+
+A filter has no data before the first sample or after the last, so the first and last stretch of a filtered recording are distorted. In a Monte Carlo test with white noise through this pipeline's default filter (300 runs), variance relative to the interior was 1.77 in the first 10 s, 1.27 at 10-20 s, 1.15 at 20-30 s and 1.06 at 30-40 s, then about 1. Real data with drift may take longer. Nastase et al. (2019) recommend removing the first 10 s of each epoch and warn that transients may last considerably longer. The lower the high-pass cutoff, the longer the transient.
+
+For ISC (inter-subject correlation) and partner-coupling analyses, I (CH) recommend this protocol:
+
+1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own: filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; `PARAMETERS.md` [45]).
+2. **No custom padding.** `filtfilt`'s default padding is used.
+3. **Trim at most 10 s** at each end of an analysis window (`isc.edgeSec`).
+4. **Report results at several trims**: the chosen trim, plus 0, 5 and 10 s (`isc.edgeTrimSensitivitySec`).
+5. **Repeat the analysis without windows that start within 10 s of the recording start** (`isc.nearStartExcludeSec`), and list the excluded scans.
+
+`toolbox/5_qualityControl/iscEdgeSensitivity.m` (group ISC), `dyadEdgeSensitivity.m` (partner coupling) and `edgeProtocolTrims.m` run items 1, 3, 4 and 5.
+
+## Motion detection (flags, not correction)
+
+`flagMotionWindows` marks samples where the optical density jumps, using Homer's detector (`hmrMotionArtifactByChannel`; Huppert et al., 2009). A jump is a change, within `tMotion` seconds, larger than `stdThresh` times the SD of the sample-to-sample difference, or larger than `ampThresh` in optical-density units. The `tMask` seconds around each jump are flagged too. The settings are in the `motionDetection` section of `datasets/defaults.json`. Flags are used for quality control, for sensitivity analyses and to tell targeted PCA where to work. Flagging itself corrects nothing.
+
+- **Thresholds.** The defaults (5 SD, 2 OD units, and 1 s for both tMotion and tMask) are the values inherited from preprocessingfNIRS and fNIRSpreProcessing, the two pipelines this toolbox grew out of. Homer3's documentation gives typical ranges of 0.1-0.5 s for tMotion, 0.5-1 s for tMask, 5-20 for the SD criterion and 0.01-0.3 for the amplitude criterion. An amplitude of 2 OD units is a roughly 7-fold change in intensity, so that criterion is rarely reached and detection is driven by the SD criterion. If you want the amplitude criterion to take effect, I (CH) suggest setting `motionDetection.ampThresh` within Homer's range.
+- **Detection runs on unfiltered optical density.** The thresholds are relative to the SD of the sample-to-sample difference. A low-pass filter shrinks that SD, so many more samples would cross the threshold after filtering.
+
+## Motion correction options
+
+Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since 2026-12-07; numbers are not accepted).
+
+- **Wavelet (`'wavelet'`, the default)**: removes wavelet coefficients beyond 1.5 × the interquartile range (db2; Molavi & Dumont, 2012).
+- **Targeted PCA (`'tpca'`)**: PCA on the motion segments in optical density (Yücel et al., 2014). Motion is detected on the same data, and each channel is corrected inside its own motion windows.
+- **Legacy PCA (3), removed**: it was kept only to reproduce old output. It runs on raw intensity and pools the motion segments of all channels. It then puts the corrected data back into each channel's own motion windows, using row positions in the pooled data. For a channel flagged in only some of the motion events, those positions point to the wrong rows.
+- **None (`'none'`)**: no motion-correction step. Short-channel and accelerometer regression still follow their own settings.
+
+- **Spatial PC filter (`'spatialPC'`)**: not a motion correction as such. It removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). It runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
+
+## Accelerometers and gyroscopes
+
+**The regression.** The regressors are every working sensor channel plus one motion-energy series per sensor (the norm of the first difference). They are z-scored, band-passed like the optical data, and reduced by PCA to at most 8 components (95% of the variance). They are fitted by ordinary least squares to each measurement (one channel at one wavelength) in optical density. This happens after the band-pass and before short-channel regression, so the short channels are cleaned of motion too. The regression is skipped when sensor data are missing, all zero or the wrong length, or with motion-correction options 1, 3 and 4; the reason is recorded in the output variable `auxInfo`. To turn it off, set the run option `useAux = false` (see `preprocessStudy`).
+
+**How NIRSport2 / Aurora files store the sensors** (Aurora 2023.9 and 2025.2):
+
+- Channel names are `ACCEL_X_1` ... `GYRO_Z_2`, `ACCEL_X` ... `GYRO_Z` with no set number (read as set 1), or the older `accelerometer_1_x`. Channels are matched by name.
+- One sensor set gives 6 channels and two give 12. With the accelerometer off (`use_accelerometer: false` in `*_config.json`), there are no sensor groups in the `.snirf` and a zero `aux` vector in the `.nirs`.
+- Recordings with two sets still report `ndevices: 1`. The two sets run on separate clocks of about 100 Hz.
+- The `.nirs` copy is resampled to the optical rate (samples × 4 × 3: accelerometer 1, gyroscope 1, accelerometer 2, gyroscope 2). Resampling smooths brief rotations, so the `.snirf` channels are used when present.
+
+**Sensors that are not working.** A set that is absent, constant or all NaN is ignored, which gives the same regressors as a recording with one set. A sensor that records only noise cannot be detected automatically, so check `<scan>_qc_aux.csv` and plot the sensors of scans that stand out.
