@@ -57,19 +57,28 @@ the [Reference](docs/REFERENCE.md) page.
    group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix the flagged problems. If you will cut
    analysis windows from triggers, also give the script a trigger spec. A trigger spec is a CSV file that says which triggers each scan should
    have and which windows to cut from them ([a one-line example](docs/TRIGGERS.md)).
-8. Run the preprocessing. Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows what
-   each pop-up asks, what the pop-up starts with, and what to choose on a first run. Pressing Cancel in any pop-up stops the run before
+8. Run the preprocessing. Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
+   question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
    anything is processed.
 
-   | Pop-up | What the pop-up asks | What the pop-up starts with | What to choose on a first run | When another choice can be useful |
-   |---|---|---|---|---|
-   | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. | A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix. |
-   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Running the pipeline](docs/RUNNING.md). | Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [How conservative or liberal the methods are](docs/METHOD_NOTES.md#how-conservative-or-liberal-the-methods-are). |
-   | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the cap has them. | Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels, so a scan without them stops the run instead of being processed without the regression. |
-   | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". | Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file. |
-   | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. | Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost. |
-   | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. | Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)). |
-   | Folder window | Where your data are | nothing | Pick the folder that holds all your data. | - |
+   | Pop-up | Question | Default | Suggested choice |
+   |---|---|---|---|
+   | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. |
+   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Running the pipeline](docs/RUNNING.md). |
+   | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the cap has them. |
+   | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". |
+   | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. |
+   | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
+   | Folder window | Where your data are | nothing | Pick the folder that holds all your data. |
+
+   When to choose something else:
+
+   - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
+   - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [How conservative or liberal the methods are](docs/METHOD_NOTES.md#how-conservative-or-liberal-the-methods-are).
+   - **Short channels:** Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels, so a scan without them stops the run instead of being processed without the regression.
+   - **Device:** Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file.
+   - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
+   - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).
 
 9. Check whether every scan was processed. The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
    and a table of every scan's status. A scan that fails is listed with its error, and the others are still processed.

@@ -5,10 +5,10 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 Each scan gives two `.mat` files (in `PreProcessedFiles/`, or `derivatives/fnirs-pipeline/` for BIDS with `desc-` names), which differ
 only in which channels are set to NaN:
 
-| File | Channels removed | Use |
+| File | Channels removed | Typical use |
 |---|---|---|
-| `_preprocessed` | none | Use this file to look at everything. |
-| `_preprocessed_nonoisych` | noisy channels (saturation, QCoD) | **This is usually the one to analyze.** |
+| `_preprocessed` | none | Inspecting every channel, including those the screen removed |
+| `_preprocessed_nonoisych` | noisy channels (saturation, QCoD) | Main analyses |
 
 Output made before 2026-12-02 also has a third file, `_preprocessed_nouncertainch`. This file came from a second channel check, inherited
 from Shannon Burns's code, that ran after motion correction and filtering. The check smoothed over jumps larger than 3 SD within 1 s and
