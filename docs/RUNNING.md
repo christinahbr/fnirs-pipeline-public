@@ -47,6 +47,8 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `subjectsPerGroup`, `scansPerSubject` | They give the design, which is checked against the folders before anything runs. | required |
 | `dataprefix` | Only folders starting with this prefix are data (nested layout). | `''` (every folder) |
 | `scanList` | Gives a CSV file or table of scans for any other organization. | none |
+| `layout` | Chooses how the data are organized: `'bids'`, `'folders'` (nested folders) or `'list'` (a scan list). With `'auto'`, a folder with `dataset_description.json` or `sub-*` folders is read as BIDS and any other folder as nested folders. Setting `scanList` selects `'list'`. See [Data organization](DATA_ORGANIZATION.md). | `'auto'` |
+| `groupColumn` | For BIDS with dyads or larger groups, names the column of `participants.tsv` that gives each subject's group. | `'group'` |
 | `device` | 0 detects the device, 1 is NIRScout / NIRSport1, 2 is `.nirs`, and 3 is `.snirf`. | 0 |
 | `motionCorr` | Names the method: `'wavelet'` (wavelet filtering), `'tpca'` (targeted PCA), `'baselineVolatility'`, `'spatialPC'` (spatial PC filter, which needs a probeInfo file and at least 3 long channels left after screening, with wide head coverage), `'cbsi'`, `'ssrOnly'` (short-channel regression only), or `'none'` (no motion-correction step; short-channel and accelerometer regression still run if they are on). The old PCA by channel was removed. Numbers are not accepted, because methods have been named since 2026-12-07. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
 | `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
@@ -57,6 +59,7 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `overwrite` | Redoes scans that already have output. | `false` |
 | `allowCountMismatch` | Processes the data even if the folders do not match the design. | `false` |
 | `folders` | Limits processing to these group / subject folders. | all |
+| `triggers` | Chooses which triggers go into the outputs. With `'auto'`, the corrected triggers from the trigger check (`triggers.csv` in `rawdir/trigger_check/`, or `rawdir/derivatives/trigger-check/` for BIDS) are used if that file exists. A path to a `triggers.csv` file uses that file, which needs its `trigger_report.csv` beside it. `'none'` uses the triggers in the raw files. With corrected triggers, the trigger matrix `s` matches `segments.csv`, and scans the trigger check did not cover keep the triggers in their raw files, with a warning. See [Checking triggers](TRIGGERS.md). | `'auto'` |
 | `trim`, `trimTimes`, `compInfo` | These are the trimming options (see [Trimming](#trimming)) and the compile options, kept from fNIRSpreProcessing. | no trim, no compile |
 
 A scan whose output file already exists is skipped when you rerun, so a run that stopped can simply be started again, and the new run continues
