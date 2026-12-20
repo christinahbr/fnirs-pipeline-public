@@ -14,7 +14,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 | A scan's status says `Recording too short` | The recording, after any trimming, is shorter than one cycle of the high-pass cutoff (125 s at 0.008 Hz), so the filter cannot be applied. Check that the file holds the full session. The rest of the run carries on. |
 | MATLAB exits with `Xvfb was unable to start` on a cluster node | MATLAB could not open a figure because the node lacks its display libraries. Preprocessing itself draws no figures. Run the plotting scripts (`plotCheck`, `practiceProcess`) on your own computer or a graphical login, and set the environment variable `FNIRS_TEST_NO_FIGURES=1` to run `test_smoke` without them. |
 | Very slow, or files not found, on Box | The files are only in the cloud. Make the folder available offline or copy the folder to your computer. |
-| Results differ from Homer3 | This is expected, mainly because of the extinction-coefficient table ([Requirements in detail](REFERENCE.md#requirements-in-detail); `docs/HOMER_COMPARISON.md`). Also make sure Homer2/3 are not ahead of this toolbox on the MATLAB path. |
+| Results differ from Homer3 | This is expected, mainly because of the extinction-coefficient table ([Requirements in detail](REFERENCE.md#requirements-in-detail); [Comparison with Homer3](HOMER_COMPARISON.md)). Also make sure Homer2/3 are not ahead of this toolbox on the MATLAB path. |
 | Compile fails on scan names | Avoid scan folder names like `scan_1`, `scan_2` (use `scan1`, `scan2`). fNIRSpreProcessing had the same rule. |
 | `pipelineParamsUsed` has no git commit | You ran a downloaded copy without git history. Clone the repo with git if you need the commit recorded. |
 

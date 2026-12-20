@@ -18,6 +18,13 @@ removed. That check does not separate the MATLAB version from the code.
 
 These bugs were fixed:
 
+> [!IMPORTANT]
+> Three of these bugs change results for data processed with the old code:
+>
+> - Short-channel regression did nothing before 2026-10-17.
+> - Multi-code NIRScout recordings have the wrong `s` (raw triggers).
+> - The spatial PC filter did not match its paper.
+
 | Problem in the old code | Now |
 |---|---|
 | Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so `hmrSSR` returned the data unchanged. Data preprocessed with short-channel regression before 2026-10-17 was not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
@@ -33,7 +40,7 @@ These bugs were fixed:
 | `.tri` onsets ignored a file clock that does not start at 0; `folderRename` could move a folder inside one with the target name; SNIRF stim arrays with as many triggers as columns could be read the wrong way round. | Onsets count from the first sample; `folderRename` stops before renaming anything; rising onsets settle the orientation in most of these cases. |
 | macOS `._` metadata files next to the data were mistaken for the real files (`._rec_probeInfo.mat` sorts first), so the scan failed. | Hidden files are ignored wherever the pipeline looks for data files. |
 | Wavelet correction crashed on a recording with fewer samples than data columns, and a very short recording with few channels finished as `processed` although the high-pass filter cannot be applied to so short a recording. | The crash is fixed, and a recording shorter than one cycle of the high-pass cutoff stops with "Recording too short". |
-| The spatial PC filter (`'spatialPC'`) did not match its paper (Zhang et al., 2016). The code used a nearly flat kernel (`exp(-r^2/50)` on a unit sphere, rather than sigma = 50 degrees of arc), filtered both wavelengths of optical density together, and swapped latitude and longitude. The filter was also skipped without a message when the scan had no `probeInfo` coordinates, while the output still said `motionCorr` 2. | The filter was rewritten from the paper and is applied to HbO and HbR separately after conversion, with sigma = 50 degrees (`motionCorrection.spatialPCSigmaDeg`), on active long channels only, and without the Mapping Toolbox. Without coordinates the filter stops with a clear error. Analyses that used code 2 without coordinates as "no correction" get the same result from code 7. |
+| The spatial PC filter (`'spatialPC'`) did not match its paper (Zhang et al., 2016). The code used a nearly flat kernel (`exp(-r^2/50)` on a unit sphere, rather than sigma = 50 degrees of arc), filtered both wavelengths of optical density together, and swapped latitude and longitude. The filter was also skipped without a message when the scan had no `probeInfo` coordinates, while the output still said `motionCorr` 2 (the old number for `'spatialPC'`). | The filter was rewritten from the paper and is applied to HbO and HbR separately after conversion, with sigma = 50 degrees (`motionCorrection.spatialPCSigmaDeg`), on active long channels only, and without the Mapping Toolbox. Without coordinates the filter stops with a clear error. Analyses that used the old code 2 without coordinates as "no correction" get the same result from `'none'` (the old code 7). |
 | The channel-loss check ran only when compile was also on, so turning on the check alone did nothing. | The check runs on its own and writes its two `.csv` reports. The data are compiled in memory for the check, and `_compile.mat` is saved only when compile is on. |
 | The channel-loss report only handled dyads, and compiling all channels (output choice 1) with the check on stopped with an error (no file name was set for that case). | The report covers groups of any size (a `Group` column instead of `Dyad` for groups larger than two) and has files for all three output choices. |
 | Compiling groups with more members than scans per member stopped with an error (scan folders were looked up by subject number), and with fewer groups than members per group the compiled arrays had extra all-NaN groups. | Scan folders are looked up by scan number, and the compiled arrays have one entry per group. |
@@ -56,7 +63,7 @@ These features were added:
 | Addition | Default |
 |---|---|
 | All settings are in `datasets/defaults.json` and are saved with every output, together with the code's git commit. | always on |
-| Accelerometer / gyroscope regression runs where the recording has that data (`docs/METHOD_NOTES.md`). | on when data exist |
+| Accelerometer / gyroscope regression runs where the recording has that data ([Method notes](METHOD_NOTES.md)). | on when data exist |
 | Motion flags come from the Homer motion detector at fNIRSpreProcessing's thresholds, run on unfiltered optical density. They are for quality control and sensitivity analyses only. | on (flags only) |
 | Each scan gets a quality report (`qcReport`), and the study gets a summary (`compileQCReports`). | on |
 | Targeted PCA motion correction (`'tpca'`) is a corrected version of the old PCA option, which was removed. | available, not used |
@@ -83,17 +90,17 @@ labs use.
 These methods were tested but not adopted: TDDR motion correction, scalp coupling index, removing the
 bandpass entirely, AR pre-whitening, and robust weighting (robust weighting is available as the option `isc.robust`, off by default).
 The old PCA option (`'legacyPCA'`) was removed, because the method changed the signal much more than the other methods and wrote corrected data
-back to the wrong rows (`docs/METHOD_NOTES.md`). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
+back to the wrong rows ([Method notes](METHOD_NOTES.md)). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
 
 **The auxiliary-inputs field was removed from the Study Info pop-up** on 2026-12-19, because accelerometers and gyroscopes are found from their channel names and the number no longer changes anything. Scripts can still pass `numaux` to `functionPreProc`, `manualPreProc.m` and `preprocessStudy`, where the value is ignored.
 
-**The uncertain-channel check was removed** on 2026-12-02. After correction and filtering, the old code replaced jumps larger than 3 SD
+**The uncertain-channel check was removed** on 2026-12-02. The check came from Shannon Burns's code. After correction and filtering, the old code replaced jumps larger than 3 SD
 within 1 s by linear interpolation and removed a channel whose HbO correlated less than about 0.92 with the result (`_nouncertainch`).
 The check was redundant. In my conversation data (220 scans, two bands), every channel the check flagged had already been removed by the
-noisy-channel screen, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. The check also has no
+noisy-channel screen, so `_nouncertainch` and `_nonoisych` always contained the same channels, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. The check also has no
 published precedent. The original code does not explain its threshold table, and Homer2 and Homer3 have no channel-level check after
 correction (they handle remaining motion by rejecting trials or segments). Choosing 3 for the compile output now stops with an error, and settings files
-that still contain `qa` give a warning and are otherwise read normally.
+that still contain `qa` give a warning and are otherwise read normally. The compile step picks files by name, so an old `_nouncertainch` file in a folder is ignored.
 
 ---
 

@@ -8,14 +8,25 @@ for BIDS). Raw files are never changed. The three files are:
 
 | File | Contents |
 |---|---|
-| `trigger_report.csv` | Has one row per scan, with the recording length, number of triggers, codes found, **flags** and details. |
-| `triggers.csv` | Has one row per trigger, with the code, label, time (s), sample, which occurrence of that code the trigger is, and the file the trigger came from. |
-| `segments.csv` | Has one row per segment you defined, with the start and end (s and samples), `ok` or `needs_review` with the reason, and empty `reviewer_ok` / `reviewer_notes` columns for the person who checks the segment. |
+| `trigger_report.csv` | One row per scan, with the recording length, number of triggers, codes found, **flags** and details. |
+| `triggers.csv` | One row per trigger, with the code, label, time (s), sample, which occurrence of that code the trigger is, and the file the trigger came from. |
+| `segments.csv` | One row per segment you defined, with the start and end (s and samples), `ok` or `needs_review` with the reason, and empty `reviewer_ok` / `reviewer_notes` columns for the person who checks the segment. |
 
-The flags are: `no_raw_files` (no recording the pipeline can read in that folder), `no_triggers`, `missing_trigger` and `extra_trigger` (against the expected count), `unexpected_code`, `close_together`
-(less than 1 s apart, often a double pulse), `same_sample_triggers`, `after_recording_end`, `files_disagree` (the trigger files of one
-recording do not match), `partner_mismatch` (hyperscanning partners whose trigger sequences or timing differ), `inconsistent_across_subjects` (a different number of triggers than
-in the other subjects' recordings of the same scan), and `manual_changes`.
+The flags are:
+
+| Flag | Meaning | Needs a spec |
+|---|---|---|
+| `no_raw_files` | No recording the pipeline can read in that folder | no |
+| `no_triggers` | The recording has no triggers | no |
+| `missing_trigger`, `extra_trigger` | Fewer or more triggers than the expected count | **yes** |
+| `unexpected_code` | A trigger code that the spec does not list | **yes** |
+| `close_together` | Triggers less than 1 s apart, often a double pulse | no |
+| `same_sample_triggers` | Two triggers on the same sample | no |
+| `after_recording_end` | A trigger after the recording ends | no |
+| `files_disagree` | The trigger files of one recording do not match | no |
+| `partner_mismatch` | Hyperscanning partners whose trigger sequences or timing differ | no |
+| `inconsistent_across_subjects` | A different number of triggers than in the other subjects' recordings of the same scan | no |
+| `manual_changes` | The manual-corrections file changed this scan's triggers | no (needs the manual-corrections file) |
 
 ```matlab
 out = triggerReport(struct('rawdir', '/path/to/data', 'subjectsPerGroup', 2, 'scansPerSubject', 3));   % report only
@@ -24,8 +35,7 @@ out = triggerReport(struct('rawdir', '/path/to/data', 'subjectsPerGroup', 2, 'sc
 ```
 
 The trigger check needs only what is required to find the scans, which is the data folder, the subjects per group and the scans per
-subject (plus the prefix, if you use one). With nothing else, the check reports every scan's triggers and the flags that need no expectations (`no_triggers`,
-`close_together`, `same_sample_triggers`, `after_recording_end`, `files_disagree`, `partner_mismatch`, `inconsistent_across_subjects`). Add a spec (described below) to
+subject (plus the prefix, if you use one). With nothing else, the check reports every scan's triggers and the flags marked "no" in the table. Add a spec (described below) to
 also check the expected codes and counts and to build `segments.csv`. Add a manual-corrections file (also below) to fix triggers.
 
 A recording gets the flag `inconsistent_across_subjects` when the recording has a different number of triggers of some code than most recordings
@@ -88,8 +98,10 @@ BIDS), the run uses that file in place of the triggers in the raw files, so `s` 
 and matches `segments.csv`. The run prints which trigger source was used, and each output records the source in `triggerSource`. A scan added after the trigger
 check keeps the triggers from its raw files, with a warning, until you run `triggerReport` again. To use the raw triggers instead,
 set the `preprocessStudy` option `triggers` to `'none'` in a script. To use a trigger check saved elsewhere, set `triggers` to the path
-of its `triggers.csv`. Run `triggerReport` again whenever you
-change the manual corrections.
+of its `triggers.csv`.
+
+> [!IMPORTANT]
+> Run `triggerReport` again whenever you change the manual corrections.
 
 ---
 

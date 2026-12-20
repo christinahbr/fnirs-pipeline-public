@@ -142,10 +142,15 @@ The rows and output for each design look like this:
 `2026-05-19_002.snirf` or `NIRS.wl1`).
 
 **The recording system is detected from the files.** You can also set the system yourself in the Device pop-up or with the `device` option,
-which numbers the file types. A folder with a `.nirs` file is read as device 2. A `.snirf` file beside the `.nirs` file then supplies the
-accelerometer data at their full sampling rate. A `.snirf` file alone is read as device 3. NIRScout / NIRSport1 raw files (`.hdr`,
-`.wl1`, `.wl2`) are device 1, which also needs the `*_probeInfo.mat` file. If a `digpts.txt` file is present, the pipeline uses that file to write
-channel MNI coordinates.
+which numbers the file types:
+
+| Files in the scan folder | Read as |
+|---|---|
+| NIRScout / NIRSport1 raw files (`.hdr`, `.wl1`, `.wl2`), plus the `*_probeInfo.mat` file | device 1 |
+| `.nirs` | device 2. A `.snirf` file beside the `.nirs` file supplies the accelerometer data at their full sampling rate. |
+| `.snirf` alone | device 3 |
+
+If a `digpts.txt` file is present, the pipeline uses that file to write channel MNI coordinates.
 
 **The folders are checked before anything is processed.** You tell the pipeline how many subjects are in each group and how many scans
 each subject has. If a group has the wrong number of subjects, or a subject has the wrong number of scans, the pipeline stops and lists every
@@ -164,6 +169,12 @@ None of these tools change your raw files, except `folderRename` when you tell `
 | `readTriggers` | Reads one scan's triggers, whatever the system, and is used by `triggerReport`. | `T = readTriggers('/path/to/scan_folder', 0)` returns a table of code, label, onset (s) and sample. The second argument is the device code, and 0 means detect the device from the files. |
 | `folderRename` | Adds the prefix to data folders that lack one (`PREFIX_<old name>`). Only folders are renamed, never files. | `folderRename(rawdir, 'IPC', hyperscan, multiscan)` lists the folders that would be renamed. Set `hyperscan` to 1 if the folders are grouped (dyads, triads) and 0 otherwise, and `multiscan` to 1 if subjects have several scan folders. Add `true` as a fifth argument to rename. You only need a prefix for the compile step or when the data folder also holds other folders. |
 | `countScans` | Counts the scans of each subject and is used by the compile step and `compileOnly`. | `countScans` is not run directly. |
+
+<details><summary><b>References</b></summary>
+
+- Luke R, et al. (2025). NIRS-BIDS: Brain Imaging Data Structure extended to near-infrared spectroscopy. *Scientific Data*. doi:10.1038/s41597-024-04136-9
+
+</details>
 
 ---
 

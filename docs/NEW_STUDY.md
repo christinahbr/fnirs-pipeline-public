@@ -30,7 +30,7 @@ stops the pipeline with an error that names the setting, instead of being silent
 control with your study's code. The path of the file and the settings the file produced are saved in every output
 (`pipelineParamsUsed.provenance.files`).
 
-To see every setting you can change, open `datasets/defaults.json`. `docs/PARAMETERS.md` says where each value comes from.
+To see every setting you can change, open `datasets/defaults.json`. [Parameters, options and sources](PARAMETERS.md) says where each value comes from.
 
 ## Settings and overrides
 

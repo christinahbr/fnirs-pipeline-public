@@ -40,8 +40,8 @@ the [Reference](docs/REFERENCE.md) page.
 
    </details>
 
-2. Download or clone this repo. If your data are in cloud storage (such as Box), make the data folder available offline or copy the folder to
-   your computer. The pipeline reads every file, and files that are only in the cloud slow the run down or make the run fail.
+2. Download or clone this repo. **If your data are in cloud storage (such as Box), make the data folder available offline or copy the folder to
+   your computer.** The pipeline reads every file, and files that are only in the cloud slow the run down or make the run fail.
 3. If you already have NIRx recordings, put each recording's folder (all the files the recording software wrote) at
    `DATA/SUBJECT/SCAN/`, or at `DATA/GROUP/SUBJECT/SCAN/` for dyads. See [Data organization](docs/DATA_ORGANIZATION.md) for details. The file
    names inside do not matter. [BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is also supported but optional.
@@ -114,14 +114,13 @@ as much of that as possible and converts light into hemoglobin. This pipeline ru
 7. Removes scalp signal in caps with short channels, when this step is turned on. Short channels (about 8 mm) see mostly the scalp,
    so their signal is regressed out of each nearby regular channel.
 8. Converts to hemoglobin with the modified Beer-Lambert law, giving oxyhemoglobin (HbO), deoxyhemoglobin (HbR) and their sum (HbT).
-9. Also z-scores each channel (scales each channel to mean 0, SD 1) in a separate copy. (A second channel check after correction, the
-   "uncertain channel" check, was removed on 2026-12-02; see [Using the outputs](docs/OUTPUTS.md).)
+9. Also z-scores each channel (scales each channel to mean 0, SD 1) in a separate copy.
 10. Saves two versions of each scan (one with all channels and one with noisy channels removed), a quality report, and the triggers
     as an `events.tsv`.
 
 </details>
 
-Every setting is in `datasets/defaults.json`, and `docs/PARAMETERS.md` gives the source of each value. To see these steps on one of
+Every setting is in `datasets/defaults.json`, and [Parameters, options and sources](docs/PARAMETERS.md) gives the source of each value. To see these steps on one of
 your own scans, run `toolbox/helperScripts/practiceProcess.m`.
 
 ## Pages
@@ -143,8 +142,9 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | [Glossary](docs/GLOSSARY.md) | Defines the terms used in this guide. |
 | [Reference](docs/REFERENCE.md) | Collects material for experts and for maintaining the code. |
 | [Bug fixes and changes](docs/CHANGES.md) | Lists the bug fixes, added features and removed options since the lab's earlier code. |
-
-`docs/PARAMETERS.md`, `docs/METHOD_NOTES.md` and `docs/HOMER_COMPARISON.md` give the sources for every setting, the reasons behind some steps and a comparison with Homer3.
+| [Parameters, options and sources](docs/PARAMETERS.md) | Gives the value and source of every setting. |
+| [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling, motion detection, motion correction and the accelerometer regression. |
+| [Comparison with Homer3](docs/HOMER_COMPARISON.md) | Compares the included Homer2 functions with Homer3, step by step. |
 
 ## Credit and license
 

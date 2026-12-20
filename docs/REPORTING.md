@@ -66,21 +66,26 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
     signal-to-noise ratio for HbO. Every output also holds HbR (`deoxy`, `z_deoxy`). If you report HbR results, say where, for example
     "Results for deoxyhemoglobin (HbR) are in the Supplement."
 
-Full references are in `docs/PARAMETERS.md`. The HbO sentence cites:
+<details><summary><b>References for the HbO sentence</b></summary>
+
+Full references for the other citations are in [Parameters, options and sources](PARAMETERS.md#references-all-checked-doi-resolved-on-crossref-unless-noted).
 
 - Strangman, G., Culver, J. P., Thompson, J. H., & Boas, D. A. (2002). A quantitative comparison of simultaneous BOLD fMRI and NIRS recordings during functional brain activation. *NeuroImage, 17*(2), 719-731. https://doi.org/10.1006/nimg.2002.1227
 - Cui, X., Bray, S., Bryant, D. M., Glover, G. H., & Reiss, A. L. (2011). A quantitative comparison of NIRS and fMRI across multiple cognitive tasks. *NeuroImage, 54*(4), 2808-2821. https://doi.org/10.1016/j.neuroimage.2010.10.069
 
- Report any setting you changed.
+</details>
 
-Two errors appear in published methods sections that describe this bad-channel screen, so check your wording against the code:
+Report any setting you changed.
 
-- The first error is the direction of the QCoD rule. A channel is excluded when its QCoD falls **below** the threshold (a low value
-  means a noise-like spectrum). Several methods sections say channels were removed when QCoD "exceeded" the cutoff, which is the
-  opposite of what the code does.
-- The second error is the 2-second clause. "2 s or more" belongs to the saturation check (a run of saturated or missing samples that
-  long). The QCoD screen has no duration, because QCoD is computed once over the whole recording. Some methods sections attach the 2 s to
-  the QCoD criterion.
+> [!CAUTION]
+> Two errors appear in published methods sections that describe this bad-channel screen, so check your wording against the code:
+>
+> - The first error is the direction of the QCoD rule. A channel is excluded when its QCoD falls **below** the threshold (a low value
+>   means a noise-like spectrum). Several methods sections say channels were removed when QCoD "exceeded" the cutoff, which is the
+>   opposite of what the code does.
+> - The second error is the 2-second clause. "2 s or more" belongs to the saturation check (a run of saturated or missing samples that
+>   long). The QCoD screen has no duration, because QCoD is computed once over the whole recording. Some methods sections attach the 2 s to
+>   the QCoD criterion.
 
 ---
 

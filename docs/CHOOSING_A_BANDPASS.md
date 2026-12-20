@@ -32,7 +32,7 @@ These points apply to any band:
 - **Mayer waves (~0.1 Hz) fall inside every band above** and cannot be removed by filtering. Short-separation regression is the tool for
   that kind of systemic signal (Yücel et al., 2021). Zhou et al. (2026) set the upper edge near 0.1 Hz partly for this reason.
 - **Filter the whole recording, then cut analysis windows**, and keep windows away from the recording's start and end. A filter's
-  start-up artifact lasts tens of seconds, longer for lower high-pass cutoffs (`docs/METHOD_NOTES.md`).
+  start-up artifact lasts tens of seconds, longer for lower high-pass cutoffs ([Method notes](METHOD_NOTES.md)).
 - **For a GLM**, the low-pass is usually higher (Yücel et al., 2021), and slow drift and serially correlated noise are better
   modeled in the regression than removed by filtering (Huppert, 2016; Barker et al., 2013).
 - **You can check a band on your own data.** Zhou et al. (2026) propose comparing synchrony in regular channels with synchrony in short
@@ -44,9 +44,8 @@ These points apply to any band:
 To use another band for a run, pass the band as an override (see [Settings and overrides](NEW_STUDY.md#settings-and-overrides)), for example
 `FNIRS_PARAM_OVERRIDES='{"bandpass":{"hz":[0.01,0.5]}}'`. The band is saved in every output file (`pipelineParamsUsed.bandpass.hz`).
 
-**References**
+<details><summary><b>References</b></summary>
 
-- Luke R, et al. (2025). NIRS-BIDS: Brain Imaging Data Structure extended to near-infrared spectroscopy. *Scientific Data*. doi:10.1038/s41597-024-04136-9 (data organization)
 - Barker JW, Aarabi A, Huppert TJ (2013). Autoregressive model based algorithm for correcting motion and serially correlated errors in fNIRS. *Biomedical Optics Express* 4(8):1366-1379. doi:10.1364/BOE.4.001366
 - Huppert TJ (2016). Commentary on the statistical properties of noise and its implication on general linear models in functional near-infrared spectroscopy. *Neurophotonics* 3(1):010401. doi:10.1117/1.NPh.3.1.010401
 - Lyu Y, Su Z, Neumann D, Meidenbauer KL, Leong YC (2024). Hostile attribution bias shapes neural synchrony in the left ventromedial prefrontal cortex during ambiguous social narratives. *Journal of Neuroscience* 44(9):e1252232024. doi:10.1523/JNEUROSCI.1252-23.2024
@@ -56,6 +55,8 @@ To use another band for a run, pass the band as an override (see [Settings and o
 - Somech N, et al. (2022). Functional near-infrared spectroscopy imaging of the prefrontal cortex during a naturalistic comedy movie. *Frontiers in Neuroscience* 16:913540. doi:10.3389/fnins.2022.913540
 - Yücel MA, et al. (2021). Best practices for fNIRS publications. *Neurophotonics* 8(1):012101. doi:10.1117/1.NPh.8.1.012101
 - Zhou X, Ng FFY, Wong PCM (2026). Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* 16:19400. doi:10.1038/s41598-026-50540-z
+
+</details>
 
 ---
 

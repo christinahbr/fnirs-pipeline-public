@@ -74,15 +74,22 @@ Wavelet motion correction is the slowest step of a run. Long recordings take not
 
 Trimming removes the beginning of a recording before anything else is done. Trimming only cuts the start, and the end is never trimmed. You
 choose a trimming option in the Trimming pop-up, or with the `trim` option in a script. The options are numbered in the order the pop-up lists them.
-Option 1 is no trim, 2 starts at the first trigger, 3 starts at the last trigger, 4 uses a start frame per scan from a `.mat` file holding
-`trimTimes`, and 5 does the same from a spreadsheet (one row per group or subject, one column per scan and subject, read by `trimConvert`).
+
+| Option | The processed recording starts at |
+|---|---|
+| 1 | the first sample (no trim) |
+| 2 | the first trigger |
+| 3 | the last trigger |
+| 4 | a start frame per scan from a `.mat` file holding `trimTimes` |
+| 5 | a start frame per scan from a spreadsheet (one row per group or subject, one column per scan and subject, read by `trimConvert`) |
+
 In options 4 and 5, a start of 0 means "do not trim this scan". An empty cell is an error for that scan, so a forgotten value is not
 silently ignored.
 
 **By default, nothing is trimmed.** I suggest not trimming to your analysis window. Instead, preprocess the full recording and cut
 windows afterwards. A filter needs data on both sides of each sample, so filtering works better on continuous data than on cut
 segments, especially for high-pass filters (Widmann et al., 2015). Filtering the whole recording keeps the filter's edge effects out of
-your windows (`docs/METHOD_NOTES.md`). Preprocessing the full recording also keeps every time on one clock with the raw files, `triggers.csv` and `segments.csv`.
+your windows ([Handling recording edges](METHOD_NOTES.md#handling-recording-edges)). Preprocessing the full recording also keeps every time on one clock with the raw files, `triggers.csv` and `segments.csv`.
 
 Trimming helps when the stretch before the task is unlike the rest of the recording. Several steps use the whole recording: the
 bad-channel screen (QCoD), the wavelet threshold, the PCA methods, the accelerometer regression and the z-scoring. A long stretch before
@@ -90,17 +97,18 @@ the task that is unlike the rest (the cap being adjusted, the participant moving
 recording left running for many minutes before the task) can change how the whole recording is cleaned and scaled. Trimming that stretch off keeps
 the stretch out of those calculations. Trimming can also save time when recordings start long before the task.
 
-**If you trim, leave at least 10 s before the first trigger.** Filter start-up effects last at least that long, and possibly
-considerably longer (Nastase et al., 2019; `docs/METHOD_NOTES.md`). The edge-handling protocol described in `docs/METHOD_NOTES.md` also
-keeps analysis windows at least 10 s from the recording's ends (setting `isc.edgeSec`). Options 2 and 3 cut exactly at a trigger, so
-the start-up effects fall on the first seconds of the task. I recommend option 4 or 5 instead, with a start some time before the first
-trigger.
+> [!TIP]
+> **If you trim, leave at least 10 s before the first trigger.** Filter start-up effects last at least that long, and possibly
+> considerably longer (Nastase et al., 2019; [Handling recording edges](METHOD_NOTES.md#handling-recording-edges)). The edge-handling protocol on that page also
+> keeps analysis windows at least 10 s from the recording's ends (setting `isc.edgeSec`). Options 2 and 3 cut exactly at a trigger, so
+> the start-up effects fall on the first seconds of the task. I recommend option 4 or 5 instead, with a start some time before the first
+> trigger.
 
 After trimming, `t`, `s` and the output `events.tsv` start at the new first sample, but `triggers.csv` and `segments.csv` are still on
 the clock of the raw recording. To cut windows, use `s` or the output `events.tsv`, or subtract the number of trimmed frames from the
 frames in `segments.csv`.
 
-**References**
+<details><summary><b>References</b></summary>
 
 - Nastase SA, Gazzola V, Hasson U, Keysers C (2019). Measuring shared responses across subjects using intersubject correlation. *Social Cognitive and Affective Neuroscience* 14(6):667-685. doi:10.1093/scan/nsz037
 - Widmann A, Schröger E, Maess B (2015). Digital filter design for electrophysiological data - a practical approach. *Journal of Neuroscience Methods* 250:34-46. doi:10.1016/j.jneumeth.2014.08.002
@@ -118,6 +126,8 @@ The helper scripts kept from fNIRSpreProcessing still work: `5_qualityControl/te
 `channelLossOnly.m` writes `QAreport_allsubj_channelskept.csv` (channels kept per subject and scan) and `QAreport_allch_channelskept.csv`
 (how many subjects kept each channel). The channel-loss check in the Compile data info pop-up counts the channels *removed* instead, in
 `QAreport_allsubj_cleanchannels.csv` and `QAreport_allchans_cleanchannels.csv` (`_allchannels` when all channels are compiled).
+
+</details>
 
 ---
 

@@ -1,12 +1,14 @@
 # Parameters, options and sources
 
+This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
+
 This list was compiled on 2026-10-29 from `datasets/defaults.json` (the authoritative list of values), from the code where each value is used, and from the docs in `docs/`. Every reference in the list at the end was checked against Crossref (authors, year, journal, DOI), PubMed, or the publisher or repository page. Where a value was checked against the paper's own text, the table says so. Where published studies used other values, they are listed for comparison.
 
 The last column uses four labels:
 
 - **Lab precedent** means the value comes from Shannon Burns's preprocessingfNIRS code (github.com/smburns47/preprocessingfNIRS) or from Ashley Binnquist's fNIRSpreProcessing. This toolbox grew out of those two pipelines and kept their values.
 - **Homer default** means the value is the default in the Homer2/Homer3 source code.
-- **Toolbox choice** means I chose the value for this repo. The reasons are in `docs/METHOD_NOTES.md`.
+- **Toolbox choice** means I chose the value for this repo. The reasons are in [Method notes](METHOD_NOTES.md).
 - **Published method** and **Published value** mean the method or value is taken from the paper cited in the Source column.
 
 Parameter names such as `badChannels.satlength_s` are the setting names in `datasets/defaults.json` (section, then key). A study's own overrides file can change any of them (see [Setting up a new study](NEW_STUDY.md)). The tables use these abbreviations: OD (optical density), SD (standard deviation), PCA (principal component analysis), SSR (short-separation, or short-channel, regression), OLS (ordinary least squares), ISC (inter-subject correlation) and QC (quality control).
@@ -29,11 +31,11 @@ computed once over the whole recording and has no duration, although some method
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | Detection algorithm | Homer `hmrMotionArtifactByChannel` | The detector flags samples where OD changes, within `tMotion_s`, by more than `stdThresh` times the SD of the sample-to-sample difference, or by more than `ampThresh`. The detector also flags `tMask_s` on either side of each hit. | Huppert et al. 2009 [1] (HomER). Homer3 [2]. | Published method. |
-| `motionDetection.stdThresh` | 5 | This is the SD multiple that counts as a jump. | Burns's code calls `hmrMotionArtifactByChannel(..., 1, 1, 5, 2)`. For comparison, Cooper et al. 2012 [3] give "SDThresh = 20, AMPThresh = 0.5, tMotion = 0.5 s, tMask = 2 s" (they used 12-20). In the same order (SD, AMP, tMotion, tMask), Brigadoi et al. 2014 [4] used 50 / 0.4 / 1 / 1, and the Homer3 defaults are 50 / 5 / 0.5 / 1. | Lab precedent. The value is lower than the published values listed. |
-| `motionDetection.ampThresh` | 2 (OD units) | This is the absolute OD jump that counts as motion. | Burns's code. For comparison, published values are 0.4 [4] and 0.5 [3], and the Homer3 wiki's typical range is 0.01-0.3. | Lab precedent. At 2 OD the criterion is effectively inactive (docs/METHOD_NOTES.md). |
-| `motionDetection.tMotion_s` | 1 s | This is the time window in which a jump is measured. | Burns's code. Brigadoi et al. 2014 [4] also used 1 s, and Cooper 2012 [3] used 0.5 s. | Lab precedent. Brigadoi 2014 used the same value, with different SD and AMP thresholds. |
-| `motionDetection.tMask_s` | 1 s | This is the margin flagged around each hit. | Burns's code. Brigadoi et al. 2014 [4] and the Homer3 default use the same value. | Lab precedent. The value matches Brigadoi 2014 and Homer3. |
-| `motionDetection.bandpassHz` | [] (detection on unfiltered OD) | This band-pass is applied to the OD before detection. An empty value means no filtering. | docs/METHOD_NOTES.md. | Toolbox choice. Filtering shrinks the SD that the threshold is relative to (docs/METHOD_NOTES.md). |
+| `motionDetection.stdThresh` | 5 | The SD multiple that counts as a jump. | Burns's code calls `hmrMotionArtifactByChannel(..., 1, 1, 5, 2)`. For comparison, Cooper et al. 2012 [3] give "SDThresh = 20, AMPThresh = 0.5, tMotion = 0.5 s, tMask = 2 s" (they used 12-20). In the same order (SD, AMP, tMotion, tMask), Brigadoi et al. 2014 [4] used 50 / 0.4 / 1 / 1, and the Homer3 defaults are 50 / 5 / 0.5 / 1. | Lab precedent. The value is lower than the published values listed. |
+| `motionDetection.ampThresh` | 2 (OD units) | The absolute OD jump that counts as motion. | Burns's code. For comparison, published values are 0.4 [4] and 0.5 [3], and the Homer3 wiki's typical range is 0.01-0.3. | Lab precedent. At 2 OD the criterion is effectively inactive ([Method notes](METHOD_NOTES.md)). |
+| `motionDetection.tMotion_s` | 1 s | The time window in which a jump is measured. | Burns's code. Brigadoi et al. 2014 [4] also used 1 s, and Cooper 2012 [3] used 0.5 s. | Lab precedent. Brigadoi 2014 used the same value, with different SD and AMP thresholds. |
+| `motionDetection.tMask_s` | 1 s | The margin flagged around each hit. | Burns's code. Brigadoi et al. 2014 [4] and the Homer3 default use the same value. | Lab precedent. The value matches Brigadoi 2014 and Homer3. |
+| `motionDetection.bandpassHz` | [] (detection on unfiltered OD) | This band-pass is applied to the OD before detection. An empty value means no filtering. | docs/METHOD_NOTES.md. | Toolbox choice. Filtering shrinks the SD that the threshold is relative to ([Method notes](METHOD_NOTES.md)). |
 
 ### Motion correction (`motionCorrection.method`, `fNIRSFilterPipeline.m`)
 Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up or as `motionCorrection.method`. Numbers are not accepted.
@@ -43,8 +45,8 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | `motionCorrection.method` | `'wavelet'` | This setting selects the motion-correction method by name (since 2026-12-07; `motionCorrMethod`). Numbers are not accepted. | - | Names make settings files and saved outputs readable, and removing a method cannot shift the others. |
 | `'baselineVolatility'`, baseline volatility correction | option | Within each flagged segment, the method rescales the data to the whole-channel SD and re-levels them to the preceding mean. The method then shifts the following data. | Burns's `BaselineVolatilityCorrection.m`. The file cites no paper. | Lab precedent. The method comes from Burns's code. |
 | `'spatialPC'`, spatial PC filter | option | The filter removes the spatially smoothed (global) part of the principal components of HbO and of HbR, using a Gaussian kernel on arc length. | Zhang, Noah & Hirsch 2016 [5], which builds on eigenvector-based spatial filtering (Zhang et al. 2005 [6]). | Published method. The filter needs channel coordinates (probeInfo) and wide head coverage. |
-| `motionCorrection.spatialPCSigmaDeg` | 50 | This is the width of that kernel, in degrees of arc. | Zhang, Noah & Hirsch 2016 [5]. They chose the value from pilot data. | Published value. |
-| `'legacyPCA'`, PCA by channel (legacy) | **removed** (choosing this method is an error) | The method ran PCA on stacked motion segments of raw intensity. | The approach came from Homer2 PCA [1]. | Removed. The lab implementation wrote corrected data back to the wrong rows and changed the signal much more than other methods did (docs/METHOD_NOTES.md). Use `'wavelet'` or `'tpca'` (targeted PCA) instead. |
+| `motionCorrection.spatialPCSigmaDeg` | 50 | The width of that kernel, in degrees of arc. | Zhang, Noah & Hirsch 2016 [5]. They chose the value from pilot data. | Published value. |
+| `'legacyPCA'`, PCA by channel (legacy) | **removed** (choosing this method is an error) | The method ran PCA on stacked motion segments of raw intensity. | The approach came from Homer2 PCA [1]. | Removed. The lab implementation wrote corrected data back to the wrong rows and changed the signal much more than other methods did ([Method notes](METHOD_NOTES.md)). Use `'wavelet'` or `'tpca'` (targeted PCA) instead. |
 | `'cbsi'`, CBSI | option, no parameters | CBSI uses the negative HbO-HbR correlation to remove motion. | Cui, Bray & Reiss 2010 [7]. The code header cites this paper. | Published method. CBSI has no free parameters. |
 | `'wavelet'` (**default**, `motionCorrection.method`) | db2, `waveletIQR` 1.5 | The method zeroes wavelet detail coefficients outside 1.5 x the interquartile range (IQR). | Molavi & Dumont 2012 [8]. The code header says the code "follows in part" this paper. Brigadoi 2014 [4] and Cooper 2012 [3] compared correction methods, and Brigadoi found wavelet best on real cognitive data. | Published method. The IQR multiple of 1.5 is the Homer2/Homer3 default (`hmrR_MotionCorrectWavelet`, "iqr: 1.50"; Tukey's outlier fence). Molavi & Dumont, Cooper 2012 and Brigadoi 2014 used a probability threshold α = 0.1 instead, and Brigadoi used db5. db2 is the Homer implementation's choice. |
 | `'ssrOnly'`, SSR only | option | This option runs short-channel regression without other correction. | See Short channels. | See Short channels. |
@@ -56,8 +58,8 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | `bandpass.hz` | [0.008, 0.2] Hz | A zero-phase band-pass is applied to OD (to concentration instead for `'baselineVolatility'` and `'cbsi'`). | Burns's code calls `hmrBandpassFilt(dod, samprate, 0.008, 0.2)`. For context, see Pinti et al. 2019 [11] and Yücel et al. 2021 [12]. | Lab precedent. For comparison, Pinti 2019's most common band is 0.01-0.5 Hz, and Yücel 2021 says the low-pass is "typically 0.5 Hz or higher" (GLM). |
-| `bandpass.alternativeBandsHz` | [0.005, 0.15]; [0.01, 0.5] | These are alternative bands. | The 0.01-0.5 Hz band comes from Pinti 2019 [11] (most common, 18.4%), Somech et al. 2022 [13], and Cooper 2012 / Brigadoi 2014 [3, 4]. The 0.005-0.15 Hz band comes from the fNIRS pipeline of the Computational Affective and Social Neuroscience Laboratory (PI: YC Leong), University of Chicago (https://mcnlab.uchicago.edu), and Lyu et al. 2024 [42] is a published study that used this band. | The 0.01-0.5 Hz band is common practice in the cited papers. The 0.005-0.15 Hz band is another lab's practice, and its low-pass sits below typical breathing rates. I suggest the 0.005-0.15 Hz band for conversation studies, especially without short channels, because breathing follows speaking turns and can line up between partners [43, 44]. |
-| `bandpass.highpassOrder` / `lowpassOrder` | 5 / 3 Butterworth, `filtfilt` | These are the filter orders. | Burns's `hmrBandpassFilt` hard-codes them. In Pinti 2019 [11], a 5th-order Butterworth performed comparably to a 1000th-order FIR. Yücel 2021 [12] uses a 3rd-order zero-phase Butterworth as its example and says to report type and order. Homer3 `hmrR_BandpassFilt` uses order 3. | Lab precedent. The orders are within those reported in the cited papers. |
+| `bandpass.alternativeBandsHz` | [0.005, 0.15]; [0.01, 0.5] | Alternative bands. | The 0.01-0.5 Hz band comes from Pinti 2019 [11] (most common, 18.4%), Somech et al. 2022 [13], and Cooper 2012 / Brigadoi 2014 [3, 4]. The 0.005-0.15 Hz band comes from the fNIRS pipeline of the Computational Affective and Social Neuroscience Laboratory (PI: YC Leong), University of Chicago (https://mcnlab.uchicago.edu), and Lyu et al. 2024 [42] is a published study that used this band. | The 0.01-0.5 Hz band is common practice in the cited papers. The 0.005-0.15 Hz band is another lab's practice, and its low-pass sits below typical breathing rates. I suggest the 0.005-0.15 Hz band for conversation studies, especially without short channels, because breathing follows speaking turns and can line up between partners [43, 44]. |
+| `bandpass.highpassOrder` / `lowpassOrder` | 5 / 3 Butterworth, `filtfilt` | The filter orders. | Burns's `hmrBandpassFilt` hard-codes them. In Pinti 2019 [11], a 5th-order Butterworth performed comparably to a 1000th-order FIR. Yücel 2021 [12] uses a 3rd-order zero-phase Butterworth as its example and says to report type and order. Homer3 `hmrR_BandpassFilt` uses order 3. | Lab precedent. The orders are within those reported in the cited papers. |
 | Band choice from data | `iscBandDiagnostic.m` | This diagnostic compares long- and short-channel ISC across frequencies, to help choose a band from the data. | Zhou, Ng & Wong 2026 [14]. | Published method, ported to this toolbox. |
 | `nyquistFraction` | 0.95 | This caps any filter's upper edge at 0.95 x the Nyquist frequency. The cap applies to the QC cardiac band and the ISC band diagnostic. | The cap is a numerical safeguard. | Toolbox choice. |
 
@@ -74,54 +76,57 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | Accelerometer regression (method) | on when the recording has accelerometer data (aux) and the motion correction works in OD (`'spatialPC'`, `'wavelet'`, `'ssrOnly'`, `'none'`, `'tpca'`) | The step builds regressors from the band-passed accelerometer and gyroscope channels plus a motion-energy series per sensor, reduces them with PCA, and removes them from the OD by OLS. | Related published approaches are Virtanen et al. 2011 [21] (accelerometer-based baseline correction), Metz et al. 2015 [22] (acceleration-based artifact removal) and von Lühmann et al. 2020 [23] (accelerometer as auxiliary regressors in GLM with tCCA). | Toolbox choice. This feature set, the PCA and the whole-series OLS were designed for this repo and differ from the cited procedures. The docs mark the status as "Tentative". |
-| `aux.maxComponents` | 8 | This is the maximum number of PCA components kept. | This repo. | Toolbox choice. |
-| `aux.varExplained` | 0.95 | This is the share of variance that PCA keeps. | This repo. | Toolbox choice. |
-| `aux.nativeDetrendSec` | 1 s | This is the moving-average window that removes gravity before accelerometer energy is computed at the native rate. | This repo. | Toolbox choice. |
+| `aux.maxComponents` | 8 | The maximum number of PCA components kept. | This repo. | Toolbox choice. |
+| `aux.varExplained` | 0.95 | The share of variance that PCA keeps. | This repo. | Toolbox choice. |
+| `aux.nativeDetrendSec` | 1 s | The moving-average window that removes gravity before accelerometer energy is computed at the native rate. | This repo. | Toolbox choice. |
 
 ### Hb conversion (`hmrOD2Conc`, `GetExtinctions`)
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | Modified Beer-Lambert law | in use | The law converts OD to HbO and HbR. | Delpy et al. 1988 [24]. Scholkmann et al. 2014 [25] is a review. | Published method. |
-| `ppf` | [6, 6] | This is the partial pathlength factor for each wavelength. | Burns's code (`ppf = [6 6]`). The Homer2 docstring says "Typical value is ~6 for each wavelength". Duncan et al. 1995 [26] and 1996 [27] report an adult-head DPF of about 6. Scholkmann & Wolf 2013 [28] give a wavelength- and age-dependent formula. The Homer3 default is ppf = 1 (`hmrR_OD2Conc`, "ppf: [1.0, 1.0]"). | Lab precedent. The value is consistent with measured adult DPFs of about 6 [26, 27]. The formula in [28] would give per-wavelength, age-specific values. |
-| Extinction coefficients | Gratzer/Kollias via Prahl (`GetExtinctions`) | These are the molar extinction coefficients for HbO and HbR. | Prahl, "Tabulated molar extinction coefficient for hemoglobin in water" [29] (data of W. B. Gratzer and N. Kollias; web compilation). Homer3 uses Wray et al. 1988 [30]. | This is the standard compilation [29]. Cite Prahl's page. |
+| `ppf` | [6, 6] | The partial pathlength factor for each wavelength. | Burns's code (`ppf = [6 6]`). The Homer2 docstring says "Typical value is ~6 for each wavelength". Duncan et al. 1995 [26] and 1996 [27] report an adult-head DPF of about 6. Scholkmann & Wolf 2013 [28] give a wavelength- and age-dependent formula. The Homer3 default is ppf = 1 (`hmrR_OD2Conc`, "ppf: [1.0, 1.0]"). | Lab precedent. The value is consistent with measured adult DPFs of about 6 [26, 27]. The formula in [28] would give per-wavelength, age-specific values. |
+| Extinction coefficients | Gratzer/Kollias via Prahl (`GetExtinctions`) | The molar extinction coefficients for HbO and HbR. | Prahl, "Tabulated molar extinction coefficient for hemoglobin in water" [29] (data of W. B. Gratzer and N. Kollias; web compilation). Homer3 uses Wray et al. 1988 [30]. | The standard compilation [29]. Cite Prahl's page. |
 | z-scoring | whole recording, per channel (`dnormed`, `z_*` outputs) | This standardizes each channel. | Burns's code (`dnormed = zscore(dconverted)`). | Lab precedent. |
 
 ### Quality control / QA
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | Scalp coupling index (QC report only) | computed, not used to reject | SCI is the correlation of the two wavelengths in the cardiac band. A well-coupled optode shows the heartbeat in both. | Pollonini et al. 2014 [31]; PHOEBE, Pollonini et al. 2016 [32]. | Published method. |
-| `qc.sciThresh` | 0.8 | This is the SCI pass mark in the report. | Hernandez & Pollonini 2020 (NIRSplot) [33] write, "Empirically, we established 0.8 as a reasonable threshold." Pollonini 2014 [31] used ≥ 0.75 (checked in the paper text). | The value matches NIRSplot [33]. |
-| `qc.cardiacBandHz` | [0.5, 2.4] Hz | This is the cardiac band used for SCI. | Pollonini 2014 [31] used 0.5-2.5 Hz (checked in text). The upper edge is lowered to 2.4 Hz to stay below Nyquist at 5.09 Hz. | The band follows Pollonini 2014, with the upper edge adapted. |
-| `qc.cardiacFilterOrder` | 3 | This is the Butterworth order for the cardiac band. | This repo. | Toolbox choice. The order was not checked against Pollonini 2014. |
+| `qc.sciThresh` | 0.8 | The SCI pass mark in the report. | Hernandez & Pollonini 2020 (NIRSplot) [33] write, "Empirically, we established 0.8 as a reasonable threshold." Pollonini 2014 [31] used ≥ 0.75 (checked in the paper text). | The value matches NIRSplot [33]. |
+| `qc.cardiacBandHz` | [0.5, 2.4] Hz | The cardiac band used for SCI. | Pollonini 2014 [31] used 0.5-2.5 Hz (checked in text). The upper edge is lowered to 2.4 Hz to stay below Nyquist at 5.09 Hz. | The band follows Pollonini 2014, with the upper edge adapted. |
+| `qc.cardiacFilterOrder` | 3 | The Butterworth order for the cardiac band. | This repo. | Toolbox choice. The order was not checked against Pollonini 2014. |
 | `qc.suspectFraction` | 0.01 | An aux channel is marked "suspect" if more than 1% of its samples are NaN or clipped. | This repo. | Toolbox choice. |
-| `qc.motionZ` | 5 | This is the robust-z threshold on aux motion energy for the report. | This repo. | Toolbox choice. |
+| `qc.motionZ` | 5 | The robust-z threshold on aux motion energy for the report. | This repo. | Toolbox choice. |
 | Channel-rejection levels: none / noisy | two output files (`_preprocessed`, `_nonoisych`) | Noisy channels fail the `removeBadChannels` screen (saturation or QCoD). A third level (noisy + "uncertain", `_nouncertainch`, from Burns's `qualityAssessment.m` with `qa.method` "corr" and `qa.corrThresh` 0.1, a correlation cut of r ≥ 0.92) was removed on 2026-12-02, because the third level removed no channel beyond the noisy screen in my conversation data and has no published precedent. Settings files that still contain `qa` give a warning, and the block is ignored. | Burns's code. | Lab precedent. |
 
 ### ISC analysis settings (`iscBandDiagnostic`, `iscEdgeSensitivity`, `dyadEdgeSensitivity`, `motionCensorMask`, `iscCensored`)
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | ISC statistic | leave-one-out Pearson, Fisher-z averaged, circular-shift null | This gives group ISC and its significance. | Nastase et al. 2019 [34]. Leave-one-out ISC follows Lerner et al. 2011 [35], and nonparametric ISC inference follows Chen et al. 2016 [36]. Somech et al. 2022 [13] used a circular-shift null in fNIRS ISC. Kauppi et al. 2010 [37] is commonly credited with the circular-shift resampling test (not checked directly). | Published method. |
-| `isc.nPerm` | 500 | This is the number of circular shifts in the null distribution. | This repo. For comparison, Somech 2022 used 10,000. | Toolbox choice. With 500 shifts, the p resolution is about 0.002. |
-| `isc.filterOrder` | 3 | This is the Butterworth order in the band diagnostic. | This repo. The order matches the Yücel 2021 [12] example. | Toolbox choice. |
+| `isc.nPerm` | 500 | The number of circular shifts in the null distribution. | This repo. For comparison, Somech 2022 used 10,000. | Toolbox choice. With 500 shifts, the p resolution is about 0.002. |
+| `isc.filterOrder` | 3 | The Butterworth order in the band diagnostic. | This repo. The order matches the Yücel 2021 [12] example. | Toolbox choice. |
 | `isc.minValid` | 0.5 | A subject or channel must be at least 50% valid in a segment. | This repo. | Toolbox choice. |
 | `isc.robust` | false | When true, the ISC tools use AnalyzIR's robust correlation (`robustCorr`). Samples that are outliers in either signal are down-weighted in both, so a few large motion artifacts cannot drive the correlation. | `robustCorr` was ported exactly from AnalyzIR `nirs.math.robust_corrcoef2` (used by its `ar_corr` connectivity), after Shevlyakov & Smirnov (2011); see Santosa et al. 2017 [38]. | The robust correlation is off by default because in adult video-viewing and conversation data (including talking segments) the robust version moved ISC by about .001-.002, and per-dyad results correlated 1.00 with plain ISC. The robust correlation is likely to matter more with frequent large motion (infants, young children). Use the robust version as a sensitivity analysis. |
 | `isc.motionCensor.enabled` | false | This optional sensitivity analysis leaves out samples flagged as motion (`motionFlags`) before computing ISC (`motionCensorMask`, `iscCensored`). Censoring is off by default, and the pipeline itself never applies censoring. | This repo. No established censoring standard for fNIRS ISC is known, and the flags use the motion-detection settings above. | Toolbox choice, for sensitivity analysis only. |
 | `isc.motionCensor.union` | "partners" | A sample of a channel is censored if the sample is flagged for any partner, so both partners' correlation uses the same samples. This is the only rule implemented. A channel's censored ISC is NaN when fewer than `isc.minValid` of the window's samples are left. | This repo. | Toolbox choice. |
-| `isc.seed` | 1 | This is the random-number-generator (RNG) seed. | A fixed seed makes results reproducible. | Toolbox choice. |
+| `isc.seed` | 1 | The random-number-generator (RNG) seed. | A fixed seed makes results reproducible. | Toolbox choice. |
 | Robust weighting, AR pre-whitening (not adopted) | - | - | Santosa et al. 2017 [38], 2018 [39] (AnalyzIR). Barker et al. 2013 [40]; Huppert 2016 [41]. | - |
 
 ### Edge handling and trimming
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | Filter whole scan, then cut | rule | This rule keeps the filter's start-up distortion (transient) out of analysis windows. | docs/METHOD_NOTES.md. | Toolbox choice. The rule is based on the simulation in docs/METHOD_NOTES.md. |
-| `isc.edgeSec` | 10 s (cap) | This is the trim at each end of an analysis window. | Nastase 2019 [34] recommends dropping the first 10 s of an epoch (fMRI). AnalyzIR's `Hyperscanning` default is `ignore = 10` (software default). | This is my choice. The 10 s value matches Nastase's recommendation and the AnalyzIR default. |
-| `isc.edgeTrimSensitivitySec` | [0, 5, 10] | These are the trims used for sensitivity analysis. | This repo (docs/METHOD_NOTES.md). | Toolbox choice. |
-| `isc.nearStartExcludeSec` | 10 s | A sensitivity analysis drops windows that start within 10 s of the recording start. | This repo (docs/METHOD_NOTES.md). | Toolbox choice. |
+| `isc.edgeSec` | 10 s (cap) | The trim at each end of an analysis window. | Nastase 2019 [34] recommends dropping the first 10 s of an epoch (fMRI). AnalyzIR's `Hyperscanning` default is `ignore = 10` (software default). | This is my choice. The 10 s value matches Nastase's recommendation and the AnalyzIR default. |
+| `isc.edgeTrimSensitivitySec` | [0, 5, 10] | The trims used for sensitivity analysis. | This repo ([Method notes](METHOD_NOTES.md)). | Toolbox choice. |
+| `isc.nearStartExcludeSec` | 10 s | A sensitivity analysis drops windows that start within 10 s of the recording start. | This repo ([Method notes](METHOD_NOTES.md)). | Toolbox choice. |
 | Trim before preprocessing (options: none / first trigger / last trigger / start frames from a .mat file / start frames from a spreadsheet) | user option (`trimData.m`) | This option cuts the start of the recording. | fNIRSpreProcessing. | Lab precedent. The README recommends processing the full recording and not trimming. |
 | Short-channel setting `shortChannels` (pop-up or run option) / `ssr.doSSR` "auto" | pop-up default | Short channels are regressed out when the probe has them. | Sources for short-channel regression are [12, 15, 17]. | Toolbox choice. The method itself is published. |
-| Trigger check `closeSec`, `partnerTolSec`, `matchTolSec` | 1 s each | These are the flag thresholds in `triggerReport`. | This repo. | Toolbox choice. The check only sets flags, and no data are changed. |
+| Trigger check `closeSec`, `partnerTolSec`, `matchTolSec` | 1 s each | The flag thresholds in `triggerReport`. | This repo. | Toolbox choice. The check only sets flags, and no data are changed. |
 
 ## References (all checked; DOI resolved on Crossref unless noted)
+
+<details><summary><b>Show all 50 references</b></summary>
+
 1. Huppert, T. J., Diamond, S. G., Franceschini, M. A., & Boas, D. A. (2009). HomER: a review of time-series analysis methods for near-infrared spectroscopy of the brain. *Applied Optics, 48*(10), D280-D298. https://doi.org/10.1364/AO.48.00D280
 2. Homer3 (software). BUNPC, Boston University Neurophotonics Center. https://github.com/BUNPC/Homer3 (software; defaults quoted from `FuncRegistry/UserFunctions/*.m`, checked 2026-10-29).
 3. Cooper, R. J., Selb, J., Gagnon, L., Phillip, D., Schytz, H. W., Iversen, H. K., Ashina, M., & Boas, D. A. (2012). A systematic comparison of motion artifact correction techniques for functional near-infrared spectroscopy. *Frontiers in Neuroscience, 6*, 147. https://doi.org/10.3389/fnins.2012.00147
@@ -174,6 +179,8 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 50. Scholkmann, F., Gerber, U., Wolf, M., & Wolf, U. (2013). End-tidal CO2: An important parameter for a correct interpretation in functional brain studies using speech tasks. *NeuroImage, 66*, 71-79. https://doi.org/10.1016/j.neuroimage.2012.10.025
 
 The software sources are preprocessingfNIRS (S. Burns), https://github.com/smburns47/preprocessingfNIRS; fNIRSpreProcessing (A. Binnquist), https://github.com/abinnquist/fNIRSpreProcessing; and inpaint_nans (J. D'Errico), MATLAB File Exchange.
+
+</details>
 
 ---
 

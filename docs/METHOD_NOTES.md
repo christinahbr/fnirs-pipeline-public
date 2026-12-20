@@ -1,6 +1,8 @@
 # Method notes
 
-This document explains why some steps work the way they do. Every value named here is a setting in `datasets/defaults.json`; sources are in `PARAMETERS.md`.
+This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
+
+This document explains why some steps work the way they do. Every value named here is a setting in `datasets/defaults.json`; sources are in [Parameters, options and sources](PARAMETERS.md).
 
 ## Handling recording edges
 
@@ -8,7 +10,7 @@ A filter has no data before the first sample or after the last, so the first and
 
 For ISC (inter-subject correlation) and partner-coupling analyses, I recommend this protocol:
 
-1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own, because filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; `PARAMETERS.md` [45]).
+1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own, because filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; [Parameters, options and sources](PARAMETERS.md) [45]).
 2. **Do not add custom padding.** `filtfilt`'s default padding is used.
 3. **Trim at most 10 s** at each end of an analysis window (`isc.edgeSec`).
 4. **Report results at several trims.** Use the chosen trim plus 0, 5 and 10 s (`isc.edgeTrimSensitivitySec`).
@@ -31,7 +33,6 @@ Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since
 - **Targeted PCA (`'tpca'`)** runs PCA on the motion segments in optical density (Yücel et al., 2014). Motion is detected on the same data, and each channel is corrected inside its own motion windows.
 - **Legacy PCA (`'legacyPCA'`)** has been removed. Legacy PCA was kept only to reproduce old output. The method runs on raw intensity, pools the motion segments of all channels, and then puts the corrected data back into each channel's own motion windows, using row positions in the pooled data. For a channel flagged in only some of the motion events, those positions point to the wrong rows.
 - **None (`'none'`)** skips the motion-correction step. Short-channel and accelerometer regression still follow their own settings.
-
 - **Spatial PC filter (`'spatialPC'`)** is not a motion correction as such. The filter removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). The filter runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
 
 ### How conservative or liberal the methods are

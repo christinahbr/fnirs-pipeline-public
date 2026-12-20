@@ -14,15 +14,17 @@ regressed out of the long channels (short-separation regression).
 studies that record them (Yücel et al., 2021). Caps without short channels are processed without short-channel regression, and
 `ssrInfo` says why.
 
-**Check that the short-channel optodes were attached.** The pipeline decides which channels are short from the montage (probe) file
-selected in the recording software, not from what was on the cap. If a montage with short channels is selected, the recording contains
-data for the short channels even when no short-channel optodes were attached. This happened in one of my datasets. The short channels
-were not used, and the signals recorded for them were spurious, the result of how the detector that serves the short channels was
-handled. Regressing the long channels on signals like these removes something unrelated to the scalp. So when short-channel
-regression is on by default (`"auto"`), the run prints a notice after the first scan. The notice lists the short channels the montage
-defines and the ones being regressed out, and asks you to confirm the optodes were attached. If they were not, stop the run and set
-`"ssr": {"doSSR": false}` in your study's overrides file. Setting `"doSSR": true` records that they were attached, and the notice is
-not shown.
+> [!WARNING]
+> **Check that the short-channel optodes were attached.** The pipeline decides which channels are short from the montage (probe) file
+> selected in the recording software, not from what was on the cap. If a montage with short channels is selected, the recording contains
+> data for the short channels even when no short-channel optodes were attached. This happened in one of my datasets. The short channels
+> were not used, and the signals recorded for them were spurious, the result of how the detector that serves the short channels was
+> handled. Regressing the long channels on signals like these removes something unrelated to the scalp. So when short-channel
+> regression is on by default (`"auto"`), the run prints a notice after the first scan. The notice lists the short channels the montage
+> defines and the ones being regressed out, and asks you to confirm the optodes were attached.
+>
+> - **Not attached:** stop the run and set `"ssr": {"doSSR": false}` in your study's overrides file.
+> - **Attached:** set `"doSSR": true` to record that they were, and the notice is not shown.
 
 At the end of the run, `short_channel_summary.csv` (in the output folder) lists every short channel across scans, with the share of scans
 in which the short channel passed the channel screen, its median scalp-coupling index (heartbeat), and its median light level relative to the long
@@ -76,7 +78,7 @@ channels uncorrected instead. The short channel each long channel used, and its 
 montage. With sparse short channels, most long channels are more than 15 mm from any short channel even when all of them are good.
 
 **Accelerometers and gyroscopes** (NIRSport2) are used automatically whenever the recording has them, to regress motion out of the
-signal (`docs/METHOD_NOTES.md`). You do not need to enter them as auxiliary inputs.
+signal ([Method notes](METHOD_NOTES.md)). You do not need to enter them as auxiliary inputs.
 
 - Each sensor set is one accelerometer plus one gyroscope (x, y, z, about 100 Hz). Recordings contain one set or two (named `_1` and
   `_2`). In every NIRSport2 recording the pipeline was tested on, the file lists only one device even when two sensor sets were

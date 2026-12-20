@@ -14,13 +14,16 @@ density and to concentration, bandpass, motion detection, wavelet / PCA / CBSI m
 extinction-coefficient table), together with `inpaint_nans` (John D'Errico) and the wavelet file `db2.mat`. A script that lists every
 function the toolbox calls found none that is missing, so no separate Homer2 installation is needed. Homer3 used to be required
 for `.snirf` files. Since 2026-10-29, `.snirf` files are read directly with MATLAB's own HDF5 functions, so Homer3 is not needed
-either. If you do have Homer2 or Homer3 on your MATLAB path, put this toolbox **after** them or leave them off. Homer3 has files with
-the same names (for example `GetExtinctions.m`), and whichever copy comes first on the path is the one MATLAB runs.
+either.
+
+> [!WARNING]
+> If you do have Homer2 or Homer3 on your MATLAB path, put this toolbox **after** them or leave them off. Homer3 has files with
+> the same names (for example `GetExtinctions.m`), and whichever copy comes first on the path is the one MATLAB runs.
 
 **Results will not exactly match Homer3.** One difference matters. This toolbox converts to HbO/HbR with a different default
 extinction-coefficient table than Homer3 (Gratzer / Kollias, from Prahl's compilation, rather than Wray et al., 1988). At 760/850 nm the
 conversion weights differ by 2-5%, so results won't exactly match Homer3's. I kept this table because fNIRSpreProcessing has always
-used this table. The other differences, step by step, are in `docs/HOMER_COMPARISON.md`.
+used this table. The other differences, step by step, are in [Comparison with Homer3](HOMER_COMPARISON.md).
 
 ### Recordings the pipeline was tested on
 
@@ -47,15 +50,18 @@ mean and no step uses absolute intensity. Only the mean intensity in the quality
 
 ## Removed scripts
 
-These fNIRSpreProcessing scripts were removed on 2026-10-30. `prePREprocessing.m` was replaced by `checkStudy.m`. `triggerCheck.m`,
-`triggerChangeManual.m` and `triggerDuplicate.m` were replaced by `triggerReport`, which reports the triggers of every scan.
-Corrections, including copying a trigger that a partner's file has, now go in the manual-corrections file instead of being written
-into the raw files. `reOrganizeFolders.m` was removed because a scan list (layout 3 in [Data organization](DATA_ORGANIZATION.md)) handles
-any folder organization without moving data. `reduceMagChans.m`, which divided unusually large channels by a fixed factor, and `postReduction.m`, its comparison script, were also removed.
+These fNIRSpreProcessing scripts were removed on 2026-10-30:
+
+| Removed script | Replaced by |
+|---|---|
+| `prePREprocessing.m` | `checkStudy.m` |
+| `triggerCheck.m`, `triggerChangeManual.m`, `triggerDuplicate.m` | `triggerReport`, which reports the triggers of every scan. Corrections, including copying a trigger that a partner's file has, now go in the manual-corrections file instead of being written into the raw files. |
+| `reOrganizeFolders.m` | A scan list (layout 3 in [Data organization](DATA_ORGANIZATION.md)), which handles any folder organization without moving data |
+| `reduceMagChans.m` (divided unusually large channels by a fixed factor) and `postReduction.m` (its comparison script) | Nothing |
 
 ## Parameters and their sources
 
-Every setting and option is listed in **`docs/PARAMETERS.md`** with its value, what the setting does, the papers that describe the method or use a
+Every setting and option is listed in **[Parameters, options and sources](PARAMETERS.md)** with its value, what the setting does, the papers that describe the method or use a
 comparable value, and where the value in this toolbox comes from. The 41 references were checked against Crossref, PubMed or the
 publisher. In short, the values come from four kinds of sources:
 
@@ -69,7 +75,7 @@ publisher. In short, the values come from four kinds of sources:
   threshold, the 2 s saturation rule, the motion thresholds 5 / 2 / 1 s / 1 s (standard deviations / optical-density units / time window / mask; for comparison, Cooper et al., 2012, used 20 / 0.5 / 0.5 / 2 and
   Brigadoi et al., 2014, used 50 / 0.4 / 1 / 1), the 0.008-0.2 Hz band and filter orders, the partial pathlength factor [6 6] (consistent
   with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited and was removed on 2026-12-02.
-- **This toolbox's own choices** (reasons in `docs/METHOD_NOTES.md`) are the accelerometer regression design, the edge-handling
+- **This toolbox's own choices** (reasons in [Method notes](METHOD_NOTES.md)) are the accelerometer regression design, the edge-handling
   protocol, and the ISC permutation count.
 
 Report the values you used. `pipelineParamsUsed` in each output file has all of them.
@@ -104,18 +110,23 @@ tests/                   checks that run on synthetic data; run them after chang
 
 ## Tests
 
-Run these from `tests/` after any change to `toolbox/`. All run on synthetic data: `test_params` (settings load correctly and no value is
-typed into toolbox code), `test_designs` (every folder layout, the count check, trim times, compile), `test_formats` (probe units, short
-channels, `.snirf` orientation), `test_triggers` (both trigger encodings, flags, manual corrections, segments), `test_layouts` (BIDS, scan
-lists, corrected triggers), `test_ssr`, `test_spatial_pc`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`,
-`test_isc_band` and `test_edge_sensitivity`. `test_smoke` runs everything end to end: every motion-correction code, every trim option, the
-pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_stubs`), and the helper scripts.
+Run these from `tests/` after any change to `toolbox/`. All run on synthetic data.
+
+| Test | Checks |
+|---|---|
+| `test_params` | Settings load correctly, and no value is typed into toolbox code |
+| `test_designs` | Every folder layout, the count check, trim times, compile |
+| `test_formats` | Probe units, short channels, `.snirf` orientation |
+| `test_triggers` | Both trigger encodings, flags, manual corrections, segments |
+| `test_layouts` | BIDS, scan lists, corrected triggers |
+| `test_ssr`, `test_spatial_pc`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`, `test_isc_band`, `test_edge_sensitivity` | One step or input type each, as named |
+| `test_smoke` | Everything end to end: every motion-correction method, every trim option, the pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_stubs`), and the helper scripts |
 
 ## Documents in docs/
 
 | File | Contents |
 |---|---|
-| `PARAMETERS.md` | Lists every parameter and option, with its source and where the value comes from. |
-| `METHOD_NOTES.md` | Covers edge handling, motion detection and correction, and accelerometers. |
-| `HOMER_COMPARISON.md` | Compares the included Homer2 functions with Homer3, step by step. |
-| `CHANGES.md` | Lists what changed from fNIRSpreProcessing: bug fixes, added features and removed options. |
+| [PARAMETERS.md](PARAMETERS.md) | Lists every parameter and option, with its source and where the value comes from. |
+| [METHOD_NOTES.md](METHOD_NOTES.md) | Covers edge handling, motion detection and correction, and accelerometers. |
+| [HOMER_COMPARISON.md](HOMER_COMPARISON.md) | Compares the included Homer2 functions with Homer3, step by step. |
+| [CHANGES.md](CHANGES.md) | Lists what changed from fNIRSpreProcessing: bug fixes, added features and removed options. |

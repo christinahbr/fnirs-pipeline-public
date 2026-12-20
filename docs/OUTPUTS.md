@@ -10,14 +10,9 @@ only in which channels are set to NaN:
 | `_preprocessed` | none | Inspecting every channel, including those the screen removed |
 | `_preprocessed_nonoisych` | noisy channels (saturation, QCoD) | Main analyses |
 
-Output made before 2026-12-02 also has a third file, `_preprocessed_nouncertainch`. This file came from a second channel check, inherited
-from Shannon Burns's code, that ran after motion correction and filtering. The check smoothed over jumps larger than 3 SD within 1 s and
-marked a channel "uncertain" if its HbO then correlated less than about 0.92 with the original. Uncertain channels were removed in this
-third file. The check was removed for two reasons. First, the check was redundant. In my conversation data (220 scans, two bands), every
-channel the check flagged had already been removed by the noisy-channel screen, so `_nouncertainch` and `_nonoisych` always contained the same
-channels. Jumps that large within 1 s are rare once the signal has been low-pass filtered at 0.15-0.2 Hz. Second, the check has no published
-precedent. Burns's code does not explain its threshold, and Homer2 and Homer3 have no channel-level check after correction. The compile
-step picks files by name, so an old `_nouncertainch` file in a folder is ignored.
+> [!NOTE]
+> Output made before 2026-12-02 also has a third file, `_preprocessed_nouncertainch`, from a second channel check that has since been removed
+> (see [Bug fixes and changes](CHANGES.md)). The compile step picks files by name, so an old `_nouncertainch` file in a folder is ignored.
 
 ```matlab
 L = load('IPC_01_IPC_01_A_rest_preprocessed_nonoisych.mat');
@@ -30,20 +25,20 @@ Every file contains these variables:
 
 | Variable | Contents |
 |---|---|
-| `oxy`, `deoxy`, `totaloxy` | These hold HbO, HbR and HbT as time x channel, in the channel order of `SD.MeasList`. |
-| `z_oxy`, `z_deoxy`, `z_totaloxy` | These hold the same signals, z-scored. |
-| `t` | Gives time in seconds from the recording start. |
-| `s` | Holds the triggers as samples x trigger codes. For `.snirf` files, there is one column per code, in order of first appearance. |
-| `samprate` | Gives the sampling rate. |
-| `SD` | Describes the probe (sources, detectors and channels). |
-| `aux` | Holds accelerometer / gyroscope data on the same time grid, as samples x 4 x 3. |
-| `ssrInfo`, `auxInfo` | These record what the short-channel and accelerometer regressions did, or why they were skipped. |
-| `motionFlags` | Marks flagged motion windows, for quality control only. |
-| `qcReport` | Reports per-channel quality. |
-| `pipelineParamsUsed` | Records every setting and the code version. |
-| `events` | Lists the triggers in `s`, one row each. |
-| `triggerSource` | Says where the triggers came from, either the raw files or the corrected `triggers.csv`. |
-| `triggerColumns` | Gives the trigger code and label of each column of `s` (`code` is NaN when the trigger has a name instead of a number). |
+| `oxy`, `deoxy`, `totaloxy` | HbO, HbR and HbT as time x channel, in the channel order of `SD.MeasList`. |
+| `z_oxy`, `z_deoxy`, `z_totaloxy` | The same signals, z-scored |
+| `t` | Time in seconds from the recording start |
+| `s` | Triggers as samples x trigger codes. For `.snirf` files, there is one column per code, in order of first appearance. |
+| `samprate` | Sampling rate |
+| `SD` | Probe description (sources, detectors and channels) |
+| `aux` | Accelerometer / gyroscope data on the same time grid, as samples x 4 x 3 |
+| `ssrInfo`, `auxInfo` | What the short-channel and accelerometer regressions did, or why they were skipped |
+| `motionFlags` | Flagged motion windows, for quality control only |
+| `qcReport` | Per-channel quality |
+| `pipelineParamsUsed` | Every setting and the code version |
+| `events` | The triggers in `s`, one row each |
+| `triggerSource` | Trigger source, either the raw files or the corrected `triggers.csv` |
+| `triggerColumns` | Trigger code and label of each column of `s` (`code` is NaN when the trigger has a name instead of a number). |
 
 Next to them the run writes these files:
 
@@ -68,7 +63,7 @@ k = find(S.scan_id == "IPC_01_IPC_01_A_rest" & S.segment == "rest", 1);
 w = L.z_oxy(S.start_frame(k):S.end_frame(k), long);
 ```
 
-Keep windows at least 10 s away from the recording's start and end, where the filter's start-up artifact is (`docs/METHOD_NOTES.md`).
+Keep windows at least 10 s away from the recording's start and end, where the filter's start-up artifact is ([Handling recording edges](METHOD_NOTES.md#handling-recording-edges)).
 
 ## Choosing a signal to analyze
 
