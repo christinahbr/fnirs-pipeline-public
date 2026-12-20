@@ -8,7 +8,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 % SD: Homer SD struct
 % motionCorr: method name (motionCorrMethod): 'spatialPC', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca' (targeted PCA in
 %             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; baseline volatility and the SCN lab's PCA by channel were removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
-% ssrOpt: short-separation regression (SSR) settings, run in addition to the selected
+% ssrOpt: short-channel regression (SSR) settings, run in addition to the selected
 %         motionCorr method. Either a logical (true = run with the defaults below), or a
 %         struct with any of these optional fields:
 %           .doSSR          true = run SSR (stop if the probe has no short channels), false = do not,
@@ -86,8 +86,8 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     %     desired brain signal"; drift can instead be modelled in a GLM [Yucel 2021, 3.4.6].
     %  LOW-PASS 0.2 Hz (-6 dB at 0.2, -22 dB at 0.3, -49 dB at 0.5 Hz)
     %     Removes cardiac (~1-1.3 Hz) and part of respiration (~0.25 Hz). Mayer waves (~0.1 Hz) stay inside the band
-    %     and cannot be filtered out; use short-separation regression [Pinti 2019; Yucel 2021 3.5]. Common choices:
-    %     0.01-0.5 Hz was the most frequent band-pass in 110 reviewed papers [Pinti 2019] and was used in an fNIRS ISC
+    %     and cannot be filtered out; use short-channel regression [Pinti 2019; Yucel 2021 3.5]. Common choices:
+    %     0.01-0.5 Hz was the most frequent bandpass in 110 reviewed papers [Pinti 2019] and was used in an fNIRS ISC
     %     study [Somech 2022]; GLM guidance says "typically 0.5 Hz or higher" [Yucel 2021]; hyperscanning studies
     %     average ~0.14 Hz [Zhou 2026]. 0.2 Hz is therefore a reasonable ISC choice, not a standard.
     %  TYPE / ORDER  Butterworth, high-pass 5th order, low-pass 3rd order (orders fixed in hmrBandpassFilt)

@@ -10,7 +10,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 | Saturation | The detector received too much light. Long runs of saturation mark the channel noisy. |
 | Uncertain channel | A channel with large residual jumps after correction. This second check was removed on 2026-12-02 (see [Bug fixes and changes](CHANGES.md)), and only older output has `_nouncertainch` files. |
 | Wavelet correction | Motion correction that removes outlying wavelet coefficients (db2 wavelet, 1.5 × IQR). |
-| Short channel, SSR | A short channel is about 8 mm long and measures mostly scalp. Short-separation regression (SSR) removes its signal from the long channels. |
+| Short channel, SSR | A short channel is about 8 mm long and measures mostly scalp. Short-channel regression (SSR) removes its signal from the long channels. |
 | aux | Auxiliary channels; here, the accelerometer and gyroscope. |
 | `motionCorr` | The name of the motion-correction method (see the table in [Running the pipeline](RUNNING.md)). |
 | ISC | Inter-subject correlation measures how similar subjects' signals are over the same stimulus. |

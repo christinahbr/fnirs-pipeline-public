@@ -13,7 +13,7 @@
     "qcodSlopePerHz": 0.03
   },
   "bandpass": {
-    "note": "hz: the band-pass in Hz. The three bands the pipeline offers are [0.008, 0.2] (SCN lab precedent and the default), [0.005, 0.15] and [0.01, 0.5]; see docs/CHOOSING_A_BANDPASS.md. highpassOrder and lowpassOrder: Butterworth orders. alternativeBandsHz: the other two bands.",
+    "note": "hz: the bandpass in Hz. The three bands the pipeline offers are [0.008, 0.2] (SCN lab precedent and the default), [0.005, 0.15] and [0.01, 0.5]; see docs/CHOOSING_A_BANDPASS.md. highpassOrder and lowpassOrder: Butterworth orders. alternativeBandsHz: the other two bands.",
     "hz": [
       0.008,
       0.2

@@ -1,6 +1,6 @@
 % [dout, info] = shortSeparationRegression(dod, SD, threshMM, excludeBadShort, fallbackToNextShort)
 %
-% Short-separation regression (Saager & Berger, 2005; Scholkmann et al., 2014; nearest short channel: Gagnon et al., 2012). For each
+% Short-channel regression (Saager & Berger, 2005; Scholkmann et al., 2014; nearest short channel: Gagnon et al., 2012). For each
 % long channel and wavelength, over the whole recording: AC = AL - alpha * AS, with alpha = dot(AS, AL) / dot(AS, AS), the least-squares
 % weight of the short channel AS on the long channel AL. AS comes from the short channel whose midpoint is nearest the long channel's.
 %

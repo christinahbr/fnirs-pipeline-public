@@ -2,7 +2,7 @@
 %
 % Edge-handling protocol (docs/METHOD_NOTES.md) for partner-to-partner coupling in dyads: homologous-channel Pearson correlation, Fisher-z averaged over channels and dyads,
 % tested against re-paired dyads (partner 1 of dyad i with partner 2 of dyad j; random derangements), at the primary trim and the sensitivity trims, for all dyads and
-% excluding dyads in which EITHER partner's window starts within P.isc.nearStartExcludeSec of the start of their recording. Each recording is band-passed whole, then cut.
+% excluding dyads in which EITHER partner's window starts within P.isc.nearStartExcludeSec of the start of their recording. Each recording is bandpass-filtered whole, then cut.
 %
 % INPUT  X1, X2 : cell arrays (one T x C matrix per partner, FULL recordings, wide-band HbO, bad channels all-NaN); win1, win2 : nD x 2 window sample indices
 %        fs, bands (B x 2 Hz), opts: .ids  .params  .trimsSec  .primaryTrimSec  .nNull (default P.isc.nPerm)

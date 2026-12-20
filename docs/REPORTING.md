@@ -10,10 +10,10 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
 > fNIRS data were preprocessed in MATLAB with the fnirs-pipeline toolbox (https://github.com/christinahbr/fnirs-pipeline-public), which includes functions from Homer2 (Huppert et al., 2009). Before any correction, the raw light intensity of each channel was screened: channels with saturation lasting <mark>**<sup>2</sup>[2 s]**</mark> or more, or with a spectral quality index (quartile coefficient of
 > dispersion) below <mark>**<sup>2</sup>[0.6 − 0.03 × sampling rate]**</mark>, were excluded; shorter gaps were interpolated. <mark>**<sup>3</sup>[On average, N of M long channels per scan were kept (range N-N), and each channel was kept for N-N of N participants.]**</mark> Light intensity was converted to optical
 > density, and <mark>**<sup>4</sup>[motion artifacts were corrected with wavelet filtering (Daubechies 2 wavelet, coefficients beyond 1.5 × the interquartile
-> range removed; Molavi & Dumont, 2012)]**</mark>. Data were band-pass filtered at <mark>**<sup>5</sup>[0.008-0.2 Hz]**</mark> (zero-phase Butterworth; <mark>**<sup>6</sup>[5th]**</mark>-order high-pass,
+> range removed; Molavi & Dumont, 2012)]**</mark>. Data were bandpass filtered at <mark>**<sup>5</sup>[0.008-0.2 Hz]**</mark> (zero-phase Butterworth; <mark>**<sup>6</sup>[5th]**</mark>-order high-pass,
 > <mark>**<sup>6</sup>[3rd]**</mark>-order low-pass). <mark>**<sup>7</sup>[Motion measured by the accelerometers and gyroscopes was regressed out: each sensor channel and its motion energy,
-> band-passed like the optical data, were reduced to at most 8 principal components (95% of variance).]**</mark> <mark>**<sup>8</sup>[Each long channel was regressed
-> on its nearest short-separation channel (< 15 mm) over the whole band-passed recording (Saager & Berger, 2005; Gagnon et al., 2012); long
+> bandpass-filtered like the optical data, were reduced to at most 8 principal components (95% of variance).]**</mark> <mark>**<sup>8</sup>[Each long channel was regressed
+> on its nearest short-separation channel (< 15 mm) over the whole bandpass-filtered recording (Saager & Berger, 2005; Gagnon et al., 2012); long
 > channels whose nearest short channel failed the channel screen used the nearest usable short channel.]**</mark> Optical density
 > was converted to changes in oxy- and deoxyhemoglobin concentration (mol/L) with the modified Beer-Lambert law (Delpy et al., 1988; partial pathlength factor <mark>**<sup>9</sup>[6]**</mark>;
 > extinction coefficients from Prahl's compilation of Gratzer and Kollias) and z-scored over the whole recording. <mark>**<sup>10</sup>[Analysis windows were cut after filtering, at least 10 s from the
@@ -42,7 +42,7 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
      HbO and HbR".
    - **none** or **ssrOnly**: "no motion correction was applied".
 
-   For **cbsi**, the band-pass is applied to concentration, so move the band-pass sentence after the
+   For **cbsi**, the bandpass is applied to concentration, so move the bandpass sentence after the
    conversion sentence.
 5. **Band** (`bandpass.hz`). The pipeline offers **0.008-0.2 Hz** (SCN lab precedent and the default), **0.005-0.15 Hz** and
    **0.01-0.5 Hz**. If you report results for more than one band, name the main band here and the others where the results are
@@ -53,7 +53,7 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
    the regression.
 8. **Short-channel regression** (`ssrInfo` in each output file). Keep the sentence if short channels were used. Without short channels
    (none on the cap, or `ssr.doSSR` false), replace the sentence with "No short-separation channels were available, so scalp and
-   systemic signals were reduced only by the band-pass filter" (or "were not used", with the reason). Yücel et al. (2021) ask which
+   systemic signals were reduced only by the bandpass filter" (or "were not used", with the reason). Yücel et al. (2021) ask which
    methods reduced these signals and how the limitations are discussed, so name the limitation in the Discussion.
 9. **Partial pathlength factor and units** (`ppf`). The default is 6 for both wavelengths. The `oxy` and `deoxy` outputs are
    concentration changes in mol/L, because Prahl's extinction coefficients are per cm per mol/L and the code uses the probe's distance

@@ -3,7 +3,7 @@
 % Inter-subject correlation of two partners per channel, leaving out censored samples. Meant for the OPTIONAL motion-censoring
 % sensitivity analysis (motionCensorMask; README "Sensitivity analysis: motion censoring"), next to the uncensored result.
 %
-% Order of operations: band-pass each partner's WHOLE recording first, then cut the analysis window, then apply the mask.
+% Order of operations: bandpass each partner's WHOLE recording first, then cut the analysis window, then apply the mask.
 % Never filter a series that already contains censored (NaN) gaps: the filter would spread the gaps or need values that are
 % not there. This function does not filter; give it data that are already filtered and cut.
 %

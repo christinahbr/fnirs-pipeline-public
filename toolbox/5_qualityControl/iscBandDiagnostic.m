@@ -12,7 +12,7 @@
 %   isShort : 1 x C logical, true for short channels
 %   fs      : sampling rate (Hz)
 %   bands   : B x 2 [lo hi] in Hz
-%   opts    : .segments  S x 2 [first last] sample index of the stimulus segment in each subject's scan. The band-pass is
+%   opts    : .segments  S x 2 [first last] sample index of the stimulus segment in each subject's scan. The bandpass is
 %                        applied to the WHOLE scan first and the segment is cut afterwards, so filter edge transients are not
 %                        inside the segment (docs/METHOD_NOTES.md). Segments are truncated to the shortest.
 %             .exclude   cell(S,1) of T_s x C logical (true = leave this sample out, e.g. flagMotionWindows .chan)

@@ -56,7 +56,7 @@ The spatial PC filter and CBSI were not run on these data. The second figure pla
 
 ## Accelerometers and gyroscopes
 
-The regression uses every working sensor channel plus one motion-energy series per sensor (the norm of the first difference) as regressors. They are z-scored, band-passed like the optical data, and reduced by PCA to at most 8 components (95% of the variance). They are fitted by ordinary least squares to each measurement (one channel at one wavelength) in optical density. This happens after the band-pass and before short-channel regression, so the short channels are cleaned of motion too. The regression is skipped when sensor data are missing, all zero or the wrong length, or when the motion correction is `'cbsi'`; the reason is recorded in the output variable `auxInfo`. To turn the regression off, set the run option `useAux = false` (see `preprocessStudy`).
+The regression uses every working sensor channel plus one motion-energy series per sensor (the norm of the first difference) as regressors. They are z-scored, bandpass-filtered like the optical data, and reduced by PCA to at most 8 components (95% of the variance). They are fitted by ordinary least squares to each measurement (one channel at one wavelength) in optical density. This happens after the bandpass and before short-channel regression, so the short channels are cleaned of motion too. The regression is skipped when sensor data are missing, all zero or the wrong length, or when the motion correction is `'cbsi'`; the reason is recorded in the output variable `auxInfo`. To turn the regression off, set the run option `useAux = false` (see `preprocessStudy`).
 
 NIRSport2 / Aurora files (Aurora 2023.9 and 2025.2) store the sensors as follows:
 

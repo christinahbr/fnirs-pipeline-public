@@ -1,7 +1,7 @@
 % R = iscEdgeSensitivity(data, isShort, fs, bands, opts)
 %
 % Edge-handling protocol for group ISC (docs/METHOD_NOTES.md, items 1, 3, 4, 5), using iscBandDiagnostic.
-%   1. Each scan is band-passed whole and the window cut afterwards (iscBandDiagnostic does this).
+%   1. Each scan is bandpass-filtered whole and the window cut afterwards (iscBandDiagnostic does this).
 %   3-4. ISC is computed at the primary trim (P.isc.edgeSec, the cap) and at every sensitivity trim (P.isc.edgeTrimSensitivitySec, e.g. 0, 5, 10 s);
 %        trims above the cap are an error.
 %   5. Each analysis is repeated excluding subjects whose window starts within P.isc.nearStartExcludeSec of the START OF THEIR RECORDING; the excluded

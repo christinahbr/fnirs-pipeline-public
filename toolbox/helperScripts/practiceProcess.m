@@ -78,7 +78,7 @@ for k = trig', xline(A.t(k), ':', 'Color', [0.5 0.5 0.5]); end
 xlabel('Time (s)'); ylabel('Concentration change'); legend({'HbO', 'HbR'}, 'Location', 'best');
 title(sprintf('Channel %d (dotted lines = triggers)', plotChannel)); box off;
 
-%% 6) The same scan with only band-pass filtering and conversion to HbO/HbR (motionCorr 'none'), to see what the correction steps changed
+%% 6) The same scan with only bandpass filtering and conversion to HbO/HbR (motionCorr 'none'), to see what the correction steps changed
 % Short-channel and accelerometer regression are switched off here, so the difference shows everything the correction steps removed
 % together.
 cfg0 = cfg; cfg0.motionCorr = 'none'; cfg0.useAux = false; P0 = pipelineParams(overridesFile, struct('ssr', struct('doSSR', false)));

@@ -1,5 +1,5 @@
 function test_ssr()
-% Self-contained regression test for short-separation regression (SSR) in
+% Self-contained regression test for short-channel regression (SSR) in
 % fNIRSFilterPipeline. Uses a synthetic probe (no data files needed).
 %   cd fnirs-pipeline; matlab -batch "addpath('tests'); test_ssr"
 here = fileparts(mfilename('fullpath'));

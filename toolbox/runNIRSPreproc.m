@@ -42,14 +42,14 @@ datasetName=strtrim(char(studyInfo(4)));
 
 %Type of motion correction
 mcorrTypes = {'Wavelet (uses db2; default)','Targeted PCA','TDDR','Spatial PC filter (needs a probeInfo file)',...
-    'CBSI','Short channel regression only','None'};
+    'CBSI','Short-channel regression only','None'};
 mcorrNames = {'wavelet','tpca','tddr','spatialPC','cbsi','ssrOnly','none'};   % method names (motionCorrMethod)
 [k,~] = listdlg('Name', 'Motion correction', 'PromptString', 'What kind of motion correction do you want to do?',...
 'SelectionMode', 'single', 'ListSize',[420,150], 'InitialValue', 1, 'ListString', mcorrTypes);   % wavelet preselected
 if isempty(k), disp('Canceled: nothing was processed.'), return, end
 motionCorr = mcorrNames{k};
 
-%Short channels: regress them out of the long channels (short-separation regression)?
+%Short channels: regress them out of the long channels (short-channel regression)?
 scTypes = {'Use the study setting (ssr.doSSR; default: automatic)','Automatic: use short channels if the probe has them','Yes: always (stop if a scan has none)','No'};
 [sc,~] = listdlg('Name', 'Short channels', 'PromptString', {'Regress short channels out of the long channels?','Short channels are found from the probe geometry','(< 15 mm) or the .hdr short-detector list.'},...
     'SelectionMode', 'single', 'ListSize',[420,110], 'InitialValue', 1, 'ListString', scTypes);

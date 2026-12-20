@@ -3,7 +3,7 @@
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
 **Short channels** (source-detector distance of about 8 mm) measure scalp blood flow rather than brain activity, and their signal can be
-regressed out of the long channels (short-separation regression).
+regressed out of the long channels (short-channel regression).
 
 <table align="center"><tr><td align="center">
 <img src="images/nirx_short_detector_clips.png" alt="A bundle of eight short detector clips that split from one standard detector cable" width="380"><br>

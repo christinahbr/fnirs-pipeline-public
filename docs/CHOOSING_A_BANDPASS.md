@@ -3,7 +3,7 @@
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
 The bandpass removes slow drift (high-pass cutoff) and fast physiological noise such as heartbeat (low-pass cutoff). The sources reviewed
-here do not agree on one band for fNIRS. A review of 110 fNIRS papers found many different bands in use. The most common band-pass was
+here do not agree on one band for fNIRS. A review of 110 fNIRS papers found many different bands in use. The most common bandpass was
 0.01-0.5 Hz, used by 18.4% of papers (Pinti et al., 2019). Best-practice guidance asks that whatever band is used be reported with its filter type,
 order and cutoffs, rather than prescribing one (Yücel et al., 2021). For hyperscanning, the band of interest is usually chosen
 arbitrarily (Zhou et al., 2026).
@@ -13,7 +13,7 @@ the default so that new results stay comparable with results from that pipeline.
 band came from. The band is a reasonable choice for slow, shared signals. A 0.008-0.2 Hz filter keeps fluctuations with periods from about 5 s to about
 2 minutes, removes the heartbeat (~1.3 Hz) completely, and removes breathing (~0.25 Hz) partly (Pinti et al., 2019).
 
-![Three band-pass ranges on a log frequency axis: 0.008-0.2 Hz (SCN lab precedent and the default), 0.005-0.15 Hz (suggested for conversation studies) and 0.01-0.5 Hz (most common in Pinti et al., 2019). Endothelial oscillations (0.005-0.021 Hz) overlap the low end of all three bands, Mayer waves (shaded 0.06-0.14 Hz) sit inside all three bands, and breathing (shaded 0.2-0.33 Hz) lies above the two narrower bands.](images/bandpass_ranges.png)
+![Three bandpass ranges on a log frequency axis: 0.008-0.2 Hz (SCN lab precedent and the default), 0.005-0.15 Hz (suggested for conversation studies) and 0.01-0.5 Hz (most common in Pinti et al., 2019). Endothelial oscillations (0.005-0.021 Hz) overlap the low end of all three bands, Mayer waves (shaded 0.06-0.14 Hz) sit inside all three bands, and breathing (shaded 0.2-0.33 Hz) lies above the two narrower bands.](images/bandpass_ranges.png)
 
 <sub>Endothelial oscillations at 0.005-0.021 Hz, measured in skin blood flow with laser Doppler (Stefanovska et al., 1999; Kvandal et al., 2006). Mayer waves near 0.1 Hz (Julien, 2006, as cited in Yücel et al., 2016), shaded at 0.06-0.14 Hz, the range Yücel et al. (2016) used in their analysis. Breathing shaded at 0.2-0.33 Hz, the respiration range Yücel et al. (2016) used. Yücel et al. give no source for either range.</sub>
 
@@ -31,7 +31,7 @@ These points apply to any band:
 - **The high-pass must stay below the slowest signal you care about.** A cutoff of 0.01 Hz removes trends slower than about 100 s, so
   activity sustained for longer than that needs a lower cutoff, or the activity is attenuated and can be missed (Pinti et al., 2019;
   Yücel et al., 2021).
-- **Mayer waves (~0.1 Hz) fall inside every band above** and cannot be removed by filtering. Short-separation regression is the tool for
+- **Mayer waves (~0.1 Hz) fall inside every band above** and cannot be removed by filtering. Short-channel regression is the tool for
   that kind of systemic signal (Yücel et al., 2021). Zhou et al. (2026) set the upper edge near 0.1 Hz partly for this reason.
 - **Short-channel regression removes only the scalp part of slow oscillations.** Short channels see mostly the scalp, so slow
   oscillations in the brain's own blood vessels, which the long channels see and the short channels do not, stay in the signal. The

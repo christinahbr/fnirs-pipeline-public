@@ -94,7 +94,7 @@ changes in blood oxygenation in the tissue under the channel, which is what you 
 heartbeat, breathing, slow blood-pressure waves (Mayer waves), blood flow in the scalp, and artifacts from movement. Preprocessing removes
 as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order:
 
-![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 band-pass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 hemoglobin, 9 z-scored copy, 10 save.](docs/images/preprocessing_steps.png)
+![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 bandpass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 hemoglobin, 9 z-scored copy, 10 save.](docs/images/preprocessing_steps.png)
 
 <details>
 <summary>The steps in text</summary>
@@ -107,7 +107,7 @@ as much of that as possible and converts light into hemoglobin. This pipeline ru
    channels on one scale, and the corrections below work on the optical density.
 4. Corrects motion. Head movement shifts the optodes against the skin and creates spikes and steps. The default, wavelet correction,
    removes sudden outlying changes while keeping slower ones.
-5. Band-pass filters the signal (0.008-0.2 Hz by default). The filter removes slow drift below the band and fast noise, such as the
+5. Bandpass filters the signal (0.008-0.2 Hz by default). The filter removes slow drift below the band and fast noise, such as the
    heartbeat, above the band.
 6. Removes measured motion in NIRSport2 recordings with accelerometers, by regressing out the part of the signal that follows the
    accelerometer and gyroscope.

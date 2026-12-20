@@ -10,7 +10,7 @@ The pipeline needs the Signal Processing, Statistics and Machine Learning, and W
 lists what each function uses.
 
 **Homer2 and Homer3 are not required.** The Homer2 functions the pipeline uses are included in `toolbox/` (conversion to optical
-density and to concentration, bandpass, motion detection, wavelet / PCA / CBSI motion correction, short-separation regression, the
+density and to concentration, bandpass, motion detection, wavelet / PCA / CBSI motion correction, short-channel regression, the
 extinction-coefficient table), together with `inpaint_nans` (John D'Errico) and the wavelet file `db2.mat`. A script that lists every
 function the toolbox calls found none that is missing, so no separate Homer2 installation is needed. Homer3 used to be required
 for `.snirf` files. Since 2026-10-29, `.snirf` files are read directly with MATLAB's own HDF5 functions, so Homer3 is not needed
@@ -65,7 +65,7 @@ comparable value, and where the value in this toolbox comes from. The 41 referen
 publisher. In short, the values come from four kinds of sources:
 
 - **Published methods** are the source for wavelet motion correction (Molavi & Dumont, 2012), CBSI (Cui, Bray & Reiss, 2010), targeted
-  PCA (Yücel et al., 2014), spatial PC filter (Zhang, Noah & Hirsch, 2016), short-separation regression (Saager & Berger, 2005; Gagnon
+  PCA (Yücel et al., 2014), spatial PC filter (Zhang, Noah & Hirsch, 2016), short-channel regression (Saager & Berger, 2005; Gagnon
   et al., 2012), the modified Beer-Lambert law (Delpy et al., 1988), the scalp coupling index and its 0.8 threshold (Pollonini et al.,
   2014; Hernandez & Pollonini, 2020), and the ISC statistic with a circular-shift null (Nastase et al., 2019).
 - **Homer defaults** are the source for wavelet IQR 1.5 and the 15 mm short-channel cutoff (for comparison, Brigadoi & Cooper, 2015,
