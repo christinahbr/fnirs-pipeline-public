@@ -126,7 +126,8 @@ onsets = find(oxy3D(1).triggers(:, col, 5));                    % samples at whi
 
 Motion censoring is optional and not part of the default analysis. I am not aware of an established standard for censoring motion
 in fNIRS inter-subject correlation, so censoring is set up as a check of whether a result depends on moments flagged as motion, reported next
-to the uncensored result.
+to the uncensored result. The tools and an example are under
+[Motion censoring](OPTIONAL_ISC_CHECKS.md#motion-censoring-motioncensormask-and-isccensored) on the optional ISC checks page.
 
 ---
 

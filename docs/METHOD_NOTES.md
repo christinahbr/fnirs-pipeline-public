@@ -16,7 +16,7 @@ For ISC (inter-subject correlation) and partner-coupling analyses, I recommend t
 4. **Report results at several trims.** Use the chosen trim plus 0, 5 and 10 s (`isc.edgeTrimSensitivitySec`).
 5. **Repeat the analysis without windows that start within 10 s of the recording start** (`isc.nearStartExcludeSec`), and list the excluded scans.
 
-`toolbox/5_qualityControl/iscEdgeSensitivity.m` (group ISC), `dyadEdgeSensitivity.m` (partner coupling) and `edgeProtocolTrims.m` run items 1, 3, 4 and 5.
+The [edge checks](OPTIONAL_ISC_CHECKS.md#edge-checks-iscedgesensitivity-and-dyadedgesensitivity) run items 1, 3, 4 and 5 for group ISC and partner coupling.
 
 ## Motion detection (flags, not correction)
 

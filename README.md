@@ -143,6 +143,7 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | [Reference](docs/REFERENCE.md) | Collects material for experts and for maintaining the code. |
 | [Bug fixes and changes](docs/CHANGES.md) | Lists the bug fixes, added features and removed options since the lab's earlier code. |
 | [Parameters, options and sources](docs/PARAMETERS.md) | Gives the value and source of every setting. |
+| [Optional ISC checks](docs/OPTIONAL_ISC_CHECKS.md) | Lists the optional tools for checking an ISC or partner-coupling result, none of which run during preprocessing. |
 | [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling, motion detection, motion correction and the accelerometer regression. |
 | [Comparison with Homer3](docs/HOMER_COMPARISON.md) | Compares the included Homer2 functions with Homer3, step by step. |
 

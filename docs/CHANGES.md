@@ -69,7 +69,7 @@ These features were added:
 | Targeted PCA motion correction (`'tpca'`) is a corrected version of the old PCA option, which was removed. | available, not used |
 | Robust correlation for ISC (`isc.robust`) is AnalyzIR's `robust_corrcoef2`, ported exactly. | available, off |
 | Motion censoring for ISC (`isc.motionCensor`, `motionCensorMask` + `iscCensored`) is available (see [Motion censoring as a sensitivity analysis](OUTPUTS.md#motion-censoring-as-a-sensitivity-analysis)). | available, off |
-| ISC diagnostics include a band comparison (`iscBandDiagnostic`) and edge-handling checks (`iscEdgeSensitivity`, `dyadEdgeSensitivity`). | analysis tools |
+| ISC diagnostics include a band comparison (`iscBandDiagnostic`) and edge-handling checks (`iscEdgeSensitivity`, `dyadEdgeSensitivity`); see [Optional ISC checks](OPTIONAL_ISC_CHECKS.md). | analysis tools |
 | `.snirf` files are read directly (no Homer3), and every trigger is kept. The old reader kept only the first, and only if the trigger fell exactly on a sample time. | always |
 | Short-channel regression can be set to automatic, always or never in the pop-up. Units are checked, and NIRScout short detectors are read from the `.hdr`. | the study setting (pop-up default) |
 | Accelerometers are found by channel name, with any number of sensor units and any storage order, and are trimmed together with the optical data. | on when data exist |
