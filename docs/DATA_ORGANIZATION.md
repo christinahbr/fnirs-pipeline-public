@@ -11,7 +11,9 @@ asks you to pick this folder, and in the manual or function version you type its
 and nested folders are recognized automatically. A scan list has to be passed explicitly, so a scan list can only be used from a script that
 calls `preprocessStudy` or `triggerReport`, not from the pop-up version.
 
-![The same dyad study, two people with two scans each, organized three ways: as BIDS, as nested folders, and as any other folders listed in a scan list, with the output folder of each](images/data_layouts.png)
+![The same dyad study, two people with two scans each, organized three ways (as BIDS, as nested folders, and as folders in any order listed in a scan list), with each folder marked as a group, subject or scan, and the output folder of each layout](images/data_layouts.png)
+
+In the figure, the label next to each folder or file shows what the pipeline reads that folder or file as. BIDS takes the group from `participants.tsv`, nested folders take the group, subject and scan from the folder levels, and a scan list takes all three from the CSV file, so the folders can be in any order.
 
 ## 1. BIDS (optional; a standard for sharing data)
 
@@ -42,6 +44,15 @@ sub-03          dyad-002
 sub-04          dyad-002
 ```
 
+The same naming covers each design:
+
+| Design | Files | Output for one scan |
+|---|---|---|
+| Single subjects, one scan | `sub-01/nirs/sub-01_task-rest_nirs.snirf` | `derivatives/fnirs-pipeline/sub-01/nirs/sub-01_task-rest_desc-preprocessed_nirs.mat` |
+| Single subjects, several scans | `sub-01/nirs/sub-01_task-rest_nirs.snirf` and `sub-01/nirs/sub-01_task-conv_nirs.snirf` (or one session folder per scan, `sub-01/ses-1/nirs/`) | `derivatives/fnirs-pipeline/sub-01/nirs/sub-01_task-rest_desc-preprocessed_nirs.mat` |
+| Dyads, triads, ..., one scan | Files as for single subjects, plus a `group` column in `participants.tsv` | `derivatives/fnirs-pipeline/sub-01/nirs/sub-01_task-conv_desc-preprocessed_nirs.mat` |
+| Dyads, triads, ..., several scans | Files as for single subjects with several scans, plus a `group` column in `participants.tsv` | `derivatives/fnirs-pipeline/sub-01/nirs/sub-01_task-rest_desc-preprocessed_nirs.mat` |
+
 BIDS uses `.snirf` files. Aurora writes them, and NIRScout data can be converted. `_nirs.nirs` files and `_nirs` folders holding
 NIRScout raw files (`sub-01_task-rest_nirs/`) are also accepted. Output goes to `rawdir/derivatives/fnirs-pipeline/` and mirrors the
 input, for example `derivatives/fnirs-pipeline/sub-01/nirs/sub-01_task-rest_desc-preprocessed_nirs.mat` (and `desc-nonoisych`).
@@ -51,12 +62,12 @@ The raw files are never changed. A BIDS dataset is recognized by its `dataset_de
 
 This layout has one folder per group, subject and scan, and the lowest folder holds all the files the recording software wrote:
 
-| Design | Subjects per group | Layout | Example |
-|---|---|---|---|
-| Single subjects, one scan | 1 | `rawdir/SUBJECT/raw files` | `rawdir/IPC_101/` |
-| Single subjects, several scans | 1 | `rawdir/SUBJECT/SCAN/raw files` | `rawdir/IPC_101/IPC_101_rest/` |
-| Dyads, triads, ..., one scan | 2, 3, ... | `rawdir/GROUP/SUBJECT/raw files` | `rawdir/IPC_01/IPC_01_A/` |
-| Dyads, triads, ..., several scans | 2, 3, ... | `rawdir/GROUP/SUBJECT/SCAN/raw files` | `rawdir/IPC_01/IPC_01_A/IPC_01_A_rest/` |
+| Design | Subjects per group | Layout | Example | Output for one scan |
+|---|---|---|---|---|
+| Single subjects, one scan | 1 | `rawdir/SUBJECT/raw files` | `rawdir/IPC_101/` | `PreProcessedFiles/IPC_101/` |
+| Single subjects, several scans | 1 | `rawdir/SUBJECT/SCAN/raw files` | `rawdir/IPC_101/IPC_101_rest/` | `PreProcessedFiles/IPC_101/IPC_101_rest/` |
+| Dyads, triads, ..., one scan | 2, 3, ... | `rawdir/GROUP/SUBJECT/raw files` | `rawdir/IPC_01/IPC_01_A/` | `PreProcessedFiles/IPC_01/IPC_01_A/` |
+| Dyads, triads, ..., several scans | 2, 3, ... | `rawdir/GROUP/SUBJECT/SCAN/raw files` | `rawdir/IPC_01/IPC_01_A/IPC_01_A_rest/` | `PreProcessedFiles/IPC_01/IPC_01_A/IPC_01_A_rest/` |
 
 For example, a dyad study with two scans looks like this:
 
@@ -82,20 +93,34 @@ folders and `PreProcessedFiles`). The prefix is still useful when the data folde
 
 ## 3. Scan list for any other organization
 
-If your folders are organized some other way, list the scans in a CSV file and pass the file as `scanList` to `preprocessStudy` or
-`triggerReport` (see [Running the pipeline](RUNNING.md)). For example, for data stored as
-`DYAD/fNIRS/SCAN/SubjectN/`, the list looks like this:
+Use a scan list when your folders follow neither layout above, for example when each dyad folder holds one folder per scan and the
+subject folders sit inside the scan folders (`DYAD/fNIRS/SCAN/SUBJECT/`). Nothing has to be moved or renamed. Instead, you write a CSV
+file with one row per scan. Each row gives the scan's group, subject and scan names, and the path to the folder (or file) that holds
+the scan's raw files. The pipeline takes the group, subject and scan from the row rather than from the folder names, so the folders can
+be in any order.
+
+For the dyad study in the figure, the scan list has four rows, one for each person's rest and conversation scans:
 
 ```
 group,subject,scan,path
-101,Subject1,conversation,101/fNIRS/conversation/Subject1
-101,Subject2,conversation,101/fNIRS/conversation/Subject2
-101,Subject1,rewatch,101/fNIRS/rewatch/Subject1
-...
+D01,SubjectA,rest,D01/fNIRS/rest/SubjectA
+D01,SubjectB,rest,D01/fNIRS/rest/SubjectB
+D01,SubjectA,conv,D01/fNIRS/conv/SubjectA
+D01,SubjectB,conv,D01/fNIRS/conv/SubjectB
 ```
 
-Paths are relative to `rawdir`, or absolute. Leave `group` empty for single-subject studies. Output goes to
-`rawdir/PreProcessedFiles/GROUP/SUBJECT/SCAN/`.
+Paths can be relative to `rawdir` or absolute. As with the other layouts, the pipeline checks the list against the number of subjects per
+group and scans per subject you give, and stops if a path does not exist. Pass the file as `scanList` to `preprocessStudy` or
+`triggerReport` from a script (see [Running the pipeline](RUNNING.md)), because the pop-up version does not read scan lists.
+
+The rows and output for each design look like this:
+
+| Design | Rows in the scan list | Output for one scan |
+|---|---|---|
+| Single subjects, one scan | `,S01,rest,S01` (`group` left empty) | `PreProcessedFiles/S01/rest/S01_rest_preprocessed.mat` |
+| Single subjects, several scans | `,S01,rest,rest/S01` and `,S01,task,task/S01` | `PreProcessedFiles/S01/rest/S01_rest_preprocessed.mat` |
+| Dyads, triads, ..., one scan | `D01,SubjectA,conv,D01/SubjectA` and `D01,SubjectB,conv,D01/SubjectB` | `PreProcessedFiles/D01/SubjectA/conv/D01_SubjectA_conv_preprocessed.mat` |
+| Dyads, triads, ..., several scans | One row per person and scan, as in the example above | `PreProcessedFiles/D01/SubjectA/rest/D01_SubjectA_rest_preprocessed.mat` |
 
 ## Notes for all three layouts
 
