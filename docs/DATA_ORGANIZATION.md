@@ -11,9 +11,11 @@ asks you to pick this folder, and in the manual or function version you type its
 and nested folders are recognized automatically. A scan list has to be passed explicitly, so a scan list can only be used from a script that
 calls `preprocessStudy` or `triggerReport`, not from the pop-up version.
 
+![The same dyad study, two people with two scans each, organized three ways: as BIDS, as nested folders, and as any other folders listed in a scan list, with the output folder of each](images/data_layouts.png)
+
 ## 1. BIDS (optional; a standard for sharing data)
 
-BIDS (Brain Imaging Data Structure) is the organization fMRI and EEG data are shared in. Its fNIRS part is NIRS-BIDS
+[BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is the organization fMRI and EEG data are shared in. Its fNIRS part is [NIRS-BIDS](https://bids-specification.readthedocs.io/en/stable/modality-specific-files/near-infrared-spectroscopy.html)
 (Luke et al., 2025). Each scan is one file inside a `nirs` folder, named by its subject, optional session, task and optional run:
 
 ```
@@ -123,3 +125,9 @@ None of these tools change your raw files, except `folderRename` when you tell `
 | `readTriggers` | Reads one scan's triggers, whatever the system, and is used by `triggerReport`. | `T = readTriggers('/path/to/scan_folder', 0)` returns a table of code, label, onset (s) and sample. The second argument is the device code, and 0 means detect the device from the files. |
 | `folderRename` | Adds the prefix to data folders that lack one (`PREFIX_<old name>`). Only folders are renamed, never files. | `folderRename(rawdir, 'IPC', hyperscan, multiscan)` lists the folders that would be renamed. Set `hyperscan` to 1 if the folders are grouped (dyads, triads) and 0 otherwise, and `multiscan` to 1 if subjects have several scan folders. Add `true` as a fifth argument to rename. You only need a prefix for the compile step or when the data folder also holds other folders. |
 | `countScans` | Counts the scans of each subject and is used by the compile step and `compileOnly`. | `countScans` is not run directly. |
+
+---
+
+**← Return to the [list of pages](../README.md#pages)**
+
+**Continue to [Checking triggers and building a segmentation sheet](TRIGGERS.md) →**

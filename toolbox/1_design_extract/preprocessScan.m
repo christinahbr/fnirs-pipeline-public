@@ -144,7 +144,7 @@ function status = preprocessScan(scanfolder, outpath, saveName, cfg, P, sInfo)
     end
 
     % 5) The former final check for "uncertain" channels (qualityAssessment) was removed on 2026-12-02: it removed no channels
-    % beyond the noisy-channel screen in CH's conversation data and has no published precedent.
+    % beyond the noisy-channel screen in my conversation data and has no published precedent.
 
     % output
     if ~exist(outpath, 'dir'), mkdir(outpath); end

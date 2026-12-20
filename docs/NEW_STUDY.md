@@ -3,21 +3,26 @@
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
 You don't need to edit anything in this repo. Make a small `.json` file in your study's own folder or repo (for example
-`my_study/fnirs_overrides.json`) that lists only the settings that differ from `datasets/defaults.json`, with the same nesting. Then tell the
+`my_study/fnirs_overrides.json`) with the same nesting as `datasets/defaults.json`. Then tell the
 pipeline where the file is by entering its full path in the Study info pop-up, or as the `datasetName` input in `manualPreProc.m`,
 `functionPreProc` or `preprocessStudy`. When you load the settings yourself, pass the path to `pipelineParams` (see
-[Settings and overrides](#settings-and-overrides)). `datasets/example_study/overrides.json` is a template:
+[Settings and overrides](#settings-and-overrides)). `datasets/example_study/overrides.json` is a template that lists every setting at its default value, with a note on the options for each
+section, so a copy of the template changes nothing until you edit a value.
+
+Change the values your study needs, and say why in a note. For example, a different band is set by changing `"hz"` in the `bandpass`
+section to `[0.01, 0.2]`. Settings left at the default can stay in the file or be deleted, and the two choices differ only if
+`datasets/defaults.json` changes later. A setting that stays in your file keeps the value written there. A deleted setting follows the new default.
+A short file that lists only your changes works too:
 
 ```json
 {
-  "note": "My study: NIRSport2 cap with 8 short channels.",
-  "ssr": { "doSSR": "auto" }
+  "note": "My study: NIRSport2 cap with 8 short channels; wider band chosen in advance.",
+  "bandpass": { "hz": [0.01, 0.2] }
 }
 ```
 
-To change another setting, add the setting with the same nesting as `defaults.json`, and say why in the note. For example, a different band is
-set with `"bandpass": { "hz": [0.01, 0.2] }`. Read [Choosing a bandpass](CHOOSING_A_BANDPASS.md) first, because the default keeps results
-comparable with fNIRSpreProcessing outputs.
+Before changing the band, read [Choosing a bandpass](CHOOSING_A_BANDPASS.md), because the default keeps results comparable with
+fNIRSpreProcessing outputs.
 
 Keys called `note` are ignored, so use them to say why each change was made. A file containing only `{ }` means "use the defaults in
 `datasets/defaults.json`". Every other setting name must exist in `defaults.json`. A name that does not exist, for example a misspelled one,
@@ -55,3 +60,9 @@ export FNIRS_PARAM_OVERRIDES='{"bandpass":{"hz":[0.005,0.15]}}'
 ```
 
 The override is saved in the output too.
+
+---
+
+**← Return to [Using the outputs](OUTPUTS.md)**
+
+**Continue to [Conversation studies](CONVERSATION_STUDIES.md) →**

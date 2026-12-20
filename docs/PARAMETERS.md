@@ -95,7 +95,7 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | `qc.cardiacFilterOrder` | 3 | This is the Butterworth order for the cardiac band. | This repo. | Toolbox choice. The order was not checked against Pollonini 2014. |
 | `qc.suspectFraction` | 0.01 | An aux channel is marked "suspect" if more than 1% of its samples are NaN or clipped. | This repo. | Toolbox choice. |
 | `qc.motionZ` | 5 | This is the robust-z threshold on aux motion energy for the report. | This repo. | Toolbox choice. |
-| Channel-rejection levels: none / noisy | two output files (`_preprocessed`, `_nonoisych`) | Noisy channels fail the `removeBadChannels` screen (saturation or QCoD). A third level (noisy + "uncertain", `_nouncertainch`, from Burns's `qualityAssessment.m` with `qa.method` "corr" and `qa.corrThresh` 0.1, a correlation cut of r ≥ 0.92) was removed on 2026-12-02, because the third level removed no channel beyond the noisy screen in CH's conversation data and has no published precedent. Settings files that still contain `qa` give a warning, and the block is ignored. | Burns's code. | Lab precedent. |
+| Channel-rejection levels: none / noisy | two output files (`_preprocessed`, `_nonoisych`) | Noisy channels fail the `removeBadChannels` screen (saturation or QCoD). A third level (noisy + "uncertain", `_nouncertainch`, from Burns's `qualityAssessment.m` with `qa.method` "corr" and `qa.corrThresh` 0.1, a correlation cut of r ≥ 0.92) was removed on 2026-12-02, because the third level removed no channel beyond the noisy screen in my conversation data and has no published precedent. Settings files that still contain `qa` give a warning, and the block is ignored. | Burns's code. | Lab precedent. |
 
 ### ISC analysis settings (`iscBandDiagnostic`, `iscEdgeSensitivity`, `dyadEdgeSensitivity`, `motionCensorMask`, `iscCensored`)
 | Parameter | Value | What the setting does | Source | Where the value comes from |
@@ -175,3 +175,6 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 
 The software sources are preprocessingfNIRS (S. Burns), https://github.com/smburns47/preprocessingfNIRS; fNIRSpreProcessing (A. Binnquist), https://github.com/abinnquist/fNIRSpreProcessing; and inpaint_nans (J. D'Errico), MATLAB File Exchange.
 
+---
+
+**← Return to [Reference](REFERENCE.md)**

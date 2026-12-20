@@ -9,14 +9,14 @@ your own script (the fourth option below).
 **Option 1 uses pop-ups.** Open `toolbox/runNIRSPreproc.m` and press Run. The pop-ups come in this order:
 
 1. **Study Info** asks for the folder prefix (leave the prefix blank to use every folder), the subjects per group (1 for single subjects, 2 for
-   dyads, and so on), the scans per subject, the number of auxiliary inputs (enter 0, because accelerometers are found automatically),
+   dyads, and so on), the scans per subject,
    and the full path of your study's overrides file. If you leave the path blank, the defaults in `datasets/defaults.json` are used (see
    [Setting up a new study](NEW_STUDY.md)).
 2. In **Motion correction**, wavelet is preselected and is the default in `datasets/defaults.json`. The options are listed in the
    `motionCorr` row of the table below.
 3. **Short channels** offers "use the study setting" (preselected), "automatic", "yes" and "no" (see
    [Short channels](SHORT_CHANNELS_AND_ACCELEROMETERS.md)).
-4. In **Device**, choose "Detect from the files" (CH recommends this) or the system.
+4. In **Device**, choose "Detect from the files" (I recommend this) or the system.
 5. **Compile data info** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
    level. These only matter if you want everything combined into one `.mat`, or a report of the channels lost per subject and scan
    (nested-folder layout only). The channel-loss check works with or without compiling. Leave the defaults (0) to skip both.
@@ -28,7 +28,7 @@ your own script (the fourth option below).
 
 **Option 3 runs the pipeline as a function.** The call is `functionPreProc(dataprefix, subjectsPerGroup, scansPerSubject, motionCorr, device, numaux, datasetName,
 shortChannels)`, and the last two arguments are optional. For example, `functionPreProc('IPC', 2, 3, 'wavelet', 0, 0)` processes dyads
-with three scans each, with wavelet correction, the device detected from the files and no auxiliary inputs. In fNIRSpreProcessing, the
+with three scans each, with wavelet correction, the device detected from the files and 0 for `numaux`, which is ignored and kept only so older calls still run. In fNIRSpreProcessing, the
 second and third arguments were hyperscan (0/1) and multiscan (0/1). A call written that old way now stops with a message instead of
 running.
 
@@ -115,3 +115,9 @@ The helper scripts kept from fNIRSpreProcessing still work: `5_qualityControl/te
 `channelLossOnly.m` writes `QAreport_allsubj_channelskept.csv` (channels kept per subject and scan) and `QAreport_allch_channelskept.csv`
 (how many subjects kept each channel). The channel-loss check in the Compile data info pop-up counts the channels *removed* instead, in
 `QAreport_allsubj_cleanchannels.csv` and `QAreport_allchans_cleanchannels.csv` (`_allchannels` when all channels are compiled).
+
+---
+
+**← Return to [Checking triggers and building a segmentation sheet](TRIGGERS.md)**
+
+**Continue to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md) →**

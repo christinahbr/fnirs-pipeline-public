@@ -13,6 +13,10 @@ the default so that new results stay comparable with results from that pipeline.
 band came from. The band is a reasonable choice for slow, shared signals. A 0.008-0.2 Hz filter keeps fluctuations with periods from about 5 s to about
 2 minutes, removes the heartbeat (~1.3 Hz) completely, and removes breathing (~0.25 Hz) partly (Pinti et al., 2019).
 
+![Three band-pass ranges on a log frequency axis: 0.008-0.2 Hz (SCN lab precedent and the default), 0.005-0.15 Hz (suggested for conversation studies) and 0.01-0.5 Hz (most common in Pinti et al., 2019). Slow drift lies below 0.005 Hz, Mayer waves sit near 0.1 Hz inside all three bands, and breathing spans about 0.2-0.4 Hz.](images/bandpass_ranges.png)
+
+The figure shows the three bands on one axis. All three keep Mayer waves, and the bands differ mainly at the edges: how much slow drift each keeps and how far each reaches into breathing.
+
 Other labs actively use these alternatives:
 
 | Band | Used by | Trade-offs |
@@ -52,3 +56,9 @@ To use another band for a run, pass the band as an override (see [Settings and o
 - Somech N, et al. (2022). Functional near-infrared spectroscopy imaging of the prefrontal cortex during a naturalistic comedy movie. *Frontiers in Neuroscience* 16:913540. doi:10.3389/fnins.2022.913540
 - Yücel MA, et al. (2021). Best practices for fNIRS publications. *Neurophotonics* 8(1):012101. doi:10.1117/1.NPh.8.1.012101
 - Zhou X, Ng FFY, Wong PCM (2026). Addressing arbitrary choices of frequency band of interest in fNIRS hyperscanning. *Scientific Reports* 16:19400. doi:10.1038/s41598-026-50540-z
+
+---
+
+**← Return to [Conversation studies](CONVERSATION_STUDIES.md)**
+
+**Continue to [Reporting preprocessing in a paper](REPORTING.md) →**

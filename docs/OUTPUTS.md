@@ -13,7 +13,7 @@ only in which channels are set to NaN:
 Output made before 2026-12-02 also has a third file, `_preprocessed_nouncertainch`. This file came from a second channel check, inherited
 from Shannon Burns's code, that ran after motion correction and filtering. The check smoothed over jumps larger than 3 SD within 1 s and
 marked a channel "uncertain" if its HbO then correlated less than about 0.92 with the original. Uncertain channels were removed in this
-third file. The check was removed for two reasons. First, the check was redundant. In CH's conversation data (220 scans, two bands), every
+third file. The check was removed for two reasons. First, the check was redundant. In my conversation data (220 scans, two bands), every
 channel the check flagged had already been removed by the noisy-channel screen, so `_nouncertainch` and `_nonoisych` always contained the same
 channels. Jumps that large within 1 s are rare once the signal has been low-pass filtered at 0.15-0.2 Hz. Second, the check has no published
 precedent. Burns's code does not explain its threshold, and Homer2 and Homer3 have no channel-level check after correction. The compile
@@ -132,3 +132,9 @@ onsets = find(oxy3D(1).triggers(:, col, 5));                    % samples at whi
 Motion censoring is optional and not part of the default analysis. I am not aware of an established standard for censoring motion
 in fNIRS inter-subject correlation, so censoring is set up as a check of whether a result depends on moments flagged as motion, reported next
 to the uncensored result.
+
+---
+
+**← Return to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md)**
+
+**Continue to [Setting up a new study](NEW_STUDY.md) →**

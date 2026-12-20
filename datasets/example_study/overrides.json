@@ -1,13 +1,101 @@
 {
   "note": [
-    "Template for your study's settings file.",
+    "Template for your study's settings file. Every setting is listed at its default value from datasets/defaults.json, so as copied, this file changes nothing.",
     "1. Copy this file into your study's own folder, for example my_study/fnirs_overrides.json.",
-    "2. Keep only the settings your study changes from datasets/defaults.json, nested the same way.",
-    "3. When you run the pipeline, tell it where this file is: type its full path into the overrides-file box of the first pop-up (runNIRSPreproc.m), or set datasetName = '/path/to/my_study/fnirs_overrides.json' at the top of manualPreProc.m.",
-    "Setting names must match datasets/defaults.json exactly. A misspelled name (for example doSRR instead of doSSR) stops the run with an error instead of being silently ignored. Entries called note, like this one, are just comments."
+    "2. Change the values your study needs, and add a note saying why. Settings you leave at the default can stay or be deleted. A setting that stays is fixed for your study even if datasets/defaults.json changes later; a deleted setting follows datasets/defaults.json.",
+    "3. When you run the pipeline, type the file's full path into the overrides-file box of the first pop-up (runNIRSPreproc.m), or set datasetName = '/path/to/my_study/fnirs_overrides.json' at the top of manualPreProc.m.",
+    "Setting names must match datasets/defaults.json exactly. A misspelled name (for example doSRR instead of doSSR) stops the run with an error instead of being silently ignored. Entries called note are comments. docs/PARAMETERS.md gives the source of every value."
   ],
+  "badChannels": {
+    "note": "satlength_s: a channel saturated or missing for this many seconds or more is removed. A channel is also removed when its QCoD falls below qcodIntercept - qcodSlopePerHz x sampling rate.",
+    "satlength_s": 2,
+    "qcodIntercept": 0.6,
+    "qcodSlopePerHz": 0.03
+  },
+  "bandpass": {
+    "note": "hz: the band-pass in Hz. The three bands the pipeline offers are [0.008, 0.2] (SCN lab precedent and the default), [0.005, 0.15] and [0.01, 0.5]; see docs/CHOOSING_A_BANDPASS.md. highpassOrder and lowpassOrder: Butterworth orders. alternativeBandsHz: the other two bands.",
+    "hz": [
+      0.008,
+      0.2
+    ],
+    "highpassOrder": 5,
+    "lowpassOrder": 3,
+    "alternativeBandsHz": [
+      [
+        0.005,
+        0.15
+      ],
+      [
+        0.01,
+        0.5
+      ]
+    ]
+  },
+  "motionDetection": {
+    "note": "Homer's motion detector: a change within tMotion_s seconds larger than stdThresh SDs of the sample-to-sample difference, or larger than ampThresh in optical density, is flagged, plus tMask_s seconds around the change. bandpassHz: [] runs detection on unfiltered optical density.",
+    "stdThresh": 5,
+    "ampThresh": 2,
+    "tMotion_s": 1,
+    "tMask_s": 1,
+    "bandpassHz": []
+  },
+  "motionCorrection": {
+    "note": "method: \"wavelet\" (default), \"tpca\", \"baselineVolatility\", \"spatialPC\", \"cbsi\", \"ssrOnly\" or \"none\". waveletIQR applies to \"wavelet\", tpca to \"tpca\" and spatialPCSigmaDeg to \"spatialPC\".",
+    "method": "wavelet",
+    "spatialPCSigmaDeg": 50,
+    "waveletIQR": 1.5,
+    "tpca": {
+      "variance": 0.9,
+      "mode": "channel",
+      "rule": "upto"
+    }
+  },
+  "ppf": [
+    6,
+    6
+  ],
+  "nyquistFraction": 0.95,
   "ssr": {
-    "note": "Example setting. 'auto' (the default) uses short channels when the cap has them; false turns short-channel regression off. As written, this file changes nothing.",
-    "doSSR": "auto"
+    "note": "doSSR: \"auto\" (default) uses short channels when the cap has them, true always uses them and stops on a scan without them, and false never uses them. shortThreshMM: channels shorter than this many millimeters count as short. excludeBadShort: skip short channels that fail the channel screen. fallbackToNextShort: use the nearest usable short channel when the nearest one is unusable.",
+    "doSSR": "auto",
+    "shortThreshMM": 15,
+    "excludeBadShort": true,
+    "fallbackToNextShort": true
+  },
+  "aux": {
+    "note": "Accelerometer and gyroscope regression: at most maxComponents principal components, explaining varExplained of the variance. nativeDetrendSec: the moving-average window that removes gravity.",
+    "maxComponents": 8,
+    "varExplained": 0.95,
+    "nativeDetrendSec": 1
+  },
+  "qc": {
+    "note": "Quality report only; these settings remove no channels. sciThresh: scalp coupling index pass mark. cardiacBandHz and cardiacFilterOrder: the heartbeat band for the index. suspectFraction: share of missing or clipped samples that marks an accelerometer channel as suspect. motionZ: robust-z threshold on accelerometer motion energy.",
+    "sciThresh": 0.8,
+    "cardiacBandHz": [
+      0.5,
+      2.4
+    ],
+    "cardiacFilterOrder": 3,
+    "suspectFraction": 0.01,
+    "motionZ": 5
+  },
+  "isc": {
+    "note": "ISC tools only; preprocessing ignores these settings. robust: true uses robust correlation. motionCensor.enabled: true leaves out motion-flagged samples. See docs/PARAMETERS.md for the rest.",
+    "nPerm": 500,
+    "filterOrder": 3,
+    "minValid": 0.5,
+    "seed": 1,
+    "edgeSec": 10,
+    "edgeTrimSensitivitySec": [
+      0,
+      5,
+      10
+    ],
+    "nearStartExcludeSec": 10,
+    "robust": false,
+    "motionCensor": {
+      "enabled": false,
+      "union": "partners"
+    }
   }
 }

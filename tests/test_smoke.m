@@ -63,7 +63,7 @@ fail = fail + check(startsWith(string(o.scans.status{2}), "error") && contains(o
 R = makeSolo(fullfile(tmp, 'popup'), 2);
 writeText(fullfile(tmp, 'popup_trim.csv'), sprintf('scan1\n100\n200\n'));
 runWithDialogs(fullfile(root, 'toolbox', 'runNIRSPreproc.m'), {}, ...
-    {{'SIM'; '1'; '1'; '0'; ''}, 1, 2, 1, {''; ''; ''; ''; ''; ''}, 5, R, {'popup_trim.csv', [tmp filesep]}}, here);   % 1 = wavelet (first in the method list since methods are named)
+    {{'SIM'; '1'; '1'; ''}, 1, 2, 1, {''; ''; ''; ''; ''; ''}, 5, R, {'popup_trim.csv', [tmp filesep]}}, here);   % 1 = wavelet (first in the method list since methods are named)
 L = load(fullfile(R, 'PreProcessedFiles', 'SIM_02', 'SIM_02_preprocessed.mat'), 't', 'ssrInfo', 'pipelineParamsUsed');
 fail = fail + check(numel(L.t) == n - 200 + 1 && strcmp(L.ssrInfo.method, 'ssr_on_OD') && strcmp(L.pipelineParamsUsed.motionCorrection.method, 'wavelet'), ...
     'pop-up (runNIRSPreproc): every dialog answered in order (compile fields left blank); wavelet, short channels automatic, trim from a spreadsheet');

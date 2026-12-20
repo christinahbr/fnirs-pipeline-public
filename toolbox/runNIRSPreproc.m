@@ -29,16 +29,16 @@ thisFile = mfilename('fullpath'); if isempty(thisFile), thisFile = matlab.deskto
 addpath(genpath(fileparts(thisFile)));   % every toolbox folder, wherever MATLAB's current folder is
 
 %Study specifics: dataprefix, hyper, multi, etc.
-definput = {'','1','1','0',''};
+definput = {'','1','1',''};
 studyInfo = inputdlg({'Folder prefix: only folders whose names start with it are used (blank = every folder)','Subjects per group (1 = single subjects, 2 = dyads, 3 = triads, ...)',...
-    'Scans per subject (1-n)','Number of auxiliary inputs (leave at 0; accelerometers are found automatically)','Path of your study''s overrides .json file (blank = defaults in datasets/defaults.json)'},...
+    'Scans per subject (1-n)','Path of your study''s overrides .json file (blank = defaults in datasets/defaults.json)'},...
               'Study Info', [1 60], definput,'on');     
 if isempty(studyInfo), disp('Canceled: nothing was processed.'), return, end   % Cancel in any pop-up stops here
 dataprefix=strtrim(char(studyInfo(1)));
 subjectsPerGroup=str2num(cell2mat(studyInfo(2)));
 scansPerSubject=str2num(cell2mat(studyInfo(3)));
-numaux=str2num(cell2mat(studyInfo(4)));
-datasetName=strtrim(char(studyInfo(5)));
+numaux=0;   % the auxiliary-inputs field was removed from the pop-up on 2026-12-19: accelerometers and gyroscopes are found from their channel names
+datasetName=strtrim(char(studyInfo(4)));
 
 %Type of motion correction
 mcorrTypes = {'Wavelet (uses db2; default)','Targeted PCA','Baseline volatility','Spatial PC filter (needs a probeInfo file)',...

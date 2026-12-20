@@ -57,7 +57,7 @@
     "edgeTrimSensitivitySec": [0, 5, 10],
     "nearStartExcludeSec": 10,
     "robust": false,
-    "note": "Optional, off by default: true = the ISC tools (iscCensored, iscBandDiagnostic) use AnalyzIR's robust correlation (robustCorr; ported exactly from nirs.math.robust_corrcoef2, Shevlyakov & Smirnov 2011): samples that are outliers in either signal get low weights, so a few large motion artifacts cannot drive the correlation. In CH's adult data (video viewing and conversation, including talking segments, where people move most) it changed nothing: ISC moved by about .001-.002 and per-dyad results correlated 1.00 with plain ISC. It is likely to matter more for data with frequent large motion, such as infants and young children (Santosa et al. 2017). Report it as a sensitivity analysis next to plain ISC.",
+    "note": "Optional, off by default: true = the ISC tools (iscCensored, iscBandDiagnostic) use AnalyzIR's robust correlation (robustCorr; ported exactly from nirs.math.robust_corrcoef2, Shevlyakov & Smirnov 2011): samples that are outliers in either signal get low weights, so a few large motion artifacts cannot drive the correlation. In my adult data (video viewing and conversation, including talking segments, where people move most) it changed nothing: ISC moved by about .001-.002 and per-dyad results correlated 1.00 with plain ISC. It is likely to matter more for data with frequent large motion, such as infants and young children (Santosa et al. 2017). Report it as a sensitivity analysis next to plain ISC.",
     "motionCensor": {
       "enabled": false,
       "union": "partners",

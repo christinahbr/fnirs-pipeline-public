@@ -16,7 +16,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 | ISC | Inter-subject correlation measures how similar subjects' signals are over the same stimulus. |
 | Group, subject, scan | A group is a dyad / triad recorded together (1 person for single-subject studies), and a scan is one recording. |
 | Prefix | Optional text that all data folders start with, so other folders are ignored. |
-| BIDS, `sub-`, `ses-`, `task-`, `run-`, `desc-` | BIDS is the standard data organization. The other entries are the parts of a BIDS file name, which are subject, session, task, run, and (for outputs) a description. |
+| BIDS, `sub-`, `ses-`, `task-`, `run-`, `desc-` | [BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is the standard data organization. The other entries are the parts of a BIDS file name, which are subject, session, task, run, and (for outputs) a description. |
 | Derivatives | The BIDS folder for processed data. |
 | Trigger, segment | A trigger is a marker sent during the recording. A segment is a stretch of the recording to analyze, defined from triggers. |
 | Source, detector, optode, channel | Sources emit light and detectors receive the light, and both are optodes. A channel is one source-detector pair. |

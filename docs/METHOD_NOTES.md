@@ -34,6 +34,16 @@ Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since
 
 - **Spatial PC filter (`'spatialPC'`)** is not a motion correction as such. The filter removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). The filter runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
 
+### How conservative or liberal the methods are
+
+The first figure compares the methods that were run on one dataset (29 video-viewing scans). Each method is placed by how many spikes remain after correction and by how much shared signal the correction removed. Shared signal is the part of the removed signal that is still correlated across people, so a correction that removed only artifacts would sit at 0.
+
+![Spikes left after correction against shared signal removed, for no correction, targeted PCA, wavelet and TDDR](images/motion_methods_measured.png)
+
+Baseline volatility, the spatial PC filter and CBSI were not run on these data. The second figure places every method by what the method changes by design, according to its source paper or code. The order is approximate.
+
+![Methods grouped by what each one changes: only flagged segments, flagged segments plus a shift of later data, outlying parts of the whole recording, or every sample](images/motion_methods_design.png)
+
 ## Accelerometers and gyroscopes
 
 The regression uses every working sensor channel plus one motion-energy series per sensor (the norm of the first difference) as regressors. They are z-scored, band-passed like the optical data, and reduced by PCA to at most 8 components (95% of the variance). They are fitted by ordinary least squares to each measurement (one channel at one wavelength) in optical density. This happens after the band-pass and before short-channel regression, so the short channels are cleaned of motion too. The regression is skipped when sensor data are missing, all zero or the wrong length, or when the motion correction is `'baselineVolatility'` or `'cbsi'`; the reason is recorded in the output variable `auxInfo`. To turn the regression off, set the run option `useAux = false` (see `preprocessStudy`).
@@ -46,3 +56,7 @@ NIRSport2 / Aurora files (Aurora 2023.9 and 2025.2) store the sensors as follows
 - The `.nirs` copy is resampled to the optical rate (samples × 4 × 3: accelerometer 1, gyroscope 1, accelerometer 2, gyroscope 2). Resampling smooths brief rotations, so the `.snirf` channels are used when present.
 
 A sensor set that is absent, constant or all NaN is ignored, which gives the same regressors as a recording with one set. A sensor that records only noise cannot be detected automatically, so check `<scan>_qc_aux.csv` and plot the sensors of scans that stand out.
+
+---
+
+**← Return to [Reference](REFERENCE.md)**

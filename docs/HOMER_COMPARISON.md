@@ -14,3 +14,7 @@ The functions were compared line by line with Homer3 (v1.86, `FuncRegistry/UserF
 | Short-separation regression | Homer3 runs this regression inside its GLM (general linear model), choosing the most correlated short channel. Here the regression is a separate step that regresses each long channel on its nearest short channel over the whole recording, because ISC analyses have no GLM. |
 
 The comparison was made by reading both code bases line by line (2026-10-29), with Homer3 v1.86 (`FuncRegistry/UserFunctions`). The toolbox's copies of the Homer2 functions match the copies in fNIRSpreProcessing, with two exceptions. In `hmrBandpassFilt`, the filter orders are now arguments. The short-channel regression is now `shortSeparationRegression`, based on NIRx's `hmrSSR.m` and the published formula; the new function can exclude bad short channels, and its units were checked.
+
+---
+
+**← Return to [Reference](REFERENCE.md)**

@@ -5,13 +5,17 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 **Short channels** (source-detector distance of about 8 mm) measure scalp blood flow rather than brain activity, and their signal can be
 regressed out of the long channels (short-separation regression).
 
+<img src="images/nirx_short_detector_clips.png" alt="A bundle of eight short detector clips that split from one standard detector cable" width="420">
+
+*One standard detector is split into 8 short detector clips, allowing for 8 short-distance channels. Image: NIRx.*
+
 **By default the pipeline uses short channels whenever the cap has them** (`"ssr": {"doSSR": "auto"}`), as recommended for fNIRS
 studies that record them (Yücel et al., 2021). Caps without short channels are processed without short-channel regression, and
 `ssrInfo` says why.
 
 **Check that the short-channel optodes were attached.** The pipeline decides which channels are short from the montage (probe) file
 selected in the recording software, not from what was on the cap. If a montage with short channels is selected, the recording contains
-data for the short channels even when no short-channel optodes were attached. This happened in one of CH's datasets. The short channels
+data for the short channels even when no short-channel optodes were attached. This happened in one of my datasets. The short channels
 were not used, and the signals recorded for them were spurious, the result of how the detector that serves the short channels was
 handled. Regressing the long channels on signals like these removes something unrelated to the scalp. So when short-channel
 regression is on by default (`"auto"`), the run prints a notice after the first scan. The notice lists the short channels the montage
@@ -62,7 +66,7 @@ Each long channel is regressed on its nearest short channel, fitted over the who
 channel is unusable (the short channel failed the channel screen, or is flat), the long channel uses the nearest usable short channel instead
 (`ssr.fallbackToNextShort = true`, the default). This was a judgment call. The argument against the fallback is that Gagnon et al.
 (2012) found that a short channel helps less the farther the short channel is from the long channel, with a practical benefit only within about
-1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of CH's studies).
+1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of my studies).
 The arguments for the fallback are that without a fallback about 6% of long channels keep all of their scalp signal, that scalp hemodynamics are
 largely shared across the head (short channels correlate 0.69-0.92; Wyser et al., 2020), so a distant short channel still removes the
 shared part, and that Homer3's nearest-channel option falls back the same way. Set `ssr.fallbackToNextShort` to `false` to leave those
@@ -92,3 +96,9 @@ signal (`docs/METHOD_NOTES.md`). You do not need to enter them as auxiliary inpu
   results with `useAux = false`.
 - **When a recording has both files, the sensor channels are read from the `.snirf` file.** The copy in the `.nirs` file is resampled
   to the optical sampling rate, which smooths brief rotations.
+
+---
+
+**← Return to [Running the pipeline](RUNNING.md)**
+
+**Continue to [Using the outputs](OUTPUTS.md) →**

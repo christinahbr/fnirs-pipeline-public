@@ -90,3 +90,9 @@ check keeps the triggers from its raw files, with a warning, until you run `trig
 set the `preprocessStudy` option `triggers` to `'none'` in a script. To use a trigger check saved elsewhere, set `triggers` to the path
 of its `triggers.csv`. Run `triggerReport` again whenever you
 change the manual corrections.
+
+---
+
+**← Return to [Data organization](DATA_ORGANIZATION.md)**
+
+**Continue to [Running the pipeline](RUNNING.md) →**
