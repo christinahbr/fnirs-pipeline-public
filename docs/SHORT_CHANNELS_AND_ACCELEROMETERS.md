@@ -5,9 +5,10 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 **Short channels** (source-detector distance of about 8 mm) measure scalp blood flow rather than brain activity, and their signal can be
 regressed out of the long channels (short-separation regression).
 
-<img src="images/nirx_short_detector_clips.png" alt="A bundle of eight short detector clips that split from one standard detector cable" width="420">
-
-*One standard detector is split into 8 short detector clips, allowing for 8 short-distance channels. Image: NIRx.*
+<table align="center"><tr><td align="center">
+<img src="images/nirx_short_detector_clips.png" alt="A bundle of eight short detector clips that split from one standard detector cable" width="380"><br>
+<sub>One standard detector is split into 8 short detector clips, allowing for 8 short-distance channels.<br>Image: NIRx.</sub>
+</td></tr></table>
 
 **By default the pipeline uses short channels whenever the cap has them** (`"ssr": {"doSSR": "auto"}`), as recommended for fNIRS
 studies that record them (Yücel et al., 2021). Caps without short channels are processed without short-channel regression, and

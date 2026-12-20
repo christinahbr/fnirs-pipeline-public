@@ -11,7 +11,7 @@ asks you to pick this folder, and in the manual or function version you type its
 and nested folders are recognized automatically. A scan list has to be passed explicitly, so a scan list can only be used from a script that
 calls `preprocessStudy` or `triggerReport`, not from the pop-up version.
 
-![The same dyad study, two people with two scans each, organized three ways (as BIDS, as nested folders, and as folders in any order listed in a scan list), with each folder marked as a group, subject or scan, and the output folder of each layout](images/data_layouts.png)
+![The same dyad study, two people with two scans each, organized three ways (as BIDS, as nested folders, and as folders in any order listed in a scan list), with each folder marked as a group, subject or scan, the contents of participants.tsv and scans.csv shown as tables, asterisks on the parts single-subject studies do not need, and the output folder of each layout](images/data_layouts.png)
 
 In the figure, the label next to each folder or file shows what the pipeline reads that folder or file as. BIDS takes the group from `participants.tsv`, nested folders take the group, subject and scan from the folder levels, and a scan list takes all three from the CSV file, so the folders can be in any order.
 
@@ -43,6 +43,20 @@ sub-02          dyad-001
 sub-03          dyad-002
 sub-04          dyad-002
 ```
+
+**How to read `participants.tsv`.** The file is a table with one row per person and the columns separated by tabs, not spaces. BIDS
+itself has no level for dyads: every person is a subject with their own `sub-` folder, so the pipeline needs another way to know who
+was recorded together. The `participant_id` column names each subject exactly as the `sub-` folder is named. The `group` column gives
+each subject a label for the group the subject belongs to. Subjects with the same label are processed as one group. In the example,
+`sub-01` and `sub-02` share the label `dyad-001`, so they are one dyad, and `sub-03` and `sub-04` are the second dyad.
+
+- **The labels can be any text**, for example `dyad-001`, `D01` or `couple_7`. Only matching matters.
+- **Each label needs as many subjects as you entered for subjects per group** (2 for dyads). A label with too few or too many subjects,
+  or a subject missing from the file, is listed as a problem before anything is processed.
+- **Within a group, subjects are taken in the order of their folder names**, so `sub-01` comes before `sub-02`.
+- **Other columns are fine.** BIDS files often also hold age or sex, and the pipeline reads only `participant_id` and `group`. To
+  use a column with another name, set the `groupColumn` option of `preprocessStudy`.
+- **Single-subject studies don't need the `group` column**, and don't need `participants.tsv` for the pipeline.
 
 The same naming covers each design:
 
