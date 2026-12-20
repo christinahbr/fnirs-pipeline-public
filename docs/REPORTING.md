@@ -40,19 +40,17 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
      kernel, sigma = 50 degrees of arc), applied after conversion to HbO and HbR".
    - **cbsi**: "motion artifacts were corrected with correlation-based signal improvement (Cui, Bray & Reiss, 2010) after conversion to
      HbO and HbR".
-   - **baselineVolatility**: "within each motion-flagged segment, the data were rescaled to the standard deviation of the whole channel
-     and re-leveled to the mean of all earlier data". No published paper describes this method, so cite the code and Burns (2020).
    - **none** or **ssrOnly**: "no motion correction was applied".
 
-   For **cbsi** and **baselineVolatility**, the band-pass is applied to concentration, so move the band-pass sentence after the
+   For **cbsi**, the band-pass is applied to concentration, so move the band-pass sentence after the
    conversion sentence.
 5. **Band** (`bandpass.hz`). The pipeline offers **0.008-0.2 Hz** (SCN lab precedent and the default), **0.005-0.15 Hz** and
    **0.01-0.5 Hz**. If you report results for more than one band, name the main band here and the others where the results are
    reported. See [Choosing a bandpass](CHOOSING_A_BANDPASS.md).
 6. **Filter orders** (`bandpass.highpassOrder`, `bandpass.lowpassOrder`). The defaults are 5 and 3.
 7. **Accelerometer regression** (`auxInfo` in each output file). Keep the sentence if the recordings had accelerometer data and the
-   regression ran. Drop the sentence if the recordings had no accelerometer data, if `useAux = false`, or for **cbsi** and
-   **baselineVolatility**, which skip the regression.
+   regression ran. Drop the sentence if the recordings had no accelerometer data, if `useAux = false`, or for **cbsi**, which skips
+   the regression.
 8. **Short-channel regression** (`ssrInfo` in each output file). Keep the sentence if short channels were used. Without short channels
    (none on the cap, or `ssr.doSSR` false), replace the sentence with "No short-separation channels were available, so scalp and
    systemic signals were reduced only by the band-pass filter" (or "were not used", with the reason). Yücel et al. (2021) ask which

@@ -7,7 +7,7 @@ subjectsPerGroup=1; % 1 = single subjects (rawdir/SUBJECT/...); 2 = dyads, 3 = t
 scansPerSubject=5;  % scans per subject; 1 = raw files directly in each subject folder. [] = do not check
 datasetName='';     % path of the study's overrides .json file (e.g. '/path/to/my_study/fnirs_overrides.json'); '' = datasets/defaults.json only
 numaux=0;         % Number of aux inputs: leave 0 (accelerometers/gyroscopes are found automatically)
-motionCorr='wavelet';   % 'wavelet' (default), 'tpca' (targeted PCA), 'tddr' (TDDR), 'baselineVolatility', 'spatialPC' (needs a probeInfo file),
+motionCorr='wavelet';   % 'wavelet' (default), 'tpca' (targeted PCA), 'tddr' (TDDR), 'spatialPC' (needs a probeInfo file),
                         % 'cbsi', 'ssrOnly' (short-channel regression only), 'none' (not recommended).
 shortChannels='';  % short-channel regression: '' = the study setting (ssr.doSSR in the overrides file; default 'auto'), 'auto' = if the probe has short channels, 'yes' = always, 'no' = never
 device=0;         % 0 = detect from each scan's files, 1 = NIRScout / NIRSport1 (.hdr + probeInfo), 2 = .nirs file (e.g. NIRSport2 / Aurora export), 3 = .snirf (read directly, no Homer3)

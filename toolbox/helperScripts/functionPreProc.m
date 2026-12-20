@@ -14,7 +14,7 @@ function functionPreProc(dataprefix, subjectsPerGroup, scansPerSubject, motionCo
 %       scansPerSubject: number of scans per subject (1 = raw files directly in each subject folder)
 %       (Before 2026-10-29 these two arguments were hyperscan 0/1 and multiscan 0/1; preprocessStudy stops with a message if
 %       the folders do not match the counts, so an old-style call does not run silently.)
-%       motionCorr: method name: 'wavelet' (default), 'tpca' (targeted PCA), 'tddr' (TDDR), 'baselineVolatility', 'spatialPC' (needs a probeInfo
+%       motionCorr: method name: 'wavelet' (default), 'tpca' (targeted PCA), 'tddr' (TDDR), 'spatialPC' (needs a probeInfo
 %                   file), 'cbsi', 'ssrOnly' (short-channel regression only), 'none' (not recommended).
 %       device: 0 = detect from each scan's files, 1 = NIRScout / NIRSport1, 2 = .nirs file, 3 = .snirf file
 %       numaux: number of auxiliary inputs; use 0. Accelerometers and gyroscopes are found automatically, and other auxiliary

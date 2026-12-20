@@ -6,12 +6,12 @@
 %   name                  what it does
 %   'wavelet'             wavelet filtering (Molavi & Dumont, 2012); the default
 %   'tpca'                targeted PCA in optical density (Yücel et al., 2014)
-%   'baselineVolatility'  baseline volatility correction on raw intensity
 %   'spatialPC'           spatial principal-component filter (Zhang, Noah & Hirsch, 2016); needs channel coordinates
 %   'cbsi'                correlation-based signal improvement (Cui, Bray & Reiss, 2010)
 %   'tddr'                temporal derivative distribution repair in optical density (Fishburn et al., 2019)
 %   'ssrOnly'             no motion correction, short-channel regression on (whatever ssr.doSSR says)
 %   'none'                no motion-correction step (short-channel and accelerometer regression follow their settings)
+%   ('baselineVolatility') baseline volatility correction: removed 2026-12-20 (no published source; skipped both regressions)
 %   ('legacyPCA')         the SCN lab's PCA by channel: removed 2026-11-24 (it wrote corrected data back to the wrong rows)
 %
 % m     : a name above (case-insensitive)
@@ -19,7 +19,7 @@
 % name  : the canonical name, saved with outputs
 function [code, name] = motionCorrMethod(m)
     names = {'baselineVolatility', 'spatialPC', 'legacyPCA', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca', 'tddr'};   % position = internal number
-    usable = names([1 2 4 5 6 7 8 9]);
+    usable = names([2 4 5 6 7 8 9]);
     if isstring(m) && isscalar(m), m = char(m); end
     if isnumeric(m)
         error('motionCorrMethod:number', 'Motion correction is chosen by name (since 2026-12-07): %s. Numbers are not accepted.', strjoin(usable, ', '));
@@ -27,6 +27,11 @@ function [code, name] = motionCorrMethod(m)
     if ~ischar(m), error('motionCorrMethod:unknown', 'Motion correction must be a method name: %s.', strjoin(usable, ', ')); end
     k = find(strcmpi(m, names), 1);
     if isempty(k), error('motionCorrMethod:unknown', 'Unknown motion-correction method ''%s''. Use one of: %s.', m, strjoin(usable, ', ')); end
+    if k == 1
+        error('motionCorrMethod:removed', ['Baseline volatility correction (baselineVolatility) was removed on 2026-12-20: no published paper ' ...
+            'describes the method, and the method ran on raw intensity, so short-channel and accelerometer regression were skipped (docs/METHOD_NOTES.md). ' ...
+            'Use ''wavelet'' (the default), ''tpca'' (targeted PCA) or ''tddr''. To reproduce old outputs made with it, use the lab''s fNIRSpreProcessing repository.']);
+    end
     if k == 3
         error('motionCorrMethod:removed', ['The lab''s PCA by channel (legacyPCA) was removed on 2026-11-24: it ran on raw intensity, ' ...
             'pooled the motion segments of all channels and wrote the result back to the wrong rows (docs/METHOD_NOTES.md). ' ...

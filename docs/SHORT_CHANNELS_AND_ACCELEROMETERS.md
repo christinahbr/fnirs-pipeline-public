@@ -83,7 +83,7 @@ motion-correction methods that work in optical density:
 | Motion correction | Accelerometer regression | Short-channel regression |
 |---|---|---|
 | `'wavelet'` (default), `'tpca'`, `'tddr'`, `'spatialPC'`, `'ssrOnly'`, `'none'` | runs | runs |
-| `'baselineVolatility'`, `'cbsi'` | skipped | skipped |
+| `'cbsi'` | skipped | skipped |
 
 - `'none'` means no motion-correction step. Both regressions still run with `'none'` unless you turn them off with `useAux = false`
   and short channels "no".

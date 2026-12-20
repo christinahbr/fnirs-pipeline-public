@@ -6,8 +6,8 @@
 function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, samprate, motionCorr, coords, t, ssrOpt, opts)
 % d: raw intensity [T x (2*nMeas)] for TechEn (Homer2-style)
 % SD: Homer SD struct
-% motionCorr: method name (motionCorrMethod): 'baselineVolatility', 'spatialPC', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca' (targeted PCA in
-%             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; the SCN lab's PCA by channel was removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
+% motionCorr: method name (motionCorrMethod): 'spatialPC', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca' (targeted PCA in
+%             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; baseline volatility and the SCN lab's PCA by channel were removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
 % ssrOpt: short-separation regression (SSR) settings, run in addition to the selected
 %         motionCorr method. Either a logical (true = run with the defaults below), or a
 %         struct with any of these optional fields:
@@ -141,15 +141,6 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     end
     dconverted = [];
     dnormed    = [];
-
-    if motionCorr==1
-        md = P.motionDetection;
-        [~, tIncCh] = hmrMotionArtifactByChannel(d, samprate, SD, ones(length(d),1), md.tMotion_s, md.tMask_s, md.stdThresh, md.ampThresh);
-
-        dfiltered = BaselineVolatilityCorrection(d, samprate, SD, tIncCh);
-
-        [dconverted, ~] = hmrIntensity2Conc(dfiltered, SD, samprate, bp(1), bp(2), P.ppf);
-    end
 
     if motionCorr==4
         dfiltered = d;

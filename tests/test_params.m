@@ -46,6 +46,8 @@ function test_params()
     fail = fail + check(ok, 'a method given as a number is an error');
     try, motionCorrMethod('legacyPCA'); ok = false; catch ME, ok = strcmp(ME.identifier, 'motionCorrMethod:removed'); end
     fail = fail + check(ok, 'legacyPCA is removed: a clear error');
+    try, motionCorrMethod('baselineVolatility'); ok = false; catch ME, ok = strcmp(ME.identifier, 'motionCorrMethod:removed'); end
+    fail = fail + check(ok, 'baselineVolatility is removed: a clear error');
     try, motionCorrMethod('wavlet'); ok = false; catch ME, ok = strcmp(ME.identifier, 'motionCorrMethod:unknown'); end
     fail = fail + check(ok, 'a misspelled method name is an error');
     try, pipelineParams('', struct('motionCorrection', struct('motionCorrCode', 8))); ok = false; catch, ok = true; end

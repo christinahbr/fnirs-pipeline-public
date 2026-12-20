@@ -73,7 +73,7 @@ publisher. In short, the values come from four kinds of sources:
 - These values are **inherited from the earlier pipelines** (Burns's preprocessingfNIRS and fNIRSpreProcessing): the QCoD bad-channel screen and its
   threshold, the 2 s saturation rule, the motion thresholds 5 / 2 / 1 s / 1 s (standard deviations / optical-density units / time window / mask; for comparison, Cooper et al., 2012, used 20 / 0.5 / 0.5 / 2 and
   Brigadoi et al., 2014, used 50 / 0.4 / 1 / 1), the 0.008-0.2 Hz band and filter orders, the partial pathlength factor [6 6] (consistent
-  with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited and was removed on 2026-12-02 ([Bug fixes and changes](CHANGES.md)).
+  with adult values of about 6; Duncan et al., 1996), and z-scoring. Baseline-volatility motion correction and the "uncertain channel" check were also inherited. The uncertain-channel check was removed on 2026-12-02 and baseline volatility on 2026-12-20 ([Bug fixes and changes](CHANGES.md)).
 - **This toolbox's own choices** (reasons in [Method notes](METHOD_NOTES.md)) are the accelerometer regression design, the edge-handling
   protocol, and the ISC permutation count.
 

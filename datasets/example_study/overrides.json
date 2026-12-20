@@ -40,7 +40,7 @@
     "bandpassHz": []
   },
   "motionCorrection": {
-    "note": "method: \"wavelet\" (default), \"tpca\", \"tddr\", \"baselineVolatility\", \"spatialPC\", \"cbsi\", \"ssrOnly\" or \"none\". waveletIQR applies to \"wavelet\", tpca to \"tpca\" and spatialPCSigmaDeg to \"spatialPC\".",
+    "note": "method: \"wavelet\" (default), \"tpca\", \"tddr\", \"spatialPC\", \"cbsi\", \"ssrOnly\" or \"none\". waveletIQR applies to \"wavelet\", tpca to \"tpca\" and spatialPCSigmaDeg to \"spatialPC\".",
     "method": "wavelet",
     "spatialPCSigmaDeg": 50,
     "waveletIQR": 1.5,

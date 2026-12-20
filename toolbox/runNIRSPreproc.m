@@ -41,11 +41,11 @@ numaux=0;   % the auxiliary-inputs field was removed from the pop-up on 2026-12-
 datasetName=strtrim(char(studyInfo(4)));
 
 %Type of motion correction
-mcorrTypes = {'Wavelet (uses db2; default)','Targeted PCA','TDDR','Baseline volatility','Spatial PC filter (needs a probeInfo file)',...
+mcorrTypes = {'Wavelet (uses db2; default)','Targeted PCA','TDDR','Spatial PC filter (needs a probeInfo file)',...
     'CBSI','Short channel regression only','None'};
-mcorrNames = {'wavelet','tpca','tddr','baselineVolatility','spatialPC','cbsi','ssrOnly','none'};   % method names (motionCorrMethod)
+mcorrNames = {'wavelet','tpca','tddr','spatialPC','cbsi','ssrOnly','none'};   % method names (motionCorrMethod)
 [k,~] = listdlg('Name', 'Motion correction', 'PromptString', 'What kind of motion correction do you want to do?',...
-'SelectionMode', 'single', 'ListSize',[420,165], 'InitialValue', 1, 'ListString', mcorrTypes);   % wavelet preselected
+'SelectionMode', 'single', 'ListSize',[420,150], 'InitialValue', 1, 'ListString', mcorrTypes);   % wavelet preselected
 if isempty(k), disp('Canceled: nothing was processed.'), return, end
 motionCorr = mcorrNames{k};
 
