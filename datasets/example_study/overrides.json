@@ -1,0 +1,13 @@
+{
+  "note": [
+    "Template for your study's settings file.",
+    "1. Copy this file into your study's own folder, for example my_study/fnirs_overrides.json.",
+    "2. Keep only the settings your study changes from datasets/defaults.json, nested the same way.",
+    "3. When you run the pipeline, tell it where this file is: type its full path into the overrides-file box of the first pop-up (runNIRSPreproc.m), or set datasetName = '/path/to/my_study/fnirs_overrides.json' at the top of manualPreProc.m.",
+    "Setting names must match datasets/defaults.json exactly. A misspelled name (for example doSRR instead of doSSR) stops the run with an error instead of being silently ignored. Entries called note, like this one, are just comments."
+  ],
+  "ssr": {
+    "note": "Example setting. 'auto' (the default) uses short channels when the cap has them; false turns short-channel regression off. As written, this file changes nothing.",
+    "doSSR": "auto"
+  }
+}

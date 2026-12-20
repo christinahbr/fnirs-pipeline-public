@@ -1,0 +1,67 @@
+{
+  "readme": "Every numeric threshold and setting of the pipeline lives in this file (or in a study's overrides file). No function in toolbox/ carries its own default value for any of them. Functions read them through pipelineParams(). Each output saves the full parameter set and the toolbox git commit. The source of each value is listed in docs/PARAMETERS.md. Keys named note or readme, like this one, are comments and are ignored by the pipeline.",
+  "badChannels": {
+    "satlength_s": 2,
+    "qcodIntercept": 0.6,
+    "qcodSlopePerHz": 0.03,
+    "note": "Bad-channel screen (removeBadChannels). A run of missing (NaN) or zero intensity lasting satlength_s seconds or longer flags the channel; shorter gaps are filled in. The spectral screen computes each channel's QCoD (quartile coefficient of dispersion of its power spectrum; low values mean a noise-like spectrum). A channel passes when its QCoD is at least qcodIntercept - qcodSlopePerHz * sampling rate in Hz."
+  },
+  "bandpass": {
+    "hz": [0.008, 0.2],
+    "highpassOrder": 5,
+    "lowpassOrder": 3,
+    "alternativeBandsHz": [[0.005, 0.15], [0.01, 0.5]],
+    "note": "0.008-0.2 Hz is the default only because it is the SCN lab's precedent. fNIRSpreProcessing used it (with the same Butterworth orders), so old and new outputs match. It is not a claim that this band is best. Two alternatives are in active use by other labs. The first is 0.005-0.15 Hz, used by the Computational Affective and Social Neuroscience Laboratory, University of Chicago (Lyu et al. 2024); its low-pass sits below breathing rates, and I (CH) suggest it for conversation studies, especially without short channels. The second is 0.01-0.5 Hz, the most common fNIRS band in Pinti et al. 2019, used by the fNIRS pipeline of the Social Connection Lab (SoCo Lab, University of Southern California, https://www.socolab.org/) and in fNIRS ISC work such as Somech et al. 2022. To use another band, set bandpass.hz in your study's overrides file, or, without editing a file, set the environment variable FNIRS_PARAM_OVERRIDES, e.g. '{\"bandpass\":{\"hz\":[0.005,0.15]}}'. The filter is a zero-phase Butterworth (filtfilt). See the README section \"Choosing a bandpass\"."
+  },
+  "motionDetection": {
+    "stdThresh": 5,
+    "ampThresh": 2,
+    "tMotion_s": 1,
+    "tMask_s": 1,
+    "bandpassHz": [],
+    "note": "The values (stdThresh 5, ampThresh 2, tMotion_s 1, tMask_s 1) are inherited from fNIRSpreProcessing and kept for consistency; see docs/METHOD_NOTES.md. Detection runs on unfiltered optical density (bandpassHz is empty). The resulting flags are used for quality control and for excluding motion in sensitivity analyses; flagging itself changes no data. The same thresholds also define the motion segments that motion-correction options 1 (baseline volatility) and 8 (targeted PCA) work on."
+  },
+  "motionCorrection": {
+    "method": "wavelet",
+    "spatialPCSigmaDeg": 50,
+    "waveletIQR": 1.5,
+    "tpca": { "variance": 0.9, "mode": "channel", "rule": "upto" }
+  },
+  "ppf": [6, 6],
+  "nyquistFraction": 0.95,
+  "ssr": {
+    "doSSR": "auto",
+    "note": "doSSR controls short-separation regression (removing the scalp signal recorded by short channels from the long channels). \"auto\" = regress the short channels out when the probe has them, and skip it when it does not (the skip is recorded in ssrInfo in the output); true = always (stop if a scan has none); false = never. The default changed from false to \"auto\" on 2026-11-01, because short-separation regression is recommended whenever short channels were recorded (Yücel et al., 2021). Studies that decided otherwise set it in their own overrides file. fallbackToNextShort: what to do when a long channel's nearest short channel is unusable (failed the channel screen, or flat). true (default, decided 2026-12-07) = use the nearest usable short channel instead, as Homer3's nearest-channel option does; false = leave that long channel uncorrected. The decision weighed two things. For leaving channels uncorrected: Gagnon et al. (2012) found that a short channel helps less the farther it is from the long channel, with a practical benefit only within about 1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in a 467-recording study). For the fallback: about 6% of long channels would otherwise keep all of their scalp signal, and scalp hemodynamics are largely shared across the head (short channels correlate 0.69-0.92; Wyser et al., 2020), so a distant short channel still removes the shared part. Each long channel's short channel and its distance are recorded in ssrInfo (refShort, refDistMM, skippedLong) and in the ssr_role column of the QC report, so readers can see how local the correction was.",
+    "shortThreshMM": 15,
+    "excludeBadShort": true,
+    "fallbackToNextShort": true
+  },
+  "aux": {
+    "maxComponents": 8,
+    "varExplained": 0.95,
+    "nativeDetrendSec": 1
+  },
+  "qc": {
+    "sciThresh": 0.8,
+    "cardiacBandHz": [0.5, 2.4],
+    "cardiacFilterOrder": 3,
+    "suspectFraction": 0.01,
+    "motionZ": 5
+  },
+  "isc": {
+    "nPerm": 500,
+    "filterOrder": 3,
+    "minValid": 0.5,
+    "seed": 1,
+    "edgeSec": 10,
+    "edgeTrimSensitivitySec": [0, 5, 10],
+    "nearStartExcludeSec": 10,
+    "robust": false,
+    "note": "Optional, off by default: true = the ISC tools (iscCensored, iscBandDiagnostic) use AnalyzIR's robust correlation (robustCorr; ported exactly from nirs.math.robust_corrcoef2, Shevlyakov & Smirnov 2011): samples that are outliers in either signal get low weights, so a few large motion artifacts cannot drive the correlation. In CH's adult data (video viewing and conversation, including talking segments, where people move most) it changed nothing: ISC moved by about .001-.002 and per-dyad results correlated 1.00 with plain ISC. It is likely to matter more for data with frequent large motion, such as infants and young children (Santosa et al. 2017). Report it as a sensitivity analysis next to plain ISC.",
+    "motionCensor": {
+      "enabled": false,
+      "union": "partners",
+      "note": "Optional sensitivity analysis, off by default: leave out samples flagged as motion (motionFlags from flagMotionWindows: Homer's hmrMotionArtifactByChannel, 5 SD / 2 OD / 1 s / 1 s on unfiltered optical density) before computing ISC. union 'partners' censors a sample in a channel if it is flagged for any partner. A channel's ISC is NaN when the uncensored samples are fewer than isc.minValid of the samples (the same rule iscBandDiagnostic uses). It is a sensitivity analysis because no established censoring standard for fNIRS ISC is known; earlier checks found the flags mostly mark real motion. See motionCensorMask.m and iscCensored.m."
+    }
+  }
+}
