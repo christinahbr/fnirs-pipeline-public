@@ -39,8 +39,8 @@ function test_params()
     end
     fail = fail + check(isempty(bad), ['no hard-coded thresholds in core functions ' strjoin(bad, '; ')]);
     % motion-correction methods are chosen by name (2026-12-07); numbers are not accepted
-    [c5, n5] = motionCorrMethod('Wavelet'); [c8, n8] = motionCorrMethod('tpca');
-    fail = fail + check(c5 == 5 && strcmp(n5, 'wavelet') && c8 == 8 && strcmp(n8, 'tpca'), 'method names are recognized (case-insensitive)');
+    [c5, n5] = motionCorrMethod('Wavelet'); [c8, n8] = motionCorrMethod('tpca'); [c9, n9] = motionCorrMethod('TDDR');
+    fail = fail + check(c5 == 5 && strcmp(n5, 'wavelet') && c8 == 8 && strcmp(n8, 'tpca') && c9 == 9 && strcmp(n9, 'tddr'), 'method names are recognized (case-insensitive)');
     P0 = pipelineParams(); fail = fail + check(strcmp(P0.motionCorrection.method, 'wavelet') && ~isfield(P0.motionCorrection, 'motionCorrCode'), 'default method is wavelet; no numeric setting');
     try, motionCorrMethod(5); ok = false; catch ME, ok = strcmp(ME.identifier, 'motionCorrMethod:number'); end
     fail = fail + check(ok, 'a method given as a number is an error');

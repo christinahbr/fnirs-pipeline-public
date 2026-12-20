@@ -41,7 +41,7 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | Parameter | Value | What the setting does | Source | Where the value comes from |
 |---|---|---|---|---|
 | `motionCorrection.method` | `'wavelet'` | This setting selects the motion-correction method by name (since 2026-12-07; `motionCorrMethod`). Numbers are not accepted. | - | Names make settings files and saved outputs readable, and removing a method cannot shift the others. |
-| `'baselineVolatility'`, baseline volatility correction | option | Within each flagged segment, the method rescales the data to the whole-channel SD and re-levels them to the preceding mean. The method then shifts the following data. | Burns's `BaselineVolatilityCorrection.m`. The file cites no paper. | Lab precedent. The method comes from Burns's code. |
+| `'baselineVolatility'`, baseline volatility correction | option | Within each flagged segment, the method rescales the data to the whole-channel SD and re-levels them to the mean of all earlier data. The method then shifts the following data. | Burns's `BaselineVolatilityCorrection.m`, described in Burns 2020 [52] without a cited source. The segment-finding code follows Homer's spline correction (Scholkmann et al. 2010 [51]). | Lab precedent. The method comes from Burns's code. |
 | `'spatialPC'`, spatial PC filter | option | The filter removes the spatially smoothed (global) part of the principal components of HbO and of HbR, using a Gaussian kernel on arc length. | Zhang, Noah & Hirsch 2016 [5], which builds on eigenvector-based spatial filtering (Zhang et al. 2005 [6]). | Published method. The filter needs channel coordinates (probeInfo) and wide head coverage. |
 | `motionCorrection.spatialPCSigmaDeg` | 50 | The width of that kernel, in degrees of arc. | Zhang, Noah & Hirsch 2016 [5]. They chose the value from pilot data. | Published value. |
 | `'legacyPCA'`, PCA by channel (legacy) | **removed** (choosing this method is an error) | The method ran PCA on stacked motion segments of raw intensity. | The approach came from Homer2 PCA [1]. | Removed. The lab implementation wrote corrected data back to the wrong rows and changed the signal much more than other methods did ([Method notes](METHOD_NOTES.md)). Use `'wavelet'` or `'tpca'` (targeted PCA) instead. |
@@ -50,7 +50,7 @@ Since 2026-12-07, the motion-correction method is chosen by name, in the pop-up 
 | `'ssrOnly'`, SSR only | option | This option runs short-channel regression without other correction. | See Short channels. | See Short channels. |
 | `'none'` | option | This option applies no correction. | - | - |
 | `'tpca'`, targeted PCA | option; `tpca.variance` 0.9, `mode` "channel", `rule` "upto" | Targeted PCA runs PCA only on motion-flagged segments in OD. | Yücel, Selb, Cooper & Boas 2014 [9]. | Toolbox choice. The toolbox runs a single pass at 0.9. Homer3's `hmrR_MotionCorrectPCArecurse` repeats the correction (up to 5 times, maxIter 5) and notes "Yucel et al uses nSV=0.97". `rule` "upto" follows Homer. `mode` "channel" (each channel is corrected only inside its own motion windows) is this toolbox's variant, while Homer corrects all channels together. |
-| TDDR | not in toolbox (tested, not adopted) | TDDR robustly re-weights the signal's temporal derivative. | Fishburn et al. 2019 [10]. | - |
+| `'tddr'`, temporal derivative distribution repair | option | TDDR robustly re-weights the temporal derivative of the optical density below 0.5 Hz and integrates the result. The 0.5 Hz split, the 3rd-order filter and the 4.685 tuning constant are fixed in the reference code. | Fishburn et al. 2019 [10]. The authors' reference `TDDR.m` (github.com/frankfishburn/TDDR, commit 2b10467, MIT license) is included unchanged. | Published method and code. |
 
 ### Filtering (`hmrBandpassFilt`)
 | Parameter | Value | What the setting does | Source | Where the value comes from |
@@ -125,7 +125,7 @@ What each tool does is on [Optional ISC checks](OPTIONAL_ISC_CHECKS.md).
 
 ## References (all checked; DOI resolved on Crossref unless noted)
 
-<details><summary><b>Show all 50 references</b></summary>
+<details><summary><b>Show all 52 references</b></summary>
 
 1. Huppert, T. J., Diamond, S. G., Franceschini, M. A., & Boas, D. A. (2009). HomER: a review of time-series analysis methods for near-infrared spectroscopy of the brain. *Applied Optics, 48*(10), D280-D298. https://doi.org/10.1364/AO.48.00D280
 2. Homer3 (software). BUNPC, Boston University Neurophotonics Center. https://github.com/BUNPC/Homer3 (software; defaults quoted from `FuncRegistry/UserFunctions/*.m`, checked 2026-10-29).
@@ -177,6 +177,8 @@ What each tool does is on [Optional ISC checks](OPTIONAL_ISC_CHECKS.md).
 48. Santosa, H., Zhai, X., Fishburn, F., Sparto, P. J., & Huppert, T. J. (2020). Quantitative comparison of correction techniques for removing systemic physiological signal in functional near-infrared spectroscopy studies. *Neurophotonics, 7*(3), 035009. https://doi.org/10.1117/1.NPh.7.3.035009
 49. Hoit, J. D., & Lohmeier, H. L. (2000). Influence of continuous speaking on ventilation. *Journal of Speech, Language, and Hearing Research, 43*(5), 1240-1251. https://doi.org/10.1044/jslhr.4305.1240
 50. Scholkmann, F., Gerber, U., Wolf, M., & Wolf, U. (2013). End-tidal CO2: An important parameter for a correct interpretation in functional brain studies using speech tasks. *NeuroImage, 66*, 71-79. https://doi.org/10.1016/j.neuroimage.2012.10.025
+51. Scholkmann, F., Spichtig, S., Muehlemann, T., & Wolf, M. (2010). How to detect and reduce movement artifacts in near-infrared imaging using moving standard deviation and spline interpolation. *Physiological Measurement, 31*(5), 649-662. https://doi.org/10.1088/0967-3334/31/5/004
+52. Burns, S. M. (2020). *Neural and psychological coordination in social communication and interaction* [Doctoral dissertation, University of California, Los Angeles]. eScholarship. https://escholarship.org/uc/item/0qz4g03s
 
 The software sources are preprocessingfNIRS (S. Burns), https://github.com/smburns47/preprocessingfNIRS; fNIRSpreProcessing (A. Binnquist), https://github.com/abinnquist/fNIRSpreProcessing; and inpaint_nans (J. D'Errico), MATLAB File Exchange.
 

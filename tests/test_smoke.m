@@ -11,11 +11,11 @@ set(0, 'DefaultFigureVisible', 'off');
 fail = 0; n = nSamples();
 
 % ---- every motion-correction code on the same two scans (8 long + 2 short channels, one motion spike, two trigger codes) ----
-expectSSR = {'ssr_skipped_method', 'ssr_on_OD', 'ssr_skipped_method', 'ssr_skipped_method', 'ssr_on_OD', 'ssr_on_OD', 'ssr_on_OD', 'ssr_on_OD'};
-names = {'baseline volatility', 'spatial PC filter', 'legacy PCA (removed)', 'CBSI', 'wavelet', 'short-channel only', 'none', 'targeted PCA'};
-mnames = {'baselineVolatility', 'spatialPC', 'legacyPCA', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca'};   % methods are chosen by name
-spike = nan(1, 8);
-for code = 1:8
+expectSSR = {'ssr_skipped_method', 'ssr_on_OD', 'ssr_skipped_method', 'ssr_skipped_method', 'ssr_on_OD', 'ssr_on_OD', 'ssr_on_OD', 'ssr_on_OD', 'ssr_on_OD'};
+names = {'baseline volatility', 'spatial PC filter', 'legacy PCA (removed)', 'CBSI', 'wavelet', 'short-channel only', 'none', 'targeted PCA', 'TDDR'};
+mnames = {'baselineVolatility', 'spatialPC', 'legacyPCA', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca', 'tddr'};   % methods are chosen by name
+spike = nan(1, 9);
+for code = 1:9
     R = makeSolo(fullfile(tmp, sprintf('mc%d', code)), 2);
     o = preprocessStudy(struct('rawdir', R, 'dataprefix', 'SIM', 'subjectsPerGroup', 1, 'scansPerSubject', 1, 'motionCorr', mnames{code}, ...
         'shortChannels', 'auto', 'device', 2));

@@ -118,5 +118,5 @@ Run these from `tests/` after any change to `toolbox/`. All run on synthetic dat
 | `test_formats` | Probe units, short channels, `.snirf` orientation |
 | `test_triggers` | Both trigger encodings, flags, manual corrections, segments |
 | `test_layouts` | BIDS, scan lists, corrected triggers |
-| `test_ssr`, `test_spatial_pc`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`, `test_isc_band`, `test_edge_sensitivity` | One step or input type each, as named |
+| `test_ssr`, `test_spatial_pc`, `test_tddr`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`, `test_isc_band`, `test_edge_sensitivity` | One step or input type each, as named |
 | `test_smoke` | Everything end to end: every motion-correction method, every trim option, the pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_stubs`), and the helper scripts |

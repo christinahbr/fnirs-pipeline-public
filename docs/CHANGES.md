@@ -67,6 +67,7 @@ These features were added:
 | Motion flags come from the Homer motion detector at fNIRSpreProcessing's thresholds, run on unfiltered optical density. They are for quality control and sensitivity analyses only. | on (flags only) |
 | Each scan gets a quality report (`qcReport`), and the study gets a summary (`compileQCReports`). | on |
 | Targeted PCA motion correction (`'tpca'`) is a corrected version of the old PCA option, which was removed. | available, not used |
+| TDDR motion correction (`'tddr'`; Fishburn et al., 2019) runs the authors' reference code (added 2026-12-19). | available, not used |
 | Robust correlation for ISC (`isc.robust`) is AnalyzIR's `robust_corrcoef2`, ported exactly. | available, off |
 | Motion censoring for ISC (`isc.motionCensor`, `motionCensorMask` + `iscCensored`) is available (see [Motion censoring as a sensitivity analysis](OUTPUTS.md#motion-censoring-as-a-sensitivity-analysis)). | available, off |
 | ISC diagnostics include a band comparison (`iscBandDiagnostic`) and edge-handling checks (`iscEdgeSensitivity`, `dyadEdgeSensitivity`); see [Optional ISC checks](OPTIONAL_ISC_CHECKS.md). | analysis tools |
@@ -87,7 +88,7 @@ These features were added:
 The default band is unchanged (0.008-0.2 Hz). See [Choosing a bandpass](CHOOSING_A_BANDPASS.md) for why, and for the alternatives other
 labs use.
 
-These methods were tested but not adopted: TDDR motion correction, scalp coupling index, removing the
+These methods were tested but not adopted: TDDR motion correction as the default (TDDR is available as an option), scalp coupling index, removing the
 bandpass entirely, AR pre-whitening, and robust weighting (robust weighting is available as the option `isc.robust`, off by default).
 The old PCA option (`'legacyPCA'`) was removed, because the method changed the signal much more than the other methods and wrote corrected data
 back to the wrong rows ([Method notes](METHOD_NOTES.md)). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.

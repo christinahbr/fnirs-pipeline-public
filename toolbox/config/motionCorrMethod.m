@@ -9,6 +9,7 @@
 %   'baselineVolatility'  baseline volatility correction on raw intensity
 %   'spatialPC'           spatial principal-component filter (Zhang, Noah & Hirsch, 2016); needs channel coordinates
 %   'cbsi'                correlation-based signal improvement (Cui, Bray & Reiss, 2010)
+%   'tddr'                temporal derivative distribution repair in optical density (Fishburn et al., 2019)
 %   'ssrOnly'             no motion correction, short-channel regression on (whatever ssr.doSSR says)
 %   'none'                no motion-correction step (short-channel and accelerometer regression follow their settings)
 %   ('legacyPCA')         the SCN lab's PCA by channel: removed 2026-11-24 (it wrote corrected data back to the wrong rows)
@@ -17,8 +18,8 @@
 % code  : the internal number (not a user setting)
 % name  : the canonical name, saved with outputs
 function [code, name] = motionCorrMethod(m)
-    names = {'baselineVolatility', 'spatialPC', 'legacyPCA', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca'};   % position = internal number
-    usable = names([1 2 4 5 6 7 8]);
+    names = {'baselineVolatility', 'spatialPC', 'legacyPCA', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca', 'tddr'};   % position = internal number
+    usable = names([1 2 4 5 6 7 8 9]);
     if isstring(m) && isscalar(m), m = char(m); end
     if isnumeric(m)
         error('motionCorrMethod:number', 'Motion correction is chosen by name (since 2026-12-07): %s. Numbers are not accepted.', strjoin(usable, ', '));

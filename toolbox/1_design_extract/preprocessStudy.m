@@ -26,7 +26,7 @@
 %                     true = redo them
 %   groupColumn       BIDS hyperscanning: column of participants.tsv that names each subject's group / dyad (default 'group')
 %   numaux            number of auxiliary inputs (default 0; leave it, since accelerometers and gyroscopes are found automatically)
-%   motionCorr        method name ('wavelet', 'tpca', 'none', ...; see motionCorrMethod); [] (default) = the parameter set's
+%   motionCorr        method name ('wavelet', 'tpca', 'tddr', 'none', ...; see motionCorrMethod); [] (default) = the parameter set's
 %                     motionCorrection.method
 %   trim              cut the start of each recording: 1 (default) = none, 2 = start at the first trigger, 3 = start at the last
 %                     trigger, 4/5 = start at the frame given in trimTimes

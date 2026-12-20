@@ -31,9 +31,12 @@ Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since
 
 - **Wavelet (`'wavelet'`)** is the default. Wavelet correction removes wavelet coefficients beyond 1.5 × the interquartile range (db2; Molavi & Dumont, 2012).
 - **Targeted PCA (`'tpca'`)** runs PCA on the motion segments in optical density (Yücel et al., 2014). Motion is detected on the same data, and each channel is corrected inside its own motion windows.
+- **TDDR (`'tddr'`)** repairs the temporal derivative of the optical density (Fishburn et al., 2019). The signal below 0.5 Hz is differentiated, samples whose derivative is an outlier are down-weighted with Tukey's biweight, and the corrected derivative is integrated back; the part above 0.5 Hz is added back unchanged. The method has no settings and runs on every channel in use, using the authors' reference code unchanged (`toolbox/4_filtering/motionCorrs/TDDR/`).
 - **Legacy PCA (`'legacyPCA'`)** has been removed. Legacy PCA was kept only to reproduce old output. The method runs on raw intensity, pools the motion segments of all channels, and then puts the corrected data back into each channel's own motion windows, using row positions in the pooled data. For a channel flagged in only some of the motion events, those positions point to the wrong rows.
 - **Baseline volatility (`'baselineVolatility'`)** rescales each flagged segment to the whole-channel SD and re-levels the segment to
-  the preceding mean, then shifts the following data (from Burns's `BaselineVolatilityCorrection.m`, which cites no paper).
+  the mean of all earlier data, then shifts the following data (from Burns's `BaselineVolatilityCorrection.m`). Burns (2020) describes the step in
+  her dissertation without citing a source. The code finds the flagged segments the same way as Homer's spline correction
+  (Scholkmann et al., 2010), which also re-levels each corrected segment to the data before it.
 - **CBSI (`'cbsi'`)** uses the negative correlation of HbO and HbR to remove motion (Cui, Bray & Reiss, 2010) and has no free parameters.
 - **Short-channel regression only (`'ssrOnly'`)** runs short-channel regression without other correction.
 - **None (`'none'`)** skips the motion-correction step. Short-channel and accelerometer regression still follow their own settings.
@@ -45,7 +48,7 @@ The first figure compares the methods that were run on one dataset (29 video-vie
 
 ![Spikes left after correction against shared signal removed, for no correction, targeted PCA, wavelet and TDDR](images/motion_methods_measured.png)
 
-Baseline volatility, the spatial PC filter and CBSI were not run on these data. The second figure places every method by what the method changes by design, according to its source paper or code. The order is approximate.
+Baseline volatility, the spatial PC filter and CBSI were not run on these data. The second figure places every method by which part of the recording the method changes, according to its source paper or code. The order is approximate.
 
 ![Methods grouped by what each one changes: only flagged segments, flagged segments plus a shift of later data, outlying parts of the whole recording, or every sample](images/motion_methods_design.png)
 

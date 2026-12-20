@@ -7,7 +7,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 % d: raw intensity [T x (2*nMeas)] for TechEn (Homer2-style)
 % SD: Homer SD struct
 % motionCorr: method name (motionCorrMethod): 'baselineVolatility', 'spatialPC', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca' (targeted PCA in
-%             optical density). Numbers are not accepted; the SCN lab's PCA by channel was removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
+%             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; the SCN lab's PCA by channel was removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
 % ssrOpt: short-separation regression (SSR) settings, run in addition to the selected
 %         motionCorr method. Either a logical (true = run with the defaults below), or a
 %         struct with any of these optional fields:
@@ -25,7 +25,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 %           .aux                  accelerometer/gyroscope data on the optical time grid
 %                                 (T x 4 x 3 for NIRSport2, see auxMotionRegressors). If present and
 %                                 non-trivial, its motion components are regressed out of the optical
-%                                 density (OD-space methods: motionCorr 2, 5, 6, 7, 8) after the bandpass
+%                                 density (OD-space methods: motionCorr 2, 5, 6, 7, 8, 9) after the bandpass
 %                                 and before SSR. Skipped, with the reason in auxInfo, if absent or all zeros.
 %           .useAux               true (default when .aux is given). false = do not use aux.
 %           .params               parameter set from pipelineParams('<dataset>'); ALL thresholds/settings default to datasets/defaults.json
@@ -130,8 +130,8 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     auxInfo = struct('used', false, 'reason', 'no aux provided', 'source', '', 'nFeatures', 0, ...
                      'nComponents', 0, 'varExplainedPCA', NaN, 'medianR2', NaN, 'maxR2', NaN);
     if ~useAux, auxInfo.reason = 'disabled (opts.useAux = false)'; end
-    if ~isempty(auxIn) && useAux && ~(motionCorr==2 || motionCorr==5 || motionCorr==6 || motionCorr==7 || motionCorr==8)
-        auxInfo.reason = 'aux regression is only implemented for OD-space methods (spatialPC, wavelet, ssrOnly, none, tpca)';
+    if ~isempty(auxIn) && useAux && ~(motionCorr==2 || motionCorr==5 || motionCorr==6 || motionCorr==7 || motionCorr==8 || motionCorr==9)
+        auxInfo.reason = 'aux regression is only implemented for OD-space methods (spatialPC, wavelet, ssrOnly, none, tpca, tddr)';
         useAux = false;
     end
 
@@ -160,7 +160,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
         dconverted = hmrMotionCorrectCbsi(dconverted, SD);
     end
 
-    if motionCorr==2 || motionCorr==5 || motionCorr==6 || motionCorr==7 || motionCorr==8
+    if motionCorr==2 || motionCorr==5 || motionCorr==6 || motionCorr==7 || motionCorr==8 || motionCorr==9
 
         dod = hmrIntensity2OD(d);
         % safety net: non-finite optical density (e.g. zero intensity that was not removed upstream) would crash the wavelet step
@@ -178,6 +178,10 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
             end
         elseif motionCorr==5
             dod = hmrMotionCorrectWavelet(dod, SD, P.motionCorrection.waveletIQR);
+        elseif motionCorr==9
+            % TDDR (Fishburn et al., 2019): the authors' reference code on the unfiltered optical density of the channels in use
+            [dod, tddrInfo] = motionCorrectTDDR(dod, SD, samprate);
+            ssrInfo.tddrChannelsCorrected = tddrInfo.nCorrected;
         elseif motionCorr==8
             % Targeted PCA in optical density (corrected version of motionCorr 3; see docs/METHOD_NOTES.md).
             % Motion is detected on the optical density (P.motionDetection thresholds), PCA is run on the motion segments only.
@@ -264,7 +268,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     elseif doSSR
         % short-channel regression is applied to optical density, so it only runs with the OD-space methods (as the accelerometer step)
         ssrInfo.method = 'ssr_skipped_method';
-        ssrInfo.notes  = sprintf('short-channel regression runs only with spatialPC, wavelet, ssrOnly, none or tpca (got internal code %d)', motionCorr);
+        ssrInfo.notes  = sprintf('short-channel regression runs only with spatialPC, wavelet, ssrOnly, none, tpca or tddr (got internal code %d)', motionCorr);
     end
 
     dnormed = zscore(dconverted);

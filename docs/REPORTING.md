@@ -34,12 +34,14 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
    - **tpca**: "motion artifacts were corrected with targeted principal component analysis within motion-flagged segments (Yücel et al.,
      2014), removing components that explained up to 90% of the variance; segments were flagged on unfiltered optical density (5 SD or
      2 optical-density units within 1 s, with 1 s around each artifact)".
+   - **tddr**: "motion artifacts were corrected with temporal derivative distribution repair on unfiltered optical density (Fishburn
+     et al., 2019), using the authors' reference implementation".
    - **spatialPC**: "the global component was removed with a principal component spatial filter (Zhang, Noah & Hirsch, 2016; Gaussian
      kernel, sigma = 50 degrees of arc), applied after conversion to HbO and HbR".
    - **cbsi**: "motion artifacts were corrected with correlation-based signal improvement (Cui, Bray & Reiss, 2010) after conversion to
      HbO and HbR".
    - **baselineVolatility**: "within each motion-flagged segment, the data were rescaled to the standard deviation of the whole channel
-     and re-leveled to the preceding mean". No published paper describes this method, so cite the code.
+     and re-leveled to the mean of all earlier data". No published paper describes this method, so cite the code and Burns (2020).
    - **none** or **ssrOnly**: "no motion correction was applied".
 
    For **cbsi** and **baselineVolatility**, the band-pass is applied to concentration, so move the band-pass sentence after the
