@@ -19,14 +19,14 @@ the same names (for example `GetExtinctions.m`), and whichever copy comes first 
 
 **Results will not exactly match Homer3.** One difference matters. This toolbox converts to HbO/HbR with a different default
 extinction-coefficient table than Homer3 (Gratzer / Kollias, from Prahl's compilation, rather than Wray et al., 1988). At 760/850 nm the
-conversion weights differ by 2-5%, so results won't exactly match Homer3's. I (CH) kept this table because fNIRSpreProcessing has always
-used it. The other differences, step by step, are in `docs/HOMER_COMPARISON.md`.
+conversion weights differ by 2-5%, so results won't exactly match Homer3's. I kept this table because fNIRSpreProcessing has always
+used this table. The other differences, step by step, are in `docs/HOMER_COMPARISON.md`.
 
 ### Recordings the pipeline was tested on
 
 | System | Software | Recordings | What was checked |
 |---|---|---|---|
-| NIRx NIRSport2 | Aurora 2023.9.3, 2023.9.6, 2025.2.3, 2025.2.4 | One and two sensor sets, accelerometer on and off | The checks compared the `.snirf` reader with the `.nirs` file Aurora wrote beside it (data, time, channel order, triggers), and covered short channels, accelerometers, triggers (`.snirf`, `_lsl.tri`) and the BIDS layout. |
+| NIRx NIRSport2 | Aurora 2023.9.3, 2023.9.6, 2025.2.3, 2025.2.4 | One and two sensor sets, accelerometer on and off | The checks compared the `.snirf` reader with the `.nirs` file Aurora wrote beside each `.snirf` file (data, time, channel order, triggers), and covered short channels, accelerometers, triggers (`.snirf`, `_lsl.tri`) and the BIDS layout. |
 | NIRx NIRScoutX 64x32 | NIRStar 15.3 | With and without short channels | The checks compared short detectors from the `.hdr` with the probe geometry and triggers from `.evt` digital-input bits with `.hdr` Events, and covered segments from marker order and a full run from raw files to outputs. |
 
 These checks used recordings from CH's own studies, which are not part of this repo. The tests included here run on synthetic data.
@@ -43,7 +43,7 @@ These checks used recordings from CH's own studies, which are not part of this r
 
 Aurora 2025.2 `.snirf` files store intensities 1000 times larger than the `.nirs` file
 from the same recording (in 2023.9 they are equal). This does not change any result, because optical density divides each channel by its
-mean and no step uses absolute intensity. Only the mean intensity in the quality report reflects it.
+mean and no step uses absolute intensity. Only the mean intensity in the quality report reflects the scale difference.
 
 ## Removed scripts
 
@@ -55,7 +55,7 @@ any folder organization without moving data. `reduceMagChans.m`, which divided u
 
 ## Parameters and their sources
 
-Every setting and option is listed in **`docs/PARAMETERS.md`** with its value, what it does, the papers that describe the method or use a
+Every setting and option is listed in **`docs/PARAMETERS.md`** with its value, what the setting does, the papers that describe the method or use a
 comparable value, and where the value in this toolbox comes from. The 41 references were checked against Crossref, PubMed or the
 publisher. In short, the values come from four kinds of sources:
 
@@ -68,7 +68,7 @@ publisher. In short, the values come from four kinds of sources:
 - These values are **inherited from the earlier pipelines** (Burns's preprocessingfNIRS and fNIRSpreProcessing): the QCoD bad-channel screen and its
   threshold, the 2 s saturation rule, the motion thresholds 5 / 2 / 1 s / 1 s (standard deviations / optical-density units / time window / mask; for comparison, Cooper et al., 2012, used 20 / 0.5 / 0.5 / 2 and
   Brigadoi et al., 2014, used 50 / 0.4 / 1 / 1), the 0.008-0.2 Hz band and filter orders, the partial pathlength factor [6 6] (consistent
-  with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited. It was removed on 2026-12-02.
+  with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited and was removed on 2026-12-02.
 - **This toolbox's own choices** (reasons in `docs/METHOD_NOTES.md`) are the accelerometer regression design, the edge-handling
   protocol, and the ISC permutation count.
 
@@ -76,7 +76,7 @@ Report the values you used. `pipelineParamsUsed` in each output file has all of 
 
 ## Changes from fNIRSpreProcessing
 
-I (CH) kept fNIRSpreProcessing's setting for every parameter unless a bug, a measurement, or a published source justified a change.
+I kept fNIRSpreProcessing's setting for every parameter unless a bug, a measurement, or a published source justified a change.
 
 Several settings are unchanged. The default bandpass is the same in both repos, **0.008-0.2 Hz** with a zero-phase Butterworth filter,
 5th-order high-pass and 3rd-order low-pass. Motion correction is still wavelet (db2, IQR 1.5) by default. The bad-channel screen is the
@@ -92,9 +92,9 @@ These bugs were fixed:
 
 | Problem in the old code | Now |
 |---|---|
-| Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so it returned the data unchanged. Data preprocessed with short-channel regression before 2026-10-17 was not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
+| Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so `hmrSSR` returned the data unchanged. Data preprocessed with short-channel regression before 2026-10-17 was not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
 | Short channels already flagged as bad were still used as regressors. | Bad short channels are skipped. If none is usable, the regression is skipped and the reason is recorded in `ssrInfo`. |
-| `removeBadChannels` looped over both wavelengths as if they were separate channels, so a gap in the second wavelength could flag the wrong channel. Another copy crashed on any missing value. | It loops over channels and checks both wavelengths. Results are identical on data without gaps. |
+| `removeBadChannels` looped over both wavelengths as if they were separate channels, so a gap in the second wavelength could flag the wrong channel. Another copy crashed on any missing value. | Loops over channels and checks both wavelengths. Results are identical on data without gaps. |
 | Exact-zero light intensity (a detector dropout) became infinite optical density and crashed the wavelet step. | Exact zeros are treated as missing, like saturation. Small negative readings, which are normal noise in some files, are left alone. |
 | NIRScout raw triggers ignored the marker code, so every column of `s` held every trigger and `events.tsv` had duplicate rows. Output from multi-code NIRScout recordings has the wrong `s`. Recordings with one code, and corrected triggers from `triggerReport`, were not affected. | Each code has its own column, and `events.tsv` gives the code. |
 | Probe positions in meters gave all-NaN output, and cm positions with no stated unit gave HbO and HbR 10 times too large. | Conversion uses the same unit check as short-channel detection. |
@@ -103,24 +103,24 @@ These bugs were fixed:
 | A corrected trigger outside the recording landed on the first or last sample. | Such a trigger is skipped with a warning. |
 | `.tri` onsets ignored a file clock that does not start at 0; `folderRename` could move a folder inside one with the target name; SNIRF stim arrays with as many triggers as columns could be read the wrong way round. | Onsets count from the first sample; `folderRename` stops before renaming anything; rising onsets settle the orientation in most of these cases. |
 | macOS `._` metadata files next to the data were mistaken for the real files (`._rec_probeInfo.mat` sorts first), so the scan failed. | Hidden files are ignored wherever the pipeline looks for data files. |
-| Wavelet correction crashed on a recording with fewer samples than data columns, and a very short recording with few channels finished as `processed` although the high-pass filter cannot work on it. | The crash is fixed, and a recording shorter than one cycle of the high-pass cutoff stops with "Recording too short". |
-| The spatial PC filter (`'spatialPC'`) did not match its paper (Zhang et al., 2016). It used a nearly flat kernel (`exp(-r^2/50)` on a unit sphere, rather than sigma = 50 degrees of arc), filtered both wavelengths of optical density together, and swapped latitude and longitude. It was also skipped without a message when the scan had no `probeInfo` coordinates, while the output still said `motionCorr` 2. | It was rewritten from the paper. It is applied to HbO and HbR separately after conversion, with sigma = 50 degrees (`motionCorrection.spatialPCSigmaDeg`), on active long channels only, and without the Mapping Toolbox. Without coordinates it stops with a clear error. Analyses that used code 2 without coordinates as "no correction" get the same result from code 7. |
-| The channel-loss check ran only when compile was also on, so turning on the check alone did nothing. | The check runs on its own and writes its two `.csv` reports. The data are compiled in memory for it, and `_compile.mat` is saved only when compile is on. |
+| Wavelet correction crashed on a recording with fewer samples than data columns, and a very short recording with few channels finished as `processed` although the high-pass filter cannot be applied to so short a recording. | The crash is fixed, and a recording shorter than one cycle of the high-pass cutoff stops with "Recording too short". |
+| The spatial PC filter (`'spatialPC'`) did not match its paper (Zhang et al., 2016). The code used a nearly flat kernel (`exp(-r^2/50)` on a unit sphere, rather than sigma = 50 degrees of arc), filtered both wavelengths of optical density together, and swapped latitude and longitude. The filter was also skipped without a message when the scan had no `probeInfo` coordinates, while the output still said `motionCorr` 2. | The filter was rewritten from the paper and is applied to HbO and HbR separately after conversion, with sigma = 50 degrees (`motionCorrection.spatialPCSigmaDeg`), on active long channels only, and without the Mapping Toolbox. Without coordinates the filter stops with a clear error. Analyses that used code 2 without coordinates as "no correction" get the same result from code 7. |
+| The channel-loss check ran only when compile was also on, so turning on the check alone did nothing. | The check runs on its own and writes its two `.csv` reports. The data are compiled in memory for the check, and `_compile.mat` is saved only when compile is on. |
 | The channel-loss report only handled dyads, and compiling all channels (output choice 1) with the check on stopped with an error (no file name was set for that case). | The report covers groups of any size (a `Group` column instead of `Dyad` for groups larger than two) and has files for all three output choices. |
 | Compiling groups with more members than scans per member stopped with an error (scan folders were looked up by subject number), and with fewer groups than members per group the compiled arrays had extra all-NaN groups. | Scan folders are looked up by scan number, and the compiled arrays have one entry per group. |
 | A trim time of 0 in a trim `.mat` or spreadsheet crashed the scan. An empty cell did too, with an unclear message. | 0 means "do not trim this scan", and an empty cell is a clear error for that scan. |
-| `channelLossOnly` wrote the per-channel "noisy" table into both output files, so the "clean and certain" per-channel report was a copy. It also added folders that no longer exist. | Each file gets its own table, and the toolbox path is found from the script's location. |
-| `plotCheck` with one panel per channel needed `tight_subplot`, which was never included. | It uses MATLAB's built-in `tiledlayout`. |
-| `folderRename` renamed raw files in subject folders, failed after renaming a subject folder whose scans needed renaming, failed on short names, and renamed output folders. | It was rewritten. It renames folders only, skips output folders, and lists the renames before doing them. |
+| `channelLossOnly` wrote the per-channel "noisy" table into both output files, so the "clean and certain" per-channel report was a copy. The script also added folders that no longer exist. | Each file gets its own table, and the toolbox path is found from the script's location. |
+| `plotCheck` with one panel per channel needed `tight_subplot`, which was never included. | Uses MATLAB's built-in `tiledlayout`. |
+| `folderRename` renamed raw files in subject folders, failed after renaming a subject folder whose scans needed renaming, failed on short names, and renamed output folders. | `folderRename` was rewritten and now renames folders only, skips output folders, and lists the renames before doing them. |
 | The pop-up, manual and function scripts only found the toolbox when MATLAB's current folder was the toolbox folder. | They add the toolbox from their own location. |
-| `testQCoD` used its own copy of the QCoD threshold and could only be pointed at a scan through a dialog. | It uses the pipeline's threshold, and takes an optional scan folder. |
+| `testQCoD` used its own copy of the QCoD threshold and could only be pointed at a scan through a dialog. | Uses the pipeline's threshold, and takes an optional scan folder. |
 | `.snirf` files written in row-major order (Aurora's writer, MNE and other C/C++/Python tools) with 3 or more triggers of one code were read as 3 triggers with wrong times; positions could be read transposed when the probe defined an optode no channel used; data stored with time as [start, step] were transposed into garbage. | Triggers are oriented by their known number of columns, positions by their coordinate dimension, and data by the number of channels before time is expanded. |
 | Scan folders with the same name in different subject folders (`D1/alice/rest` and `D1/bob/rest`, or `S01/rest` and `S02/rest`) shared one id, so the trigger check merged their triggers and one subject could get another's. | Such scans are named `GROUP_SUBJECT_SCAN`, or `SUBJECT_SCAN` for single subjects. |
 | Trigger times were on the file's own clock while the corrected triggers were placed from the first sample, so they landed late in files whose clock does not start at 0. After trimming, full-rate accelerometer data were shifted the same way. | Trigger times are measured from the first sample everywhere, and the accelerometer shift uses the trimmed start. |
 | With all-zero probe positions, every channel counted as short. The quality report also labeled short channels with its own rule (units from the file only, no NIRScout `.hdr` list), which could disagree with the regression. | All-zero positions mean "geometry unknown" (only listed short detectors count), and the report uses the same rule as the regression. |
-| Planning a BIDS dataset (`checkStudy`, `triggerReport`) wrote `derivatives/` into it. | Planning writes nothing. |
+| Planning a BIDS dataset (`checkStudy`, `triggerReport`) wrote `derivatives/` into the dataset. | Planning writes nothing. |
 | Leaving the compile pop-up blank stopped the run with an unclear error (after every scan was processed), and a trim spreadsheet read its number of scans from that pop-up. | The compile pop-up has defaults (do not compile), blank answers count as 0, and the trim spreadsheet uses the scans per subject from the first pop-up. |
-| The header of `runNIRSPreproc.m` described an older version (pop-up order, output names, functions and contacts that no longer exist). | It lists the current pop-ups with the answers for a first run. |
+| The header of `runNIRSPreproc.m` described an older version (pop-up order, output names, functions and contacts that no longer exist). | Lists the current pop-ups with the answers for a first run. |
 
 These features were added:
 
@@ -134,17 +134,17 @@ These features were added:
 | Robust correlation for ISC (`isc.robust`) is AnalyzIR's `robust_corrcoef2`, ported exactly. | available, off |
 | Motion censoring for ISC (`isc.motionCensor`, `motionCensorMask` + `iscCensored`) is available (see [Motion censoring as a sensitivity analysis](OUTPUTS.md#motion-censoring-as-a-sensitivity-analysis)). | available, off |
 | ISC diagnostics include a band comparison (`iscBandDiagnostic`) and edge-handling checks (`iscEdgeSensitivity`, `dyadEdgeSensitivity`). | analysis tools |
-| `.snirf` files are read directly (no Homer3), and every trigger is kept. The old reader kept only the first, and only if it fell exactly on a sample time. | always |
+| `.snirf` files are read directly (no Homer3), and every trigger is kept. The old reader kept only the first, and only if the trigger fell exactly on a sample time. | always |
 | Short-channel regression can be set to automatic, always or never in the pop-up. Units are checked, and NIRScout short detectors are read from the `.hdr`. | the study setting (pop-up default) |
 | Accelerometers are found by channel name, with any number of sensor units and any storage order, and are trimmed together with the optical data. | on when data exist |
-| One script (`preprocessStudy`) handles every design. The number of subjects per group and scans per subject is checked against the folders before processing. | It replaces the four design scripts (`preprocessSoloSingle`, `preprocessSoloMulti`, `preprocessHyperSingle`, `preprocessHyperMulti`), which are removed. |
-| The pipeline reads BIDS datasets (input and `derivatives/` output) and a scan list for any other organization, and it detects the device from the files. | automatic |
+| One script (`preprocessStudy`) handles every design. The number of subjects per group and scans per subject is checked against the folders before processing. | Replaces the four design scripts (`preprocessSoloSingle`, `preprocessSoloMulti`, `preprocessHyperSingle`, `preprocessHyperMulti`), which are removed. |
+| The pipeline reads BIDS datasets (input and `derivatives/` output) and a scan list for any other organization, and detects the device from the files. | automatic |
 | The trigger check (`triggerReport`) covers NIRScout and NIRSport2 triggers, expected counts, a partner check, manual corrections and a segmentation sheet. | run before preprocessing |
 | Preprocessing uses the corrected triggers from the trigger check (so `s` matches `segments.csv`) and writes a BIDS `events.tsv` for every scan. | automatic when `trigger_check/triggers.csv` exists |
 | Short-channel regression also runs with no motion correction (`'none'`). | when short-channel regression is on |
-| Short-channel regression is used by default whenever the cap has short channels (`ssr.doSSR = "auto"`). It used to be off. | on |
+| Short-channel regression is used by default whenever the cap has short channels (`ssr.doSSR = "auto"`). The default used to be off. | on |
 | Stuck (constant) accelerometer channels are ignored, and channel names without a set number are recognized. | always |
-| Short-channel regression saves the short channel used by each long channel, and its distance. A long channel whose nearest short channel is unusable uses the nearest usable one (`ssr.fallbackToNextShort = true`; `false` leaves it uncorrected). This decision was weighed against Gagnon et al. (2012). | on |
+| Short-channel regression saves the short channel used by each long channel, and its distance. A long channel whose nearest short channel is unusable uses the nearest usable one (`ssr.fallbackToNextShort = true`; `false` leaves that long channel uncorrected). This decision was weighed against Gagnon et al. (2012). | on |
 | Short-channel regression was rewritten as `shortSeparationRegression`, based on `hmrSSR.m` by NIRx Medical Technologies and the published formula. Results are identical, and the unused block-by-block mode was dropped. | when short-channel regression is on |
 | Tests on synthetic data are in `tests/`. | run after any change |
 
@@ -153,13 +153,13 @@ labs use.
 
 These methods were tested but not adopted: TDDR motion correction, scalp coupling index, removing the
 bandpass entirely, AR pre-whitening, and robust weighting (robust weighting is available as the option `isc.robust`, off by default).
-The old PCA option (`'legacyPCA'`) was removed, because it changed the signal much more than the other methods and wrote corrected data
-back to the wrong rows (`docs/METHOD_NOTES.md`). Old outputs made with it can be reproduced only with fNIRSpreProcessing.
+The old PCA option (`'legacyPCA'`) was removed, because the method changed the signal much more than the other methods and wrote corrected data
+back to the wrong rows (`docs/METHOD_NOTES.md`). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
 
 **The uncertain-channel check was removed** on 2026-12-02. After correction and filtering, the old code replaced jumps larger than 3 SD
 within 1 s by linear interpolation and removed a channel whose HbO correlated less than about 0.92 with the result (`_nouncertainch`).
-The check was redundant. In CH's conversation data (220 scans, two bands), every channel it flagged had already been removed by the
-noisy-channel screen, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. It also has no
+The check was redundant. In CH's conversation data (220 scans, two bands), every channel the check flagged had already been removed by the
+noisy-channel screen, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. The check also has no
 published precedent. The original code does not explain its threshold table, and Homer2 and Homer3 have no channel-level check after
 correction (they handle remaining motion by rejecting trials or segments). Choosing 3 for the compile output now stops with an error, and settings files
 that still contain `qa` give a warning and are otherwise read normally.
@@ -167,7 +167,7 @@ that still contain `qa` give a warning and are otherwise read normally.
 ## Folder structure
 
 The stage folders are the same as in fNIRSpreProcessing, now inside `toolbox/`. Two folders are new. `config/` holds the code that
-reads the settings (unnumbered, like `helperScripts/`, because it is not a pipeline stage), and `datasets/` holds the settings themselves.
+reads the settings (unnumbered, like `helperScripts/`, because `config/` is not a pipeline stage), and `datasets/` holds the settings themselves.
 
 ```
 toolbox/
@@ -201,6 +201,6 @@ pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_st
 
 | File | Contents |
 |---|---|
-| `PARAMETERS.md` | It lists every parameter and option, with its source and where the value comes from. |
-| `METHOD_NOTES.md` | It covers edge handling, motion detection and correction, and accelerometers. |
-| `HOMER_COMPARISON.md` | It compares the included Homer2 functions with Homer3, step by step. |
+| `PARAMETERS.md` | Lists every parameter and option, with its source and where the value comes from. |
+| `METHOD_NOTES.md` | Covers edge handling, motion detection and correction, and accelerometers. |
+| `HOMER_COMPARISON.md` | Compares the included Homer2 functions with Homer3, step by step. |

@@ -20,16 +20,16 @@ defines and the ones being regressed out, and asks you to confirm the optodes we
 not shown.
 
 At the end of the run, `short_channel_summary.csv` (in the output folder) lists every short channel across scans, with the share of scans
-in which it passed the channel screen, its median scalp-coupling index (heartbeat), and its median light level relative to the long
+in which the short channel passed the channel screen, its median scalp-coupling index (heartbeat), and its median light level relative to the long
 channels. If more than half of the short-channel recordings failed the screen, MATLAB warns that the montage may not match the
 hardware. Passing the screen does not confirm that a short channel was attached.
 
 The pop-up asks whether to do this:
 
 - **Use the study setting** (the pop-up's default) follows whatever your study's overrides file says (`ssr.doSSR`). Without an
-  overrides file, the default in `datasets/defaults.json` is used, which is automatic. Set it once in the overrides file so every run of
+  overrides file, the default in `datasets/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
   the study does the same.
-- **Automatic** regresses them out when the probe has short channels. Recordings without them are processed without it, and `ssrInfo`
+- **Automatic** regresses them out when the probe has short channels. Recordings without short channels are processed without the regression, and `ssrInfo`
   records why.
 - **Yes** always regresses them out. A scan with no short channels stops the run, so a probe problem is not missed.
 - **No** never regresses them out.
@@ -42,8 +42,8 @@ The pipeline finds short channels in two ways:
 
 - The first is the probe geometry. Any channel shorter than 15 mm (`ssr.shortThreshMM`) counts as short. Files store positions in
   different units (Aurora `.nirs` and `.snirf` files in mm, NIRx probeInfo files in cm, and the SNIRF standard also allows m). So the
-  unit is read from the file and checked against the channel lengths. If it is missing or clearly wrong, it is inferred from the
-  channel lengths and a warning is shown.
+  unit is read from the file and checked against the channel lengths. If the unit is missing or clearly wrong, the pipeline infers the unit from the
+  channel lengths and shows a warning.
 - The second is the NIRScout `.hdr` file, which lists the short detectors (`ShortBundles`, `ShortDetIndex`). Every channel on those
   detectors is treated as short whatever its stored position.
 
@@ -53,17 +53,17 @@ Wavelet, the default, is one of them, and `'none'` means no motion-correction st
 
 **Short channels are regressed out before the ISC rather than inside a model.** Studies that use short channels as regressors (for
 example Santosa et al., 2020) do so inside a general linear model (GLM) that estimates task responses, so the model's statistics
-account for them. ISC has no GLM, because it correlates continuous signals. The equivalent is to regress the short channels out of each
+account for them. ISC has no GLM, because ISC is a correlation of continuous signals. The equivalent is to regress the short channels out of each
 long channel first and compute ISC on the cleaned data, as AnalyzIR's own short-channel prefilter (`ShortDistanceFilter`) does and as
 Lanka, Bortfeld & Huppert (2022) recommend for connectivity. The permutation nulls (circular shifts, non-partner pairs) are built from
 the same cleaned data as the real pairs, so the prefilter does not bias the test.
 
 Each long channel is regressed on its nearest short channel, fitted over the whole recording after the bandpass. If that nearest short
-channel is unusable (it failed the channel screen, or it is flat), the long channel uses the nearest usable short channel instead
+channel is unusable (the short channel failed the channel screen, or is flat), the long channel uses the nearest usable short channel instead
 (`ssr.fallbackToNextShort = true`, the default). This was a judgment call. The argument against the fallback is that Gagnon et al.
-(2012) found that a short channel helps less the farther it is from the long channel, with a practical benefit only within about
+(2012) found that a short channel helps less the farther the short channel is from the long channel, with a practical benefit only within about
 1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of CH's studies).
-The arguments for it are that without a fallback about 6% of long channels keep all of their scalp signal, that scalp hemodynamics are
+The arguments for the fallback are that without a fallback about 6% of long channels keep all of their scalp signal, that scalp hemodynamics are
 largely shared across the head (short channels correlate 0.69-0.92; Wyser et al., 2020), so a distant short channel still removes the
 shared part, and that Homer3's nearest-channel option falls back the same way. Set `ssr.fallbackToNextShort` to `false` to leave those
 channels uncorrected instead. The short channel each long channel used, and its distance, are saved in `ssrInfo` (`refShort`,
@@ -81,11 +81,11 @@ signal (`docs/METHOD_NOTES.md`). You do not need to enter them as auxiliary inpu
   works.
 - The accelerometer regression runs only with the motion-correction methods that work in optical density, which are `'spatialPC'`,
   `'wavelet'`, `'ssrOnly'`, `'none'` and `'tpca'`. Wavelet, the default, is one of them. `'none'` means "no motion-correction step".
-  Both the accelerometer and the short-channel regression still run with it unless you turn them off with `useAux = false` and short
+  Both the accelerometer and the short-channel regression still run with `'none'` unless you turn them off with `useAux = false` and short
   channels "no". Short-channel regression runs with the same options. With `'baselineVolatility'` and `'cbsi'`, both regressions are
   skipped. `auxInfo` records the reason, and `ssrInfo.method` says `ssr_skipped_method`. If short channels
   were set to "yes", MATLAB also warns that the data were not short-channel corrected.
-- **I (CH) recommend checking the accelerometer output by hand for every study.** The regression can remove a large share of the signal, and some of it may
+- **I recommend checking the accelerometer output by hand for every study.** The regression can remove a large share of the signal, and part of the removed signal may
   be brain activity when movement is tied to the task (speaking, nodding). Look at `<scan>_qc_aux.csv` and `auxInfo` for each scan and
   plot the sensor channels of scans that stand out (a flat, clipped or pure-noise sensor, two sets that disagree, a much higher
   `medianR2` than the other scans). A connected sensor that records only noise cannot be detected automatically. If in doubt, compare

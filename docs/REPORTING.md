@@ -26,5 +26,5 @@ Two errors appear in published methods sections that describe this bad-channel s
   means a noise-like spectrum). Several methods sections say channels were removed when QCoD "exceeded" the cutoff, which is the
   opposite of what the code does.
 - The second error is the 2-second clause. "2 s or more" belongs to the saturation check (a run of saturated or missing samples that
-  long). The QCoD screen has no duration, because it is computed once over the whole recording. Some methods sections attach the 2 s to
+  long). The QCoD screen has no duration, because QCoD is computed once over the whole recording. Some methods sections attach the 2 s to
   the QCoD criterion.

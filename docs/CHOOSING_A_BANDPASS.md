@@ -8,22 +8,22 @@ here do not agree on one band for fNIRS. A review of 110 fNIRS papers found many
 order and cutoffs, rather than prescribing one (Yücel et al., 2021). For hyperscanning, the band of interest is usually chosen
 arbitrarily (Zhou et al., 2026).
 
-**The default, 0.008-0.2 Hz, is inherited, not a recommendation.** It is the band fNIRSpreProcessing has always used. I (CH) kept it as
+**The default, 0.008-0.2 Hz, is inherited, not a recommendation.** fNIRSpreProcessing has always used this band. I kept 0.008-0.2 Hz as
 the default so that new results stay comparable with results from that pipeline. The fNIRSpreProcessing code does not say where the
-band came from. It is a reasonable choice for slow, shared signals. It keeps fluctuations with periods from about 5 s to about
+band came from. The band is a reasonable choice for slow, shared signals. A 0.008-0.2 Hz filter keeps fluctuations with periods from about 5 s to about
 2 minutes, removes the heartbeat (~1.3 Hz) completely, and removes breathing (~0.25 Hz) partly (Pinti et al., 2019).
 
 Other labs actively use these alternatives:
 
 | Band | Used by | Trade-offs |
 |---|---|---|
-| 0.01-0.5 Hz | The most common band in Pinti et al.'s (2019) review; the fNIRS pipeline of the [Social Connection Lab](https://www.socolab.org/) (SoCo Lab, University of Southern California); the fNIRS ISC study of Somech et al. (2022) | It keeps faster activity and is closer to GLM guidance that the low-pass be "typically 0.5 Hz or higher" (Yücel et al., 2021). It lets more breathing-related signal through. |
-| 0.005-0.15 Hz | The fNIRS pipeline of the [Computational Affective and Social Neuroscience Laboratory](https://mcnlab.uchicago.edu) (PI: YC Leong, University of Chicago), for example Lyu et al. (2024) | It keeps slower fluctuations (periods up to about 3 minutes), which matters if a stimulus drives changes that slow. Its low-pass sits below typical breathing rates (about 0.2-0.3 Hz), so it removes more respiratory signal than the default. **I (CH) suggest this band for conversation studies, especially without short-separation channels.** Breathing in conversation follows speaking turns, and partners' breathing can line up around turn changes (McFarland, 2001; Rochet-Capellan & Fuchs, 2014). Respiratory signal that gets through the filter could therefore look like neural synchrony. Its filter start-up artifact lasts longest of the three. |
+| 0.01-0.5 Hz | The most common band in Pinti et al.'s (2019) review; the fNIRS pipeline of the [Social Connection Lab](https://www.socolab.org/) (SoCo Lab, University of Southern California); the fNIRS ISC study of Somech et al. (2022) | Keeps faster activity and is closer to GLM guidance that the low-pass be "typically 0.5 Hz or higher" (Yücel et al., 2021). Lets more breathing-related signal through. |
+| 0.005-0.15 Hz | The fNIRS pipeline of the [Computational Affective and Social Neuroscience Laboratory](https://mcnlab.uchicago.edu) (PI: YC Leong, University of Chicago), for example Lyu et al. (2024) | Keeps slower fluctuations (periods up to about 3 minutes), which matters if a stimulus drives changes that slow. Its low-pass sits below typical breathing rates (about 0.2-0.3 Hz), so the band removes more respiratory signal than the default. **I suggest this band for conversation studies, especially without short-separation channels.** Breathing in conversation follows speaking turns, and partners' breathing can line up around turn changes (McFarland, 2001; Rochet-Capellan & Fuchs, 2014). Respiratory signal that gets through the filter could therefore look like neural synchrony. Its filter start-up artifact lasts longest of the three. |
 
 These points apply to any band:
 
 - **The high-pass must stay below the slowest signal you care about.** A cutoff of 0.01 Hz removes trends slower than about 100 s, so
-  activity sustained for longer than that needs a lower cutoff, or it is attenuated and can be missed (Pinti et al., 2019;
+  activity sustained for longer than that needs a lower cutoff, or the activity is attenuated and can be missed (Pinti et al., 2019;
   Yücel et al., 2021).
 - **Mayer waves (~0.1 Hz) fall inside every band above** and cannot be removed by filtering. Short-separation regression is the tool for
   that kind of systemic signal (Yücel et al., 2021). Zhou et al. (2026) set the upper edge near 0.1 Hz partly for this reason.
@@ -37,7 +37,7 @@ These points apply to any band:
   circular, so confirm on held-out data.
 - **Report a sensitivity analysis** with at least one alternative band.
 
-To use another band for a run, pass it as an override (see [Settings and overrides](NEW_STUDY.md#settings-and-overrides)), for example
+To use another band for a run, pass the band as an override (see [Settings and overrides](NEW_STUDY.md#settings-and-overrides)), for example
 `FNIRS_PARAM_OVERRIDES='{"bandpass":{"hz":[0.01,0.5]}}'`. The band is saved in every output file (`pipelineParamsUsed.bandpass.hz`).
 
 **References**

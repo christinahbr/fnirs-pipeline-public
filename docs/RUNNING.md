@@ -8,21 +8,21 @@ your own script (the fourth option below).
 
 **Option 1 uses pop-ups.** Open `toolbox/runNIRSPreproc.m` and press Run. The pop-ups come in this order:
 
-1. **Study info** asks for the folder prefix (leave it blank to use every folder), the subjects per group (1 for single subjects, 2 for
+1. **Study Info** asks for the folder prefix (leave the prefix blank to use every folder), the subjects per group (1 for single subjects, 2 for
    dyads, and so on), the scans per subject, the number of auxiliary inputs (enter 0, because accelerometers are found automatically),
    and the full path of your study's overrides file. If you leave the path blank, the defaults in `datasets/defaults.json` are used (see
    [Setting up a new study](NEW_STUDY.md)).
 2. In **Motion correction**, wavelet is preselected and is the default in `datasets/defaults.json`. The options are listed in the
    `motionCorr` row of the table below.
-3. **Short-channel regression** offers "use the study setting" (preselected), "automatic", "yes" and "no" (see
+3. **Short channels** offers "use the study setting" (preselected), "automatic", "yes" and "no" (see
    [Short channels](SHORT_CHANNELS_AND_ACCELEROMETERS.md)).
 4. In **Device**, choose "Detect from the files" (CH recommends this) or the system.
-5. **Compile options** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
+5. **Compile data info** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
    level. These only matter if you want everything combined into one `.mat`, or a report of the channels lost per subject and scan
    (nested-folder layout only). The channel-loss check works with or without compiling. Leave the defaults (0) to skip both.
 6. In **Trimming**, the usual answer is **No trim** (preselected). Recordings are then processed at full length, and you cut analysis
    windows afterwards. See [Trimming](#trimming) for when trimming helps.
-7. In **Data folder**, pick the folder that holds all your data.
+7. In the **folder window** ("Choose the folder that holds all your data"), pick the folder that holds all your data.
 
 **Option 2 runs without pop-ups.** Open `toolbox/helperScripts/manualPreProc.m`, fill in the inputs at the top, and press Run.
 
@@ -41,26 +41,26 @@ cfg = struct('rawdir', '/path/to/data', 'subjectsPerGroup', 2, 'scansPerSubject'
 out = preprocessStudy(cfg);                                 % out.scans lists every scan and its status
 ```
 
-| Option | What it does | Default |
+| Option | What the option does | Default |
 |---|---|---|
-| `rawdir` | It is the folder that holds all the data. | required |
+| `rawdir` | Names the folder that holds all the data. | required |
 | `subjectsPerGroup`, `scansPerSubject` | They give the design, which is checked against the folders before anything runs. | required |
 | `dataprefix` | Only folders starting with this prefix are data (nested layout). | `''` (every folder) |
-| `scanList` | It is a CSV file or table of scans for any other organization. | none |
+| `scanList` | Gives a CSV file or table of scans for any other organization. | none |
 | `device` | 0 detects the device, 1 is NIRScout / NIRSport1, 2 is `.nirs`, and 3 is `.snirf`. | 0 |
-| `motionCorr` | It names the method: `'wavelet'` (wavelet filtering), `'tpca'` (targeted PCA), `'baselineVolatility'`, `'spatialPC'` (spatial PC filter, which needs a probeInfo file and at least 3 long channels left after screening, with wide head coverage), `'cbsi'`, `'ssrOnly'` (short-channel regression only), or `'none'` (no motion-correction step; short-channel and accelerometer regression still run if they are on). The old PCA by channel was removed. Numbers are not accepted, because methods have been named since 2026-12-07. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
-| `shortChannels` | It takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
-| `useAux` | It turns accelerometer regression on (`true`) or off (`false`). | `true` |
-| `datasetName` | It is the path of the study's overrides `.json` file to apply (or a folder name in `datasets/`, such as `example_study`). | `''` (the defaults in `datasets/defaults.json`) |
-| `paramOverrides` | It holds other settings for this run, for example `struct('bandpass', struct('hz', [0.01 0.5]))`. | none |
-| `outputDir` | It sets where outputs go. | inside `rawdir` |
-| `overwrite` | It redoes scans that already have output. | `false` |
-| `allowCountMismatch` | It processes the data even if the folders do not match the design. | `false` |
-| `folders` | It limits processing to these group / subject folders. | all |
+| `motionCorr` | Names the method: `'wavelet'` (wavelet filtering), `'tpca'` (targeted PCA), `'baselineVolatility'`, `'spatialPC'` (spatial PC filter, which needs a probeInfo file and at least 3 long channels left after screening, with wide head coverage), `'cbsi'`, `'ssrOnly'` (short-channel regression only), or `'none'` (no motion-correction step; short-channel and accelerometer regression still run if they are on). The old PCA by channel was removed. Numbers are not accepted, because methods have been named since 2026-12-07. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
+| `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
+| `useAux` | Turns accelerometer regression on (`true`) or off (`false`). | `true` |
+| `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `datasets/`, such as `example_study`). | `''` (the defaults in `datasets/defaults.json`) |
+| `paramOverrides` | Holds other settings for this run, for example `struct('bandpass', struct('hz', [0.01 0.5]))`. | none |
+| `outputDir` | Sets where outputs go. | inside `rawdir` |
+| `overwrite` | Redoes scans that already have output. | `false` |
+| `allowCountMismatch` | Processes the data even if the folders do not match the design. | `false` |
+| `folders` | Limits processing to these group / subject folders. | all |
 | `trim`, `trimTimes`, `compInfo` | These are the trimming options (see [Trimming](#trimming)) and the compile options, kept from fNIRSpreProcessing. | no trim, no compile |
 
-A scan whose output file already exists is skipped when you rerun, so a run that stopped can simply be started again, and it continues
-where it left off. To redo scans with different settings, set `overwrite = true`, delete the old output, or (better, so both versions
+A scan whose output file already exists is skipped when you rerun, so a run that stopped can simply be started again, and the new run continues
+where the old one left off. To redo scans with different settings, set `overwrite = true`, delete the old output, or (better, so both versions
 can be compared) write to a new `outputDir`. Scans with no recognizable raw files are reported as `no data` and checked again on the next
 run. If a scan fails, the error is printed, the remaining scans are still processed, and the failed scans are listed at the end. Fix
 the problem and run again.
@@ -69,28 +69,28 @@ Wavelet motion correction is the slowest step of a run. Long recordings take not
 
 ## Trimming
 
-Trimming removes the beginning of a recording before anything else is done. It only cuts the start, and the end is never trimmed. You
-choose it in the Trimming pop-up, or with the `trim` option in a script. The options are numbered in the order the pop-up lists them.
+Trimming removes the beginning of a recording before anything else is done. Trimming only cuts the start, and the end is never trimmed. You
+choose a trimming option in the Trimming pop-up, or with the `trim` option in a script. The options are numbered in the order the pop-up lists them.
 Option 1 is no trim, 2 starts at the first trigger, 3 starts at the last trigger, 4 uses a start frame per scan from a `.mat` file holding
 `trimTimes`, and 5 does the same from a spreadsheet (one row per group or subject, one column per scan and subject, read by `trimConvert`).
 In options 4 and 5, a start of 0 means "do not trim this scan". An empty cell is an error for that scan, so a forgotten value is not
 silently ignored.
 
-**By default, nothing is trimmed.** I (CH) suggest not trimming to your analysis window. Instead, preprocess the full recording and cut
+**By default, nothing is trimmed.** I suggest not trimming to your analysis window. Instead, preprocess the full recording and cut
 windows afterwards. A filter needs data on both sides of each sample, so filtering works better on continuous data than on cut
 segments, especially for high-pass filters (Widmann et al., 2015). Filtering the whole recording keeps the filter's edge effects out of
-your windows (`docs/METHOD_NOTES.md`). It also keeps every time on one clock with the raw files, `triggers.csv` and `segments.csv`.
+your windows (`docs/METHOD_NOTES.md`). Preprocessing the full recording also keeps every time on one clock with the raw files, `triggers.csv` and `segments.csv`.
 
 Trimming helps when the stretch before the task is unlike the rest of the recording. Several steps use the whole recording: the
 bad-channel screen (QCoD), the wavelet threshold, the PCA methods, the accelerometer regression and the z-scoring. A long stretch before
 the task that is unlike the rest (the cap being adjusted, the participant moving around or talking to the researcher, lights changing, a
-recording left running for many minutes before the task) can change how the whole recording is cleaned and scaled. Trimming it off keeps
-it out of those calculations. Trimming can also save time when recordings start long before the task.
+recording left running for many minutes before the task) can change how the whole recording is cleaned and scaled. Trimming that stretch off keeps
+the stretch out of those calculations. Trimming can also save time when recordings start long before the task.
 
 **If you trim, leave at least 10 s before the first trigger.** Filter start-up effects last at least that long, and possibly
 considerably longer (Nastase et al., 2019; `docs/METHOD_NOTES.md`). The edge-handling protocol described in `docs/METHOD_NOTES.md` also
 keeps analysis windows at least 10 s from the recording's ends (setting `isc.edgeSec`). Options 2 and 3 cut exactly at a trigger, so
-the start-up effects fall on the first seconds of the task. I (CH) recommend option 4 or 5 instead, with a start some time before the first
+the start-up effects fall on the first seconds of the task. I recommend option 4 or 5 instead, with a start some time before the first
 trigger.
 
 After trimming, `t`, `s` and the output `events.tsv` start at the new first sample, but `triggers.csv` and `segments.csv` are still on
@@ -104,14 +104,14 @@ frames in `segments.csv`.
 
 ## Helper scripts
 
-`helperScripts/practiceProcess.m` is for learning. It preprocesses one scan with the same code as a full run, into a temporary folder.
-It then shows which channels were removed and why, whether short-channel and accelerometer regression ran, how much of the scan was flagged
-as motion, and the signal before and after the correction steps. Set the scan folder (or leave it blank to choose one) and run it section
+`helperScripts/practiceProcess.m` is for learning. The script preprocesses one scan with the same code as a full run, into a temporary folder.
+The script then shows which channels were removed and why, whether short-channel and accelerometer regression ran, how much of the scan was flagged
+as motion, and the signal before and after the correction steps. Set the scan folder (or leave the folder blank to choose one) and run the script section
 by section. To use your corrected triggers, set `triggersFile` to the path of
 the `triggers.csv` from the trigger check, and `scanId` to the scan's `scan_id` in `trigger_report.csv`.
 
 The helper scripts kept from fNIRSpreProcessing still work: `5_qualityControl/testQCoD.m` (see which channels the QCoD screen marks bad, with their spectra),
 `channelLossOnly.m`, `compileOnly.m` and `mniTableMaker.m`. Their descriptions are in the [fNIRSpreProcessing README](https://github.com/abinnquist/fNIRSpreProcessing).
 `channelLossOnly.m` writes `QAreport_allsubj_channelskept.csv` (channels kept per subject and scan) and `QAreport_allch_channelskept.csv`
-(how many subjects kept each channel). The channel-loss check in the Compile options pop-up counts the channels *removed* instead, in
+(how many subjects kept each channel). The channel-loss check in the Compile data info pop-up counts the channels *removed* instead, in
 `QAreport_allsubj_cleanchannels.csv` and `QAreport_allchans_cleanchannels.csv` (`_allchannels` when all channels are compiled).

@@ -4,7 +4,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 
 You don't need to edit anything in this repo. Make a small `.json` file in your study's own folder or repo (for example
 `my_study/fnirs_overrides.json`) that lists only the settings that differ from `datasets/defaults.json`, with the same nesting. Then tell the
-pipeline where it is by entering its full path in the Study info pop-up, or as the `datasetName` input in `manualPreProc.m`,
+pipeline where the file is by entering its full path in the Study info pop-up, or as the `datasetName` input in `manualPreProc.m`,
 `functionPreProc` or `preprocessStudy`. When you load the settings yourself, pass the path to `pipelineParams` (see
 [Settings and overrides](#settings-and-overrides)). `datasets/example_study/overrides.json` is a template:
 
@@ -15,14 +15,14 @@ pipeline where it is by entering its full path in the Study info pop-up, or as t
 }
 ```
 
-To change another setting, add it with the same nesting as `defaults.json`, and say why in the note. For example, a different band is
+To change another setting, add the setting with the same nesting as `defaults.json`, and say why in the note. For example, a different band is
 set with `"bandpass": { "hz": [0.01, 0.2] }`. Read [Choosing a bandpass](CHOOSING_A_BANDPASS.md) first, because the default keeps results
 comparable with fNIRSpreProcessing outputs.
 
 Keys called `note` are ignored, so use them to say why each change was made. A file containing only `{ }` means "use the defaults in
-`datasets/defaults.json`". Every other setting name must exist in `defaults.json`. If it does not, for example because it is misspelled,
-the pipeline stops with an error that names it, rather than silently ignoring the setting. I (CH) recommend keeping the file under version
-control with your study's code. The path of the file and the settings it produced are saved in every output
+`datasets/defaults.json`". Every other setting name must exist in `defaults.json`. A name that does not exist, for example a misspelled one,
+stops the pipeline with an error that names the setting, instead of being silently ignored. I recommend keeping the file under version
+control with your study's code. The path of the file and the settings the file produced are saved in every output
 (`pipelineParamsUsed.provenance.files`).
 
 To see every setting you can change, open `datasets/defaults.json`. `docs/PARAMETERS.md` says where each value comes from.
@@ -39,8 +39,8 @@ P = pipelineParams();                                         % the defaults in 
 P = pipelineParams('/path/to/my_study/fnirs_overrides.json');  % defaults + that study's overrides
 ```
 
-Every output `.mat` saves the full set of settings it was made with (`pipelineParamsUsed`), together with the git commit of the code
-and whether the code had uncommitted changes. To check how a file was processed, load it and look at `pipelineParamsUsed`.
+Every output `.mat` saves the full set of settings the file was made with (`pipelineParamsUsed`), together with the git commit of the code
+and whether the code had uncommitted changes. To check how a file was processed, load the file and look at `pipelineParamsUsed`.
 
 To try a different setting for one run, without editing any file, pass an override:
 
