@@ -10,7 +10,7 @@ A filter has no data before the first sample or after the last, so the first and
 
 For ISC (inter-subject correlation) and partner-coupling analyses, I recommend this protocol:
 
-1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own, because filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; [Parameters, options and sources](PARAMETERS.md) [45]).
+1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own. A filter needs data on both sides of each sample, so filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; [Parameters, options and sources](PARAMETERS.md) [45]).
 2. **Do not add custom padding.** `filtfilt`'s default padding is used.
 3. **Trim at most 10 s** at each end of an analysis window (`isc.edgeSec`).
 4. **Report results at several trims.** Use the chosen trim plus 0, 5 and 10 s (`isc.edgeTrimSensitivitySec`).
@@ -32,8 +32,12 @@ Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since
 - **Wavelet (`'wavelet'`)** is the default. Wavelet correction removes wavelet coefficients beyond 1.5 × the interquartile range (db2; Molavi & Dumont, 2012).
 - **Targeted PCA (`'tpca'`)** runs PCA on the motion segments in optical density (Yücel et al., 2014). Motion is detected on the same data, and each channel is corrected inside its own motion windows.
 - **Legacy PCA (`'legacyPCA'`)** has been removed. Legacy PCA was kept only to reproduce old output. The method runs on raw intensity, pools the motion segments of all channels, and then puts the corrected data back into each channel's own motion windows, using row positions in the pooled data. For a channel flagged in only some of the motion events, those positions point to the wrong rows.
+- **Baseline volatility (`'baselineVolatility'`)** rescales each flagged segment to the whole-channel SD and re-levels the segment to
+  the preceding mean, then shifts the following data (from Burns's `BaselineVolatilityCorrection.m`, which cites no paper).
+- **CBSI (`'cbsi'`)** uses the negative correlation of HbO and HbR to remove motion (Cui, Bray & Reiss, 2010) and has no free parameters.
+- **Short-channel regression only (`'ssrOnly'`)** runs short-channel regression without other correction.
 - **None (`'none'`)** skips the motion-correction step. Short-channel and accelerometer regression still follow their own settings.
-- **Spatial PC filter (`'spatialPC'`)** is not a motion correction as such. The filter removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). The filter runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
+- **Spatial PC filter (`'spatialPC'`)** is not a motion correction as such. The filter removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). The filter runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage, at least 3 long channels left after screening, and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
 
 ### How conservative or liberal the methods are
 
@@ -51,12 +55,12 @@ The regression uses every working sensor channel plus one motion-energy series p
 
 NIRSport2 / Aurora files (Aurora 2023.9 and 2025.2) store the sensors as follows:
 
-- Channel names are `ACCEL_X_1` ... `GYRO_Z_2`, `ACCEL_X` ... `GYRO_Z` with no set number (read as set 1), or the older `accelerometer_1_x`. Channels are matched by name.
+- Channel names are `ACCEL_X_1` ... `GYRO_Z_2`, `ACCEL_X` ... `GYRO_Z` with no set number (read as set 1), or the older `accelerometer_1_x`. Channels are matched by name, whatever the Aurora version.
 - One sensor set gives 6 channels and two give 12. With the accelerometer off (`use_accelerometer: false` in `*_config.json`), there are no sensor groups in the `.snirf` and a zero `aux` vector in the `.nirs`.
 - Recordings with two sets still report `ndevices: 1`. The two sets run on separate clocks of about 100 Hz.
-- The `.nirs` copy is resampled to the optical rate (samples × 4 × 3: accelerometer 1, gyroscope 1, accelerometer 2, gyroscope 2). Resampling smooths brief rotations, so the `.snirf` channels are used when present.
+- The `.nirs` copy is resampled to the optical rate (samples × 4 × 3: accelerometer 1, gyroscope 1, accelerometer 2, gyroscope 2). Resampling smooths brief rotations, so when a recording has both files, the sensor channels are read from the `.snirf` file.
 
-A sensor set that is absent, constant or all NaN is ignored, which gives the same regressors as a recording with one set. A sensor that records only noise cannot be detected automatically, so check `<scan>_qc_aux.csv` and plot the sensors of scans that stand out.
+A sensor set that is absent, constant or all NaN is ignored, which gives the same regressors as a recording with one set. A sensor that records only noise cannot be detected automatically, so I recommend checking the sensors by hand ([Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md)).
 
 ---
 

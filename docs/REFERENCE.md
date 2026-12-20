@@ -20,10 +20,9 @@ either.
 > If you do have Homer2 or Homer3 on your MATLAB path, put this toolbox **after** them or leave them off. Homer3 has files with
 > the same names (for example `GetExtinctions.m`), and whichever copy comes first on the path is the one MATLAB runs.
 
-**Results will not exactly match Homer3.** One difference matters. This toolbox converts to HbO/HbR with a different default
-extinction-coefficient table than Homer3 (Gratzer / Kollias, from Prahl's compilation, rather than Wray et al., 1988). At 760/850 nm the
-conversion weights differ by 2-5%, so results won't exactly match Homer3's. I kept this table because fNIRSpreProcessing has always
-used this table. The other differences, step by step, are in [Comparison with Homer3](HOMER_COMPARISON.md).
+**Results will not exactly match Homer3**, mainly because this toolbox converts to HbO/HbR with a different default
+extinction-coefficient table (Gratzer / Kollias, from Prahl's compilation, rather than Wray et al., 1988). I kept the table that
+fNIRSpreProcessing has always used. Every difference, step by step, is in [Comparison with Homer3](HOMER_COMPARISON.md).
 
 ### Recordings the pipeline was tested on
 
@@ -74,7 +73,7 @@ publisher. In short, the values come from four kinds of sources:
 - These values are **inherited from the earlier pipelines** (Burns's preprocessingfNIRS and fNIRSpreProcessing): the QCoD bad-channel screen and its
   threshold, the 2 s saturation rule, the motion thresholds 5 / 2 / 1 s / 1 s (standard deviations / optical-density units / time window / mask; for comparison, Cooper et al., 2012, used 20 / 0.5 / 0.5 / 2 and
   Brigadoi et al., 2014, used 50 / 0.4 / 1 / 1), the 0.008-0.2 Hz band and filter orders, the partial pathlength factor [6 6] (consistent
-  with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited and was removed on 2026-12-02.
+  with adult values of about 6; Duncan et al., 1996), z-scoring, and baseline-volatility motion correction. The "uncertain channel" check was also inherited and was removed on 2026-12-02 ([Bug fixes and changes](CHANGES.md)).
 - **This toolbox's own choices** (reasons in [Method notes](METHOD_NOTES.md)) are the accelerometer regression design, the edge-handling
   protocol, and the ISC permutation count.
 
@@ -104,7 +103,7 @@ toolbox/
 datasets/
   defaults.json          every threshold and setting the pipeline uses
   example_study/         a template overrides file; keep your study's own file with your study's code
-docs/                    where each setting comes from, and method notes (see the list at the end)
+docs/                    the pages of this guide (listed in the README's Pages table)
 tests/                   checks that run on synthetic data; run them after changing anything in toolbox/
 ```
 
@@ -121,12 +120,3 @@ Run these from `tests/` after any change to `toolbox/`. All run on synthetic dat
 | `test_layouts` | BIDS, scan lists, corrected triggers |
 | `test_ssr`, `test_spatial_pc`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`, `test_isc_band`, `test_edge_sensitivity` | One step or input type each, as named |
 | `test_smoke` | Everything end to end: every motion-correction method, every trim option, the pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_stubs`), and the helper scripts |
-
-## Documents in docs/
-
-| File | Contents |
-|---|---|
-| [PARAMETERS.md](PARAMETERS.md) | Lists every parameter and option, with its source and where the value comes from. |
-| [METHOD_NOTES.md](METHOD_NOTES.md) | Covers edge handling, motion detection and correction, and accelerometers. |
-| [HOMER_COMPARISON.md](HOMER_COMPARISON.md) | Compares the included Homer2 functions with Homer3, step by step. |
-| [CHANGES.md](CHANGES.md) | Lists what changed from fNIRSpreProcessing: bug fixes, added features and removed options. |

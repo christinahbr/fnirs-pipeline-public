@@ -54,9 +54,7 @@ The pipeline finds short channels in two ways:
 - The second is the NIRScout `.hdr` file, which lists the short detectors (`ShortBundles`, `ShortDetIndex`). Every channel on those
   detectors is treated as short whatever its stored position.
 
-On the recordings this was tested on, both ways find the same channels. Short-separation regression runs only with the
-motion-correction methods that work in optical density, which are `'spatialPC'`, `'wavelet'`, `'ssrOnly'`, `'none'` and `'tpca'`.
-Wavelet, the default, is one of them, and `'none'` means no motion-correction step.
+On the recordings this was tested on, both ways find the same channels.
 
 **Short channels are regressed out before the ISC rather than inside a model.** Studies that use short channels as regressors (for
 example Santosa et al., 2020) do so inside a general linear model (GLM) that estimates task responses, so the model's statistics
@@ -72,33 +70,40 @@ channel is unusable (the short channel failed the channel screen, or is flat), t
 1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of my studies).
 The arguments for the fallback are that without a fallback about 6% of long channels keep all of their scalp signal, that scalp hemodynamics are
 largely shared across the head (short channels correlate 0.69-0.92; Wyser et al., 2020), so a distant short channel still removes the
-shared part, and that Homer3's nearest-channel option falls back the same way. Set `ssr.fallbackToNextShort` to `false` to leave those
+shared part, and that Homer3's nearest-channel option (`flagNuisanceRMethod` 0) falls back the same way. Homer3's default (1) picks the most
+correlated active short channel regardless of distance. I chose to correct every channel with the best short channel available and to
+report each channel's distance, so readers can judge how local the correction was. Set `ssr.fallbackToNextShort` to `false` to leave those
 channels uncorrected instead. The short channel each long channel used, and its distance, are saved in `ssrInfo` (`refShort`,
 `refDistMM`; `skippedLong` lists any uncorrected channels) and in the `ssr_role` column of the QC report. Check these distances for your
 montage. With sparse short channels, most long channels are more than 15 mm from any short channel even when all of them are good.
 
+**Both regressions depend on the motion-correction method.** The short-channel and the accelerometer regression run only with the
+motion-correction methods that work in optical density:
+
+| Motion correction | Accelerometer regression | Short-channel regression |
+|---|---|---|
+| `'wavelet'` (default), `'tpca'`, `'spatialPC'`, `'ssrOnly'`, `'none'` | runs | runs |
+| `'baselineVolatility'`, `'cbsi'` | skipped | skipped |
+
+- `'none'` means no motion-correction step. Both regressions still run with `'none'` unless you turn them off with `useAux = false`
+  and short channels "no".
+- When the regressions are skipped, `auxInfo` records the reason, and `ssrInfo.method` says `ssr_skipped_method`. If short channels
+  were set to "yes", MATLAB also warns that the data were not short-channel corrected.
+
 **Accelerometers and gyroscopes** (NIRSport2) are used automatically whenever the recording has them, to regress motion out of the
 signal ([Method notes](METHOD_NOTES.md)). You do not need to enter them as auxiliary inputs.
 
-- Each sensor set is one accelerometer plus one gyroscope (x, y, z, about 100 Hz). Recordings contain one set or two (named `_1` and
-  `_2`). In every NIRSport2 recording the pipeline was tested on, the file lists only one device even when two sensor sets were
-  recorded, so the files do not say where each set sits (for example, on which part of the cap). Check your hardware setup for that.
-  The sensor channels are found by channel name (`ACCEL_X_1`, `ACCEL_X`, or the older `accelerometer_1_x`), whatever the Aurora version.
+- Each sensor set is one accelerometer plus one gyroscope (x, y, z, about 100 Hz), and recordings contain one set or two. The files
+  do not say where each set sits (for example, on which part of the cap), so check your hardware setup for that. How the files store
+  the sensors, and how the pipeline finds them, is in [Method notes](METHOD_NOTES.md#accelerometers-and-gyroscopes).
 - **One set is usually enough.** If a recording has one set, or the second is stuck, empty or all zero, the regression uses the set that
   works.
-- The accelerometer regression runs only with the motion-correction methods that work in optical density, which are `'spatialPC'`,
-  `'wavelet'`, `'ssrOnly'`, `'none'` and `'tpca'`. Wavelet, the default, is one of them. `'none'` means "no motion-correction step".
-  Both the accelerometer and the short-channel regression still run with `'none'` unless you turn them off with `useAux = false` and short
-  channels "no". Short-channel regression runs with the same options. With `'baselineVolatility'` and `'cbsi'`, both regressions are
-  skipped. `auxInfo` records the reason, and `ssrInfo.method` says `ssr_skipped_method`. If short channels
-  were set to "yes", MATLAB also warns that the data were not short-channel corrected.
+- The regression runs only with some motion-correction methods (see the table above).
 - **I recommend checking the accelerometer output by hand for every study.** The regression can remove a large share of the signal, and part of the removed signal may
   be brain activity when movement is tied to the task (speaking, nodding). Look at `<scan>_qc_aux.csv` and `auxInfo` for each scan and
   plot the sensor channels of scans that stand out (a flat, clipped or pure-noise sensor, two sets that disagree, a much higher
   `medianR2` than the other scans). A connected sensor that records only noise cannot be detected automatically. If in doubt, compare
   results with `useAux = false`.
-- **When a recording has both files, the sensor channels are read from the `.snirf` file.** The copy in the `.nirs` file is resampled
-  to the optical sampling rate, which smooths brief rotations.
 
 ---
 

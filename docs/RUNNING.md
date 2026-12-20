@@ -6,23 +6,15 @@ fNIRSpreProcessing offered three ways of starting a run, and all three are kept.
 function. They give the same output. All three call `toolbox/1_design_extract/preprocessStudy.m`, which you can also call directly from
 your own script (the fourth option below).
 
-**Option 1 uses pop-ups.** Open `toolbox/runNIRSPreproc.m` and press Run. The pop-ups come in this order:
+**Option 1 uses pop-ups.** Open `toolbox/runNIRSPreproc.m` and press Run. Each pop-up's question, default and suggested answer are in the
+[Quick start table](../README.md#quick-start). Some pop-ups have more detail elsewhere:
 
-1. **Study Info** asks for the folder prefix (leave the prefix blank to use every folder), the subjects per group (1 for single subjects, 2 for
-   dyads, and so on), the scans per subject,
-   and the full path of your study's overrides file. If you leave the path blank, the defaults in `datasets/defaults.json` are used (see
-   [Setting up a new study](NEW_STUDY.md)).
-2. In **Motion correction**, wavelet is preselected and is the default in `datasets/defaults.json`. The options are listed in the
-   `motionCorr` row of the table below.
-3. **Short channels** offers "use the study setting" (preselected), "automatic", "yes" and "no" (see
-   [Short channels](SHORT_CHANNELS_AND_ACCELEROMETERS.md)).
-4. In **Device**, choose "Detect from the files" (I recommend this) or the system.
-5. **Compile data info** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
-   level. These only matter if you want everything combined into one `.mat`, or a report of the channels lost per subject and scan
-   (nested-folder layout only). The channel-loss check works with or without compiling. Leave the defaults (0) to skip both.
-6. In **Trimming**, the usual answer is **No trim** (preselected). Recordings are then processed at full length, and you cut analysis
-   windows afterwards. See [Trimming](#trimming) for when trimming helps.
-7. In the **folder window** ("Choose the folder that holds all your data"), pick the folder that holds all your data.
+- **Study Info:** if you leave the overrides path blank, the defaults in `datasets/defaults.json` are used ([Setting up a new study](NEW_STUDY.md)).
+- **Short channels:** the four choices are explained in [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md).
+- **Compile data info** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
+  level. These only matter if you want everything combined into one `.mat`, or a report of the channels lost per subject and scan
+  (nested-folder layout only). The channel-loss check works with or without compiling. Leave the defaults (0) to skip both.
+- **Trimming:** see [Trimming](#trimming) for when trimming helps.
 
 **Option 2 runs without pop-ups.** Open `toolbox/helperScripts/manualPreProc.m`, fill in the inputs at the top, and press Run.
 
@@ -50,7 +42,7 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `layout` | Chooses how the data are organized: `'bids'`, `'folders'` (nested folders) or `'list'` (a scan list). With `'auto'`, a folder with `dataset_description.json` or `sub-*` folders is read as BIDS and any other folder as nested folders. Setting `scanList` selects `'list'`. See [Data organization](DATA_ORGANIZATION.md). | `'auto'` |
 | `groupColumn` | For BIDS with dyads or larger groups, names the column of `participants.tsv` that gives each subject's group. | `'group'` |
 | `device` | 0 detects the device, 1 is NIRScout / NIRSport1, 2 is `.nirs`, and 3 is `.snirf`. | 0 |
-| `motionCorr` | Names the method: `'wavelet'` (wavelet filtering), `'tpca'` (targeted PCA), `'baselineVolatility'`, `'spatialPC'` (spatial PC filter, which needs a probeInfo file and at least 3 long channels left after screening, with wide head coverage), `'cbsi'`, `'ssrOnly'` (short-channel regression only), or `'none'` (no motion-correction step; short-channel and accelerometer regression still run if they are on). The old PCA by channel was removed. Numbers are not accepted, because methods have been named since 2026-12-07. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
+| `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'baselineVolatility'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](METHOD_NOTES.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
 | `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
 | `useAux` | Turns accelerometer regression on (`true`) or off (`false`). | `true` |
 | `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `datasets/`, such as `example_study`). | `''` (the defaults in `datasets/defaults.json`) |
@@ -87,9 +79,9 @@ In options 4 and 5, a start of 0 means "do not trim this scan". An empty cell is
 silently ignored.
 
 **By default, nothing is trimmed.** I suggest not trimming to your analysis window. Instead, preprocess the full recording and cut
-windows afterwards. A filter needs data on both sides of each sample, so filtering works better on continuous data than on cut
-segments, especially for high-pass filters (Widmann et al., 2015). Filtering the whole recording keeps the filter's edge effects out of
-your windows ([Handling recording edges](METHOD_NOTES.md#handling-recording-edges)). Preprocessing the full recording also keeps every time on one clock with the raw files, `triggers.csv` and `segments.csv`.
+windows afterwards. Filtering the whole recording keeps the filter's edge effects out of your windows
+([Handling recording edges](METHOD_NOTES.md#handling-recording-edges)) and keeps every time on one clock with the raw files,
+`triggers.csv` and `segments.csv`.
 
 Trimming helps when the stretch before the task is unlike the rest of the recording. Several steps use the whole recording: the
 bad-channel screen (QCoD), the wavelet threshold, the PCA methods, the accelerometer regression and the z-scoring. A long stretch before
@@ -111,7 +103,6 @@ frames in `segments.csv`.
 <details><summary><b>References</b></summary>
 
 - Nastase SA, Gazzola V, Hasson U, Keysers C (2019). Measuring shared responses across subjects using intersubject correlation. *Social Cognitive and Affective Neuroscience* 14(6):667-685. doi:10.1093/scan/nsz037
-- Widmann A, Schröger E, Maess B (2015). Digital filter design for electrophysiological data - a practical approach. *Journal of Neuroscience Methods* 250:34-46. doi:10.1016/j.jneumeth.2014.08.002
 
 ## Helper scripts
 

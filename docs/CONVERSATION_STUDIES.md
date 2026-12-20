@@ -5,7 +5,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 Talking changes the signal in ways that quiet tasks do not, so a few choices deserve attention when the data are conversations.
 
 Breathing follows the turns of a conversation (McFarland, 2001), and partners' breathing can line up around turn-taking
-(Rochet-Capellan & Fuchs, 2014). For this reason, I suggest the 0.005-0.15 Hz band for conversation studies, especially without
+(Rochet-Capellan & Fuchs, 2014), so respiratory signal that gets through the filter could look like neural synchrony. For this reason, I suggest the 0.005-0.15 Hz band for conversation studies, especially without
 short channels. Its low-pass sits below typical breathing rates (this band is the one used in the Leong lab's fNIRS ISC pipeline; Lyu et al., 2024).
 In my conversation data the full bands gave similar partner effects, and the 0.15-0.2 Hz range that separates them carried little
 power and no partner synchrony, so the choice matters less than one might expect. See [Choosing a bandpass](CHOOSING_A_BANDPASS.md).

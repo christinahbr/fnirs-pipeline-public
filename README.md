@@ -64,7 +64,7 @@ the [Reference](docs/REFERENCE.md) page.
    | Pop-up | Question | Default | Suggested choice |
    |---|---|---|---|
    | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. |
-   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Running the pipeline](docs/RUNNING.md). |
+   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Method notes](docs/METHOD_NOTES.md#motion-correction-options). |
    | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the cap has them. |
    | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". |
    | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. |
