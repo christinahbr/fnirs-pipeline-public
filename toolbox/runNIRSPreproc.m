@@ -3,7 +3,7 @@ clc; clear
 % Full instructions: README.md, "Quick start" and "Running the pipeline". Check your folders and triggers first (0_checkData/checkStudy.m).
 %
 % The pop-ups, in order (recommended answers for a first run in brackets):
-%   1. Study info:
+%   1. Study Info:
 %      - Folder prefix [blank]. Only data folders whose names start with this text are processed; blank = every folder.
 %      - Subjects per group [1 for single subjects, 2 for dyads].
 %      - Scans per subject.

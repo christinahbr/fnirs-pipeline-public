@@ -4,7 +4,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 
 You don't need to edit anything in this repo. Make a small `.json` file in your study's own folder or repo (for example
 `my_study/fnirs_overrides.json`) with the same nesting as `datasets/defaults.json`. Then tell the
-pipeline where the file is by entering its full path in the Study info pop-up, or as the `datasetName` input in `manualPreProc.m`,
+pipeline where the file is by entering its full path in the Study Info pop-up, or as the `datasetName` input in `manualPreProc.m`,
 `functionPreProc` or `preprocessStudy`. When you load the settings yourself, pass the path to `pipelineParams` (see
 [Settings and overrides](#settings-and-overrides)). `datasets/example_study/overrides.json` is a template that lists every setting at its default value, with a note on the options for each
 section, so a copy of the template changes nothing until you edit a value.
