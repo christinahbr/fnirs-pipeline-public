@@ -9,7 +9,7 @@ your own script (the fourth option below).
 **Option 1 uses pop-ups.** Open `toolbox/runNIRSPreproc.m` and press Run. Each pop-up's question, default and suggested answer are in the
 [Quick start table](../README.md#quick-start). Some pop-ups have more detail elsewhere:
 
-- **Study Info:** if you leave the overrides path blank, the defaults in `datasets/defaults.json` are used ([Setting up a new study](NEW_STUDY.md)).
+- **Study Info:** if you leave the overrides path blank, the defaults in `settings/defaults.json` are used ([Setting up a new study](NEW_STUDY.md)).
 - **Short channels:** the four choices are explained in [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md).
 - **Compile data info** covers the channel-loss check, ID length, compile yes/no, number of scans, z-scored or not, and channel rejection
   level. These only matter if you want everything combined into one `.mat`, or a report of the channels lost per subject and scan
@@ -45,7 +45,7 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'tddr'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](MOTION.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
 | `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
 | `useAux` | Turns accelerometer regression on (`true`) or off (`false`). | `true` |
-| `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `datasets/`, such as `example_study`). | `''` (the defaults in `datasets/defaults.json`) |
+| `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `settings/`, such as `example_study`). | `''` (the defaults in `settings/defaults.json`) |
 | `paramOverrides` | Holds other settings for this run, for example `struct('bandpass', struct('hz', [0.01 0.5]))`. | none |
 | `outputDir` | Sets where outputs go. | inside `rawdir` |
 | `overwrite` | Redoes scans that already have output. | `false` |

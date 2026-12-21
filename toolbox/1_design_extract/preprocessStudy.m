@@ -34,9 +34,9 @@
 %                     group x scan x subject for groups; 0 = do not trim that scan
 %   compInfo          options for combining all scans into one .mat file after preprocessing, as in fNIRSpreProcessing:
 %                     {chanCheck; IDlength; compile; numscans; zdim; ch_reject} (default: no compile; manualPreProc.m explains each)
-%   datasetName       path of the study's overrides .json file, or a folder name in datasets/ (default '' = defaults only)
+%   datasetName       path of the study's overrides .json file, or a folder name in settings/ (default '' = defaults only)
 %   paramOverrides    struct of further parameter overrides for this run (default none)
-%   shortChannels     short-channel regression: 'auto' = use short channels when the probe has them, 'yes' = always (stop if a scan has
+%   shortChannels     short-channel regression: 'auto' = use short channels when the probe has them, 'yes' = always (error for a scan that has
 %                     none), 'no' = never, '' (default) = the parameter set's ssr.doSSR (default 'auto')
 %   folders           names of top-level (group or subject) folders to process (default: all starting with dataprefix)
 %   triggers          corrected triggers from triggerReport: 'auto' (default) = use triggers.csv in triggerReport's default output

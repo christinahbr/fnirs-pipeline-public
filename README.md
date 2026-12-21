@@ -15,6 +15,10 @@ If you are new to fNIRS preprocessing, read [Preprocessing steps](#preprocessing
 [Glossary](docs/GLOSSARY.md). Then follow the Quick start. Material for experts and for maintaining the code is collected on
 the [Reference](docs/REFERENCE.md) page.
 
+## Required and optional parts
+
+![Three tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Steps, in order: organize the recordings (required), make a settings file (recommended), check the folders (recommended), check the triggers (optional), run the preprocessing (required), and check the quality (recommended). Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
+
 ## Quick start
 
 1. Make sure MATLAB has the [Signal Processing](https://www.mathworks.com/products/signal.html),
@@ -44,19 +48,23 @@ the [Reference](docs/REFERENCE.md) page.
    your computer.** The pipeline reads every file, and files that are only in the cloud slow the run down or make the run fail.
 3. If you already have NIRx recordings, put each recording's folder (all the files the recording software wrote) at
    `DATA/SUBJECT/SCAN/`, or at `DATA/GROUP/SUBJECT/SCAN/` for dyads. See [Data organization](docs/DATA_ORGANIZATION.md) for details. The file
-   names inside do not matter. [BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is also supported but optional.
-4. I recommend making a settings file for every study. Copy `datasets/example_study/overrides.json` into your study's folder (for
-   example `my_study/fnirs_overrides.json`). You will enter its full path in the first pop-up of step 8. As copied, the file changes
-   nothing, because the file lists every setting at its default value from `datasets/defaults.json`, with a note on the options for each
-   section. The file is where you record any setting your study changes, so that every run of the study
-   uses the same settings ([Setting up a new study](docs/NEW_STUDY.md)).
+   names inside do not matter. [BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is also supported. BIDS is optional, and recommended if you plan to share the data.
+4. I recommend making a settings file for every study, for three reasons. Every scan in the study is processed with the same settings,
+   even if you run the pipeline again months later or someone else runs it. The settings your study changed from the defaults are written down in one place, which helps when you
+   describe the preprocessing in a paper. Your study's settings also stay the same if the pipeline's defaults change in a later version.
+
+   To make the file, copy `settings/example_study/overrides.json` into your study's folder (for example `my_study/fnirs_overrides.json`).
+   You will enter its full path in the first pop-up of step 8. The copy lists every setting at its default value from
+   `settings/defaults.json`, with a note on the options for each section, so nothing changes until you edit a value
+   ([Setting up a new study](docs/NEW_STUDY.md)).
 5. In MATLAB, add the toolbox to the path with `addpath(genpath('/path/to/fnirs-pipeline/toolbox'))`.
-6. I recommend trying one scan before a full run. Open `toolbox/helperScripts/practiceProcess.m`, set `scanfolder` to one scan's
-   folder (and `overridesFile` to your file from step 4), and run the script section by section. The script shows what each step did to that scan.
+6. Optional: to see how each step changes your data, try one scan before a full run. Open `toolbox/helperScripts/practiceProcess.m`, set `scanfolder` to one scan's
+   folder (and `overridesFile` to your file from step 4), and run the script section by section.
 7. Check the folders and triggers. Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
-   group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix the flagged problems. If you will cut
+   group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix any folder problems. The trigger
+   problems can wait if you are not using triggers yet, because preprocessing does not need them. If you will cut
    analysis windows from triggers, also give the script a trigger spec. A trigger spec is a CSV file that says which triggers each scan should
-   have and which windows to cut from them ([a one-line example](docs/TRIGGER_SPEC.md)).
+   have and which windows to cut from them. `makeTriggerSpec` builds one by asking questions in pop-ups ([Writing a trigger spec](docs/TRIGGER_SPEC.md)).
 8. Run the preprocessing. **The pipeline has only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
    checking the output of one scan closely before a full run (step 6). Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
    question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
@@ -66,7 +74,7 @@ the [Reference](docs/REFERENCE.md) page.
    |---|---|---|---|
    | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. |
    | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
-   | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the cap has them. |
+   | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the montage selected in the recording software lists them. **The pipeline cannot tell whether they were plugged in.** If your montage lists short channels but they were not plugged in, choose No. |
    | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". |
    | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. |
    | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
@@ -76,7 +84,7 @@ the [Reference](docs/REFERENCE.md) page.
 
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
    - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
-   - **Short channels:** Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels, so a scan without them stops the run instead of being processed without the regression.
+   - **Short channels:** I recommend recording and using short channels whenever possible ([Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md)). Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels. A scan without them is then not processed: the scan gets an error, no output is saved for that scan, and the other scans continue. The error appears in the Command Window during the run, and the scan is listed again under `Scans with errors` at the end. With Automatic, such a scan is processed without the regression, with no error, and the reason is recorded in the scan's `ssrInfo`.
    - **Device:** Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
    - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).
@@ -96,6 +104,22 @@ heartbeat, breathing, slow blood-pressure waves (Mayer waves), blood flow in the
 as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order:
 
 ![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 bandpass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 conversion to HbO and HbR, 9 z-scored copy, 10 save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
+
+**Script for each step.** [`runNIRSPreproc`](toolbox/runNIRSPreproc.m) opens the pop-ups and calls [`preprocessStudy`](toolbox/1_design_extract/preprocessStudy.m), which finds the scans and runs [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m)
+on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) runs steps 3 to 9.
+
+| Step | Script |
+|---|---|
+| 1. Read the recording | [`extractNIRxData`](toolbox/1_design_extract/extractFuncs/extractNIRxData.m) (NIRScout), [`extractTechEnData`](toolbox/1_design_extract/extractFuncs/extractTechEnData.m) (`.nirs`), [`snirfExtract`](toolbox/1_design_extract/extractFuncs/snirfExtract.m) (`.snirf`) |
+| 2. Remove bad channels | [`removeBadChannels`](toolbox/3_removeNoisy/removeBadChannels.m) |
+| 3. Convert to optical density | [`hmrIntensity2OD`](toolbox/4_filtering/raw_OD_concentration/hmrIntensity2OD.m) |
+| 4. Correct motion | [`hmrMotionCorrectWavelet`](toolbox/4_filtering/motionCorrs/hmrMotionCorrectWavelet.m) (default). The other methods are in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
+| 5. Bandpass filter | [`hmrBandpassFilt`](toolbox/4_filtering/motionCorrs/hmrBandpassFilt.m) |
+| 6. Regress out accelerometers | [`auxMotionRegressors`](toolbox/4_filtering/motionCorrs/auxMotionRegressors.m), [`hmrAuxRegress`](toolbox/4_filtering/motionCorrs/hmrAuxRegress.m) |
+| 7. Regress out short channels | [`findShortChannels`](toolbox/4_filtering/findShortChannels.m), [`shortSeparationRegression`](toolbox/4_filtering/motionCorrs/shortSeparationRegression.m) |
+| 8. Convert to HbO and HbR | [`hmrOD2Conc`](toolbox/4_filtering/raw_OD_concentration/hmrOD2Conc.m) |
+| 9. Make a z-scored copy | [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) |
+| 10. Save the outputs and the quality report | [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m), [`fnirsQualityReport`](toolbox/5_qualityControl/fnirsQualityReport.m) |
 
 <details>
 <summary>The steps in text</summary>
@@ -123,7 +147,7 @@ as much of that as possible and converts light into hemoglobin. This pipeline ru
 
 </details>
 
-Every setting is in `datasets/defaults.json`, and [Parameters, options and sources](docs/PARAMETERS.md) gives the source of each value. To see these steps on one of
+Every setting is in `settings/defaults.json`, and [Parameters, options and sources](docs/PARAMETERS.md) gives the source of each value. To see these steps on one of
 your own scans, run `toolbox/helperScripts/practiceProcess.m`.
 
 ## Pages
@@ -133,8 +157,8 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | Page | Contents |
 |---|---|
 | [Data organization](docs/DATA_ORGANIZATION.md) | Explains the three supported folder layouts and the tools for checking the data. |
-| [Checking triggers and building a segmentation sheet](docs/TRIGGERS.md) | Explains how to check triggers and build a segmentation sheet. |
-| [Writing a trigger spec](docs/TRIGGER_SPEC.md) | Gives the format of the file that lists expected triggers and defines segments. |
+| [Checking triggers and building a segmentation sheet](docs/TRIGGERS.md) | Explains how to check triggers and build a segmentation sheet. Optional if you are not using triggers yet. |
+| [Writing a trigger spec](docs/TRIGGER_SPEC.md) | Gives the format of the file that lists expected triggers and defines segments, and explains the pop-ups that build the file. Optional. |
 | [Running the pipeline](docs/RUNNING.md) | Explains the pop-ups, the run options, trimming and the helper scripts. |
 | [Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md) | Explains how short channels and accelerometers are used. |
 | [Using the outputs](docs/OUTPUTS.md) | Describes the output files and how to analyze them. |

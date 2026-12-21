@@ -12,7 +12,7 @@
 %      in all of them ("weight the whole model first to down-weight global motion artifacts");
 %   5. every row is multiplied by its joint weight and an ordinary Pearson correlation (corrcoef) is taken.
 % Not ported: AnalyzIR's p-values (they assume independent samples; the toolbox's ISC tests use permutation nulls instead).
-% Used by the ISC tools when isc.robust = true (off by default; see the isc.robust note in datasets/defaults.json).
+% Used by the ISC tools when isc.robust = true (off by default; see the isc.robust note in settings/defaults.json).
 function R = robustCorr(d)
     mask = ~isnan(d);
     d(isnan(d)) = 0;

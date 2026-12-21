@@ -2,7 +2,14 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
-Before preprocessing, run `triggerReport` on the study (or `checkStudy.m`, which runs the trigger check with the folder check). The trigger check reads every scan's
+> [!NOTE]
+> **This page is optional if you are not using triggers yet.** Preprocessing runs without a trigger check, a trigger spec or a segmentation
+> sheet, and scans without triggers are processed too. You can come back to this page when you are ready to cut the data into segments. Triggers matter
+> during preprocessing only if you trim at a trigger, which I don't recommend ([Trimming](RUNNING.md#trimming)).
+>
+> If you preprocess first, the outputs hold the triggers as recorded. Triggers you correct later appear in the outputs only after you preprocess again.
+
+To check triggers, run `triggerReport` on the study (or `checkStudy.m`, which runs the trigger check with the folder check). The trigger check reads every scan's
 triggers, checks them against what you expected, and writes three CSV files to `rawdir/trigger_check/` (or `derivatives/trigger-check/`
 for BIDS). Raw files are never changed. The three files are:
 
@@ -35,7 +42,7 @@ out = triggerReport(struct('rawdir', '/path/to/data', 'subjectsPerGroup', 2, 'sc
 ```
 
 The trigger check needs only what is required to find the scans, which is the data folder, the subjects per group and the scans per
-subject (plus the prefix, if you use one). With nothing else, the check reports every scan's triggers and the flags marked "no" in the table. Add a spec ([Writing a trigger spec](TRIGGER_SPEC.md)) to
+subject (plus the prefix, if you use one). With nothing else, the check reports every scan's triggers and the flags marked "no" in the table. Add a spec, which `makeTriggerSpec` can build with pop-ups ([Writing a trigger spec](TRIGGER_SPEC.md)), to
 also check the expected codes and counts and to build `segments.csv`. Add a manual-corrections file (also below) to fix triggers.
 
 A recording gets the flag `inconsistent_across_subjects` when the recording has a different number of triggers of some code than most recordings

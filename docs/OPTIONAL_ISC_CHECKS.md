@@ -6,7 +6,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 > None of the tools on this page run during preprocessing. You call them yourself, after preprocessing, to check an
 > inter-subject correlation (ISC) or partner-coupling result. The preprocessed outputs never pass through them.
 
-The tools are in `toolbox/5_qualityControl/`. Their settings are in the `isc` section of `datasets/defaults.json` and are
+The tools are in `toolbox/5_qualityControl/`. Their settings are in the `isc` section of `settings/defaults.json` and are
 listed in [ISC analysis settings](PARAMETERS.md#isc-analysis-settings-iscbanddiagnostic-iscedgesensitivity-dyadedgesensitivity-motioncensormask-isccensored).
 
 ## Overview of the tools

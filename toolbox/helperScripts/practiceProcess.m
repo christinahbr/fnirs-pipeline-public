@@ -11,7 +11,7 @@
 
 %% Inputs
 scanfolder    = '';        % folder holding ONE scan's raw files (.snirf, .nirs, or NIRScout .hdr/.wl1/.wl2); '' = choose in a dialog
-overridesFile = '';        % your study's overrides .json file; '' = the defaults in datasets/defaults.json (see README, "Setting up a new study")
+overridesFile = '';        % your study's overrides .json file; '' = the defaults in settings/defaults.json (see README, "Setting up a new study")
 motionCorr    = [];        % [] = the setting in the parameter files ('wavelet', the default); or a method name to try another (listed in manualPreProc.m)
 shortChannels = '';        % '' = the study setting (ssr.doSSR in the overrides file; default 'auto'); 'auto' = if the probe has short channels; 'yes' = always; 'no' = never
 plotChannel   = [];        % channel to plot in detail; [] = the first long channel that was kept
@@ -25,7 +25,7 @@ if isempty(scanfolder), scanfolder = uigetdir('', 'Choose the folder of ONE scan
 if isequal(scanfolder, 0), scanfolder = ''; disp('Canceled: no folder chosen.'), return, end
 [~, name] = fileparts(scanfolder);
 
-%% 1) Settings: datasets/defaults.json + your study's overrides + this run's choices
+%% 1) Settings: settings/defaults.json + your study's overrides + this run's choices
 sc = struct('auto', 'auto', 'yes', true, 'no', false); ov = struct();
 if ~isempty(shortChannels), ov.ssr.doSSR = sc.(shortChannels); end
 P = pipelineParams(overridesFile, ov);

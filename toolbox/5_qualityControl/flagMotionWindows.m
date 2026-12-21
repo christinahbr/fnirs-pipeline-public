@@ -11,7 +11,7 @@
 %
 % INPUT
 %   d    : raw intensity, T x 2N (as passed to fNIRSFilterPipeline). SD.MeasListAct marks active channels.
-%   opts : .stdThresh   .ampThresh   .tMotion (s)   .tMask (s)   .params (pipelineParams)  - all default to P.motionDetection (datasets/defaults.json;
+%   opts : .stdThresh   .ampThresh   .tMotion (s)   .tMask (s)   .params (pipelineParams)  - all default to P.motionDetection (settings/defaults.json;
 %          currently 5/2/1, inherited from fNIRSpreProcessing; Homer3 defaults 50/5/0.5; docs/MOTION.md)
 %          .bandpassHz [hp lp] or [] : bandpass the optical density before detection. DEFAULT [] = detect on unfiltered OD
 %                       (Homer2/Homer3 convention; other lab pipelines also detect on unfiltered OD). Filtering first

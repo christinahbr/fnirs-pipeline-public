@@ -100,7 +100,7 @@ The settings kept from fNIRSpreProcessing, the bugs fixed, the features added an
 ## Folder structure
 
 The stage folders are the same as in fNIRSpreProcessing, now inside `toolbox/`. Two folders are new. `config/` holds the code that
-reads the settings (unnumbered, like `helperScripts/`, because `config/` is not a pipeline stage), and `datasets/` holds the settings themselves.
+reads the settings (unnumbered, like `helperScripts/`, because `config/` is not a pipeline stage), and `settings/` holds the settings themselves.
 
 ```
 toolbox/
@@ -114,7 +114,7 @@ toolbox/
   7_postPreProcessing/   plots and checks after preprocessing
   config/                pipelineParams.m: loads the settings below (new)
   helperScripts/         manual / function versions of the run script, compileOnly, mniTableMaker, practiceProcess (one-scan walk-through)
-datasets/
+settings/
   defaults.json          every threshold and setting the pipeline uses
   example_study/         a template overrides file; keep your study's own file with your study's code
 docs/                    the pages of this guide (listed in the README's Pages table)
@@ -131,6 +131,7 @@ Run these from `tests/` after any change to `toolbox/`. All run on synthetic dat
 | `test_designs` | Every folder layout, the count check, trim times, compile |
 | `test_formats` | Probe units, short channels, `.snirf` orientation |
 | `test_triggers` | Both trigger encodings, flags, manual corrections, segments |
+| `test_trigger_spec` | The trigger spec pop-ups (`makeTriggerSpec`), and that `triggerReport` cuts the segments chosen |
 | `test_layouts` | BIDS, scan lists, corrected triggers |
 | `test_ssr`, `test_spatial_pc`, `test_tddr`, `test_edge_inputs`, `test_aux`, `test_aux_native`, `test_zero_intensity`, `test_flag_motion`, `test_qc_report`, `test_isc_band`, `test_edge_sensitivity` | One step or input type each, as named |
 | `test_smoke` | Everything end to end: every motion-correction method, every trim option, the pop-up, manual and function scripts (with stand-in dialogs from `tests/dialog_stubs`), and the helper scripts |

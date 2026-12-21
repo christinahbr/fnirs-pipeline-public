@@ -15,7 +15,7 @@
 %                       channel's correlation to be computed; otherwise r is NaN. Default P.isc.minValid, the same rule
 %                       iscBandDiagnostic uses.
 %            .robust    true = AnalyzIR's robust correlation (robustCorr: joint Tukey-type weights) instead of Pearson.
-%                       Default P.isc.robust (false). In my adult data it changed nothing (see the isc.robust note in datasets/defaults.json).
+%                       Default P.isc.robust (false). In my adult data it changed nothing (see the isc.robust note in settings/defaults.json).
 %            .params    parameter set (default pipelineParams())
 % OUTPUT
 %   R.r            1 x C Pearson correlation over the samples kept

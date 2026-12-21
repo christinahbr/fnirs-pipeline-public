@@ -7,7 +7,7 @@ rawdir           = '';    % folder that holds all the data folders; '' = choose 
 dataprefix       = '';    % prefix every data folder starts with (e.g. 'IPC'); '' = use every folder
 subjectsPerGroup = 1;     % 1 = single subjects, 2 = dyads, 3 = triads, ...
 scansPerSubject  = 1;     % scans per subject; [] = do not check
-spec             = '';    % optional trigger spec CSV (expected codes and counts, segments to cut); '' = report what is there
+spec             = '';    % optional trigger spec CSV (expected codes and counts, segments to cut); '' = report what is there; makeTriggerSpec builds one with pop-ups
 manual           = '';    % optional manual trigger corrections CSV (add / remove / move); '' = none
 
 thisFile = mfilename('fullpath'); if isempty(thisFile), thisFile = matlab.desktop.editor.getActiveFilename; end   % Run Section may leave mfilename empty

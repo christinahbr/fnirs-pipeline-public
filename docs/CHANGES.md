@@ -62,7 +62,7 @@ These features were added:
 
 | Addition | Default |
 |---|---|
-| All settings are in `datasets/defaults.json` and are saved with every output, together with the code's git commit. | always on |
+| All settings are in `settings/defaults.json` (the folder was named `datasets` until 2026-12-20) and are saved with every output, together with the code's git commit. | always on |
 | Accelerometer / gyroscope regression runs where the recording has that data ([Method notes](METHOD_NOTES.md)). | on when data exist |
 | Motion flags come from the Homer motion detector at fNIRSpreProcessing's thresholds, run on unfiltered optical density. They are for quality control and sensitivity analyses only. | on (flags only) |
 | Each scan gets a quality report (`qcReport`), and the study gets a summary (`compileQCReports`). | on |
@@ -76,10 +76,11 @@ These features were added:
 | Accelerometers are found by channel name, with any number of sensor sets and any storage order, and are trimmed together with the optical data. | on when data exist |
 | One script (`preprocessStudy`) handles every design. The number of subjects per group and scans per subject is checked against the folders before processing. | Replaces the four design scripts (`preprocessSoloSingle`, `preprocessSoloMulti`, `preprocessHyperSingle`, `preprocessHyperMulti`), which are removed. |
 | The pipeline reads BIDS datasets (input and `derivatives/` output) and a scan list for any other organization, and detects the device from the files. | automatic |
+| `makeTriggerSpec` builds a trigger spec by asking questions in pop-ups (added 2026-12-20). | optional |
 | The trigger check (`triggerReport`) covers NIRScout and NIRSport2 triggers, expected counts, a partner check, manual corrections and a segmentation sheet. | run before preprocessing |
 | Preprocessing uses the corrected triggers from the trigger check (so `s` matches `segments.csv`) and writes a BIDS `events.tsv` for every scan. | automatic when `trigger_check/triggers.csv` exists |
 | Short-channel regression also runs with no motion correction (`'none'`). | when short-channel regression is on |
-| Short-channel regression is used by default whenever the cap has short channels (`ssr.doSSR = "auto"`). The default used to be off. | on |
+| Short-channel regression is used by default whenever the montage lists short channels (`ssr.doSSR = "auto"`). The default used to be off. | on |
 | Stuck (constant) accelerometer channels are ignored, and channel names without a set number are recognized. | always |
 | Four options for building the scalp signal from the short channels (`ssr.regressor`, added 2026-12-20): the nearest short channel, the most correlated one, the average of all, or up to 6 principal components of all. The default (`"nearest"`) gives the same output as before. See [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md). | `"nearest"` |
 | Short-channel regression saves the short channel used by each long channel, and its distance. A long channel whose nearest short channel is unusable uses the nearest usable one (`ssr.fallbackToNextShort = true`; `false` leaves that long channel uncorrected). This decision was weighed against Gagnon et al. (2012). | on |

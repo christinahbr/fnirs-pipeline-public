@@ -8,7 +8,7 @@ clc; clear
 %      - Subjects per group [1 for single subjects, 2 for dyads].
 %      - Scans per subject.
 %      - Number of auxiliary inputs [0]. Accelerometers and gyroscopes are found automatically, so leave this at 0.
-%      - Path of your study's overrides .json file [blank = the defaults in datasets/defaults.json]. See README, "Setting up a new study".
+%      - Path of your study's overrides .json file [blank = the defaults in settings/defaults.json]. See README, "Setting up a new study".
 %   2. Motion correction [Wavelet, preselected]
 %   3. Short-channel regression [Use the study setting, preselected]. The study setting is ssr.doSSR in your overrides file.
 %   4. Device [Detect from the files, preselected]
@@ -31,7 +31,7 @@ addpath(genpath(fileparts(thisFile)));   % every toolbox folder, wherever MATLAB
 %Study specifics: dataprefix, hyper, multi, etc.
 definput = {'','1','1',''};
 studyInfo = inputdlg({'Folder prefix: only folders whose names start with it are used (blank = every folder)','Subjects per group (1 = single subjects, 2 = dyads, 3 = triads, ...)',...
-    'Scans per subject (1-n)','Path of your study''s overrides .json file (blank = defaults in datasets/defaults.json)'},...
+    'Scans per subject (1-n)','Path of your study''s overrides .json file (blank = defaults in settings/defaults.json)'},...
               'Study Info', [1 60], definput,'on');     
 if isempty(studyInfo), disp('Canceled: nothing was processed.'), return, end   % Cancel in any pop-up stops here
 dataprefix=strtrim(char(studyInfo(1)));
@@ -50,7 +50,7 @@ if isempty(k), disp('Canceled: nothing was processed.'), return, end
 motionCorr = mcorrNames{k};
 
 %Short channels: regress them out of the long channels (short-channel regression)?
-scTypes = {'Use the study setting (ssr.doSSR; default: automatic)','Automatic: use short channels if the probe has them','Yes: always (stop if a scan has none)','No'};
+scTypes = {'Use the study setting (ssr.doSSR; default: automatic)','Automatic: use short channels if the montage lists them','Yes: always (a scan without them gets an error and is skipped)','No'};
 [sc,~] = listdlg('Name', 'Short channels', 'PromptString', {'Regress short channels out of the long channels?','Short channels are found from the probe geometry','(< 15 mm) or the .hdr short-detector list.'},...
     'SelectionMode', 'single', 'ListSize',[420,110], 'InitialValue', 1, 'ListString', scTypes);
 if isempty(sc), disp('Canceled: nothing was processed.'), return, end

@@ -2,7 +2,7 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
-This document explains why some steps work the way they do. Every value named here is a setting in `datasets/defaults.json`; sources are in [Parameters, options and sources](PARAMETERS.md).
+This document explains why some steps work the way they do. Every value named here is a setting in `settings/defaults.json`; sources are in [Parameters, options and sources](PARAMETERS.md).
 
 ## Handling recording edges
 

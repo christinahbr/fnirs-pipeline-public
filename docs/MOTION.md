@@ -2,7 +2,7 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
-Every value named here is a setting in `datasets/defaults.json`; sources are in [Parameters, options and sources](PARAMETERS.md).
+Every value named here is a setting in `settings/defaults.json`; sources are in [Parameters, options and sources](PARAMETERS.md).
 
 ## Choosing a motion-correction method
 
@@ -10,7 +10,7 @@ Every value named here is a setting in `datasets/defaults.json`; sources are in 
 
 ## Motion detection (flags, not correction)
 
-`flagMotionWindows` marks samples where the optical density jumps, using Homer's detector (`hmrMotionArtifactByChannel`; Huppert et al., 2009). A jump is a change, within `tMotion` seconds, larger than `stdThresh` times the SD of the sample-to-sample difference, or larger than `ampThresh` in optical-density units. The `tMask` seconds around each jump are flagged too. The settings are in the `motionDetection` section of `datasets/defaults.json`. Flags are used for quality control, for sensitivity analyses and to tell targeted PCA where to work. Flagging itself corrects nothing.
+`flagMotionWindows` marks samples where the optical density jumps, using Homer's detector (`hmrMotionArtifactByChannel`; Huppert et al., 2009). A jump is a change, within `tMotion` seconds, larger than `stdThresh` times the SD of the sample-to-sample difference, or larger than `ampThresh` in optical-density units. The `tMask` seconds around each jump are flagged too. The settings are in the `motionDetection` section of `settings/defaults.json`. Flags are used for quality control, for sensitivity analyses and to tell targeted PCA where to work. Flagging itself corrects nothing.
 
 - The default thresholds (5 SD, 2 OD units, and 1 s for both tMotion and tMask) are the values inherited from preprocessingfNIRS and fNIRSpreProcessing, the two pipelines this toolbox grew out of. Homer3's documentation gives typical ranges of 0.1-0.5 s for tMotion, 0.5-1 s for tMask, 5-20 for the SD criterion and 0.01-0.3 for the amplitude criterion. An amplitude of 2 OD units is a roughly 7-fold change in intensity, so that criterion is rarely reached and detection is driven by the SD criterion. If you want the amplitude criterion to take effect, I suggest setting `motionDetection.ampThresh` within Homer's range.
 - **Detection runs on unfiltered optical density.** The thresholds are relative to the SD of the sample-to-sample difference. A low-pass filter shrinks that SD, so many more samples would cross the threshold after filtering.

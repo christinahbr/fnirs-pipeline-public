@@ -5,12 +5,16 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 **Short channels** (source-detector distance of about 8 mm) measure scalp blood flow rather than brain activity, and their signal can be
 regressed out of the long channels (short-channel regression).
 
+**I recommend recording and using short channels whenever possible.** Regular channels also pick up blood flow in the scalp, and a bandpass filter
+cannot fully remove that signal because the frequencies overlap with brain activity. Published best practices recommend short channels
+for the same reason (Yücel et al., 2021).
+
 <table align="center"><tr><td align="center">
 <img src="images/nirx_short_detector_clips.png" alt="A bundle of eight short detector clips that split from one standard detector cable" width="380"><br>
 <sub>One standard detector is split into 8 short detector clips, allowing for 8 short-distance channels.<br>Image: NIRx.</sub>
 </td></tr></table>
 
-**By default the pipeline uses short channels whenever the cap has them** (`"ssr": {"doSSR": "auto"}`), as recommended for fNIRS
+**By default the pipeline uses short channels whenever the montage lists them, even if they were not plugged in** (`"ssr": {"doSSR": "auto"}`), as recommended for fNIRS
 studies that record them (Yücel et al., 2021). Caps without short channels are processed without short-channel regression, and
 `ssrInfo` says why.
 
@@ -33,14 +37,16 @@ hardware. Passing the screen does not confirm that a short channel was attached.
 
 The pop-up asks whether to do this:
 
-![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should stop the run, and Automatic when not. Below, the four options for ssr.regressor: nearest (default), the nearest short channel; correlated, the short channel most correlated with the long channel; mean, the average of all usable short channels; pca, up to 6 principal components of all usable short channels.](images/short_channel_choice.png)
+![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should be left out with an error, and Automatic when such a scan should be processed without the regression. Below, the four options for ssr.regressor: nearest (default), the nearest short channel; correlated, the short channel most correlated with the long channel; mean, the average of all usable short channels; pca, up to 6 principal components of all usable short channels.](images/short_channel_choice.png)
 
 - **Use the study setting** (the pop-up's default) follows whatever your study's overrides file says (`ssr.doSSR`). Without an
-  overrides file, the default in `datasets/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
+  overrides file, the default in `settings/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
   the study does the same.
-- **Automatic** regresses them out when the probe has short channels. Recordings without short channels are processed without the regression, and `ssrInfo`
+- **Automatic** regresses them out when the montage lists short channels, whether or not they were plugged in. Recordings without short channels are processed without the regression, and `ssrInfo`
   records why.
-- **Yes** always regresses them out. A scan with no short channels stops the run, so a probe problem is not missed.
+- **Yes** always regresses them out. A scan with no short channels is not processed, so a probe problem is not missed. The scan
+  gets the error `SSR requested but no channels shorter than 15 mm in SD`, no output is saved for that scan, and the other scans continue. The
+  error appears in the Command Window, and the scan is listed again under `Scans with errors` at the end of the run.
 - **No** never regresses them out.
 
 In scripts this is `shortChannels = '' | 'auto' | 'yes' | 'no'` (`''` means the study setting, the default everywhere), or `ssr.doSSR`
@@ -118,6 +124,12 @@ motion-correction methods that work in optical density:
 
 **Accelerometers and gyroscopes** (NIRSport2) are used automatically whenever the recording has them, to regress motion out of the
 signal ([Method notes](METHOD_NOTES.md)). You do not need to enter them as auxiliary inputs.
+
+> [!NOTE]
+> **Accelerometers were not found automatically in fNIRSpreProcessing.** With `.snirf` files, the sensors were read only if you entered a
+> number of auxiliary inputs above 0. Even then, a loop error saved the last channel of each sensor set in place of all the others. The
+> data were only saved, not used to correct motion, so the preprocessed brain data were not affected. If you plan to use
+> accelerometer data saved by that code, I suggest reading the sensors again from the raw files ([Bug fixes and changes](CHANGES.md)).
 
 - Each sensor set is one accelerometer plus one gyroscope (x, y, z, about 100 Hz), and recordings contain one set or two. The files
   do not say where each set sits (for example, on which part of the cap), so check your hardware setup for that. How the files store

@@ -19,7 +19,7 @@ People move more while they talk, so more samples are flagged as motion during t
 correction handles most of that motion. Robust weighting of the correlation (`isc.robust`) made no difference in my talking data, so robust weighting is off
 by default. Excluding flagged samples is better kept as a sensitivity analysis than used to drop whole channels.
 
-Regress short channels out when the cap has them (`ssr.doSSR = "auto"`), and check how far each long channel is from its short channel
+Regress short channels out when they were on the cap (`ssr.doSSR = "auto"`; use false if the montage lists short channels that were not plugged in), and check how far each long channel is from its short channel
 (`ssrInfo.refDistMM`, QC report). With a sparse short-channel montage most long channels are far from any short channel. See
 [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md).
 

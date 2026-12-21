@@ -11,7 +11,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 % ssrOpt: short-channel regression (SSR) settings, run in addition to the selected
 %         motionCorr method. Either a logical (true = run with the defaults below), or a
 %         struct with any of these optional fields:
-%           .doSSR          true = run SSR (stop if the probe has no short channels), false = do not,
+%           .doSSR          true = run SSR (error if the probe has no short channels), false = do not,
 %                           'auto' = run it when the probe has short channels, otherwise skip (recorded in ssrInfo)
 %           .shortThreshMM  channels with source-detector distance below this are
 %                           "short" (default 15 mm)
@@ -30,7 +30,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 %                                 density (OD-space methods: motionCorr 2, 5, 6, 7, 8, 9) after the bandpass
 %                                 and before SSR. Skipped, with the reason in auxInfo, if absent or all zeros.
 %           .useAux               true (default when .aux is given). false = do not use aux.
-%           .params               parameter set from pipelineParams('<dataset>'); ALL thresholds/settings default to datasets/defaults.json
+%           .params               parameter set from pipelineParams('<dataset>'); ALL thresholds/settings default to settings/defaults.json
 %                                 (+ dataset overrides) - none are hard-coded in this file.
 %           .bandpassHz           [high-pass low-pass] in Hz; default P.bandpass.hz; see BANDPASS FILTER below.
 %           .nanInactiveChannels  false (default). true = set columns with
@@ -41,7 +41,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 %   dnormed:    z-scored version of dconverted
 %   ssrInfo:    info about detected short/long channels and regression
 %   auxInfo:    what the accelerometer step did (used, reason, nComponents, medianR2, ...)
-    % All thresholds/settings come from the parameter set (datasets/defaults.json + dataset overrides; see toolbox/config/pipelineParams.m).
+    % All thresholds/settings come from the parameter set (settings/defaults.json + dataset overrides; see toolbox/config/pipelineParams.m).
     % Pass opts.params = pipelineParams('<dataset>') to use a dataset's values; otherwise the defaults file is used.
     if exist('opts','var') && isstruct(opts) && isfield(opts,'params'), P = opts.params; else, P = pipelineParams(); end
     motionCorr = motionCorrMethod(motionCorr);   % name -> internal code; stops with a clear message for numbers, removed or unknown methods
@@ -77,7 +77,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 
     % ------------------------------------------------------------------------------------------------
     % BANDPASS FILTER -- every parameter, with sources. (The numeric values quoted below describe the 0.008-0.2 Hz band that was
-    % measured; the band actually used is P.bandpass.hz from datasets/defaults.json.) 
+    % measured; the band actually used is P.bandpass.hz from settings/defaults.json.) 
     % (The values come from the SCN fNIRS toolbox this pipeline descends from; that toolbox does not document
     % how they were chosen. The justification below is from the literature, added afterwards. The sources reviewed do not define
     % an "ideal" band; for synchrony/ISC work the band is explicitly described as arbitrary [Zhou 2026].)

@@ -1,10 +1,10 @@
 {
   "note": [
-    "Template for your study's settings file. Every setting is listed at its default value from datasets/defaults.json, so as copied, this file changes nothing.",
+    "Template for your study's settings file. Every setting is listed at its default value from settings/defaults.json, so as copied, this file changes nothing.",
     "1. Copy this file into your study's own folder, for example my_study/fnirs_overrides.json.",
-    "2. Change the values your study needs, and add a note saying why. Settings you leave at the default can stay or be deleted. A setting that stays is fixed for your study even if datasets/defaults.json changes later; a deleted setting follows datasets/defaults.json.",
+    "2. Change the values your study needs, and add a note saying why. Settings you leave at the default can stay or be deleted. A setting that stays is fixed for your study even if settings/defaults.json changes later; a deleted setting follows settings/defaults.json.",
     "3. When you run the pipeline, type the file's full path into the overrides-file box of the first pop-up (runNIRSPreproc.m), or set datasetName = '/path/to/my_study/fnirs_overrides.json' at the top of manualPreProc.m.",
-    "Setting names must match datasets/defaults.json exactly. A misspelled name (for example doSRR instead of doSSR) stops the run with an error instead of being silently ignored. Entries called note are comments. docs/PARAMETERS.md gives the source of every value."
+    "Setting names must match settings/defaults.json exactly. A misspelled name (for example doSRR instead of doSSR) stops the run with an error instead of being silently ignored. Entries called note are comments. docs/PARAMETERS.md gives the source of every value."
   ],
   "badChannels": {
     "note": "satlength_s: a channel saturated or missing for this many seconds or more is removed. A channel is also removed when its QCoD falls below qcodIntercept - qcodSlopePerHz x sampling rate.",
@@ -56,7 +56,7 @@
   ],
   "nyquistFraction": 0.95,
   "ssr": {
-    "note": "doSSR: \"auto\" (default) uses short channels when the cap has them, true always uses them and stops on a scan without them, and false never uses them. shortThreshMM: channels shorter than this many millimeters count as short. excludeBadShort: skip short channels that fail the channel screen. fallbackToNextShort: use the nearest usable short channel when the nearest one is unusable. regressor: \"nearest\" (default), \"correlated\" (most correlated short channel), \"mean\" (average of all) or \"pca\" (principal components of all).",
+    "note": "doSSR: \"auto\" (default) uses short channels when the montage lists them (use false if they were not plugged in), true always uses them (a scan without them gets an error and is not processed; the other scans continue), and false never uses them. shortThreshMM: channels shorter than this many millimeters count as short. excludeBadShort: skip short channels that fail the channel screen. fallbackToNextShort: use the nearest usable short channel when the nearest one is unusable. regressor: \"nearest\" (default), \"correlated\" (most correlated short channel), \"mean\" (average of all) or \"pca\" (principal components of all).",
     "doSSR": "auto",
     "shortThreshMM": 15,
     "excludeBadShort": true,

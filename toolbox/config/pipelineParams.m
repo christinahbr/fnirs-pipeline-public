@@ -1,13 +1,13 @@
 % P = pipelineParams(dataset, overrides)
 %
-% The single source of every threshold and setting in the pipeline. It reads datasets/defaults.json, then (optionally) a study's
+% The single source of every threshold and setting in the pipeline. It reads settings/defaults.json, then (optionally) a study's
 % overrides file, then an optional struct of overrides. It returns the merged, checked settings as one struct P, plus a record of
 % where they came from (P.provenance). Functions in toolbox/ take their thresholds from here (directly, or via opts.params) and do
 % not carry defaults of their own. Setting names in an overrides file or struct must match defaults.json exactly: a misspelled
 % name stops with an error instead of being ignored. Keys named "note" or "readme" in a .json file are comments and are skipped.
 %
 %   dataset   : path to a study's overrides .json file (kept in the study's own repo), e.g.
-%               fullfile(studyRepo, 'fnirs_overrides.json'); or the name of a folder in datasets/ that holds overrides.json
+%               fullfile(studyRepo, 'fnirs_overrides.json'); or the name of a folder in settings/ that holds overrides.json
 %               ('example_study'); or '' (defaults only)
 %   overrides : nested struct, e.g. struct('bandpass', struct('hz', [0.01 0.5])); applied after the file (e.g. for sensitivity analyses)
 %
@@ -20,7 +20,7 @@ function P = pipelineParams(dataset, overrides)
     if nargin < 1, dataset = ''; end
     if nargin < 2, overrides = struct(); end
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));            % repo root (toolbox/config/..)
-    defFile = fullfile(root, 'datasets', 'defaults.json');
+    defFile = fullfile(root, 'settings', 'defaults.json');
     if ~isfile(defFile), error('pipelineParams:noDefaults', 'defaults file not found: %s', defFile); end
     P = readJson(defFile); used = {defFile};
     dataset = char(dataset);
@@ -29,7 +29,7 @@ function P = pipelineParams(dataset, overrides)
             ovFile = dataset;                                                   % a study's own overrides file
             if ~isfile(ovFile), error('pipelineParams:noDataset', 'overrides file not found: %s', ovFile); end
         else
-            ovFile = fullfile(root, 'datasets', dataset, 'overrides.json');
+            ovFile = fullfile(root, 'settings', dataset, 'overrides.json');
             if ~isfile(ovFile), error('pipelineParams:noDataset', 'unknown dataset ''%s'' (no %s; pass the path of a .json overrides file instead)', dataset, ovFile); end
         end
         P = mergeStruct(P, dropRetired(readJson(ovFile), ovFile)); used{end+1} = ovFile;

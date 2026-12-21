@@ -5,7 +5,7 @@ function test_params()
     tmp = [tempname '.json']; fid = fopen(tmp, 'w'); fwrite(fid, '{ "note": "test study", "ssr": { "doSSR": false } }'); fclose(fid); delTmp = onCleanup(@() delete(tmp));
     X = pipelineParams('example_study'); S = pipelineParams(tmp);
     fail = fail + check(strcmp(X.ssr.doSSR, 'auto') && isequal(X.bandpass.hz, P.bandpass.hz) && ~S.ssr.doSSR && isequal(S.bandpass.hz, P.bandpass.hz) && any(strcmp(S.provenance.files, tmp)), ...
-        'study overrides: by name (datasets/example_study) or by the path of a study''s own .json file; recorded in provenance');
+        'study overrides: by name (settings/example_study) or by the path of a study''s own .json file; recorded in provenance');
     ok = false; try, pipelineParams(fullfile(tempdir, 'no_such_file.json')); catch e, ok = strcmp(e.identifier, 'pipelineParams:noDataset'); end, fail = fail + check(ok, 'missing overrides file is an error');
     Q = pipelineParams('', struct('bandpass', struct('hz', [0.01 0.5]))); fail = fail + check(isequal(Q.bandpass.hz, [0.01 0.5]) && Q.bandpass.highpassOrder == 5, 'struct override replaces only the given field');
     ok = false; try, pipelineParams('', struct('nope', 1)); catch e, ok = strcmp(e.identifier, 'pipelineParams:unknownField'); end, fail = fail + check(ok, 'unknown override field is an error');

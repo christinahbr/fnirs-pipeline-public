@@ -19,7 +19,7 @@ function functionPreProc(dataprefix, subjectsPerGroup, scansPerSubject, motionCo
 %       device: 0 = detect from each scan's files, 1 = NIRScout / NIRSport1, 2 = .nirs file, 3 = .snirf file
 %       numaux: number of auxiliary inputs; use 0. Accelerometers and gyroscopes are found automatically, and other auxiliary
 %               inputs (EEG, pulse, etc.) are not used.
-%       datasetName: optional, path of the study's overrides .json file (default '' = the defaults in datasets/defaults.json)
+%       datasetName: optional, path of the study's overrides .json file (default '' = the defaults in settings/defaults.json)
 %       shortChannels: optional short-channel regression setting. '' (default) = the study setting (ssr.doSSR in the overrides file;
 %               default 'auto'); 'auto' = only if the probe has short channels; 'yes' = always; 'no' = never
 %

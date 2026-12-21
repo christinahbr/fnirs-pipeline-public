@@ -22,6 +22,7 @@
 %   matchTolSec     manual "remove" / "move": the file trigger must be within this of onset_s (default 1 s)
 %   writeEvents     true = also write a BIDS-style <scan>_events.tsv per scan (onset, duration, trial_type, value) to outdir/events
 %
+% SPEC: makeTriggerSpec builds the file by asking questions in pop-ups.
 % SPEC columns (one row per code, or per segment; blank cells = not used):
 %   scan            which scans the row applies to: text with * wildcards matched against the scan name, e.g. *conversation*,
 %                   *task-rest*, or * for all
@@ -54,13 +55,13 @@ function out = triggerReport(cfg)
         if plan.bids, cfg.outdir = fullfile(cfg.rawdir, 'derivatives', 'trigger-check'); else, cfg.outdir = fullfile(cfg.rawdir, 'trigger_check'); end
     end
     if ~exist(cfg.outdir, 'dir'), mkdir(cfg.outdir); end
-    spec = readSpec(cfg.spec); manual = readManual(cfg.manual);
+    spec = readTriggerSpec(cfg.spec); manual = readManual(cfg.manual);
     device = 0; if isfield(cfg, 'device') && ~isempty(cfg.device), device = cfg.device; end
 
     allT = {}; rep = cell(height(scans), 10); segs = {}; counted = repmat({strings(0, 1)}, height(scans), 1);
     for r = 1:height(scans)
         id = string(scans.saveName{r}); grp = ""; if plan.hyper, grp = string(scans.group{r}); end; subj = string(scans.subject{r});
-        scanName = scanLabel(scans.scanfolder{r});
+        scanName = triggerScanName(scans.scanfolder{r});
         [T, info] = readTriggers(scans.scanfolder{r}, device);
         flags = {}; details = [info.problems, info.notes];   % notes are listed in details but are not flags
         [T, mflags] = applyManual(T, manual(manual.scan_id == id, :), cfg.matchTolSec);
@@ -92,7 +93,7 @@ function out = triggerReport(cfg)
             if noneExpected, flags = flags(~strcmp(flags, 'no_triggers')); end                      % e.g. rest scans: none expected
             counted{r} = rows.code_text(rows.expected_count ~= "" & rows.code_text ~= "");            % the spec sets these counts
             if noneExpected, counted{r} = "*"; end
-            segs = [segs; makeSegments(T, rows(rows.segment ~= "", :), info, id, grp, subj, scanName)]; %#ok<AGROW>
+            segs = [segs; cutTriggerSegments(T, rows(rows.segment ~= "", :), info, id, grp, subj, scanName)]; %#ok<AGROW>
             T.label = labelCodes(T, rows);
         end
         T = addvars(T, repmat(id, height(T), 1), repmat(grp, height(T), 1), repmat(subj, height(T), 1), repmat(scanName, height(T), 1), ...
@@ -128,36 +129,6 @@ function tf = wildMatch(name, patterns)
     tf = false(numel(patterns), 1);
     for k = 1:numel(patterns)
         tf(k) = ~isempty(regexp(char(name), ['^' regexptranslate('wildcard', char(patterns(k))) '$'], 'once', 'ignorecase'));
-    end
-end
-
-function n = scanLabel(path)
-    [~, n, e] = fileparts(path); if ~isempty(e) && ~any(strcmpi(e, {'.snirf', '.nirs'})), n = [n e]; end
-    n = string(regexprep(n, '_nirs$', ''));
-end
-
-function S = readSpec(spec)
-    vn = {'scan', 'code', 'label', 'expected_count', 'segment', 'occurrence', 'offset_s', 'duration_s', 'end_code', 'end_occurrence'};
-    if isempty(spec), S = cell2table(cell(0, numel(vn)), 'VariableNames', vn); S = finishSpec(S); return, end
-    if ischar(spec) || isstring(spec), o = detectImportOptions(spec, 'Delimiter', ','); o = setvartype(o, 'string'); spec = readtable(spec, o); end
-    for v = vn
-        if ~ismember(v{1}, spec.Properties.VariableNames), spec.(v{1}) = repmat(missing, height(spec), 1); end
-    end
-    S = finishSpec(spec(:, vn));
-end
-
-function S = finishSpec(S)
-    txt = @(x) fillmissing(string(x), 'constant', "");
-    S.scan = txt(S.scan); S.scan(S.scan == "") = "*";
-    S.code_text = txt(S.code); S.code = str2double(S.code_text);
-    S.label = txt(S.label); S.segment = txt(S.segment); S.expected_count = txt(S.expected_count);
-    num = @(x) str2double(txt(x));
-    S.occurrence = num(S.occurrence); S.offset_s = num(S.offset_s); S.offset_s(isnan(S.offset_s)) = 0;
-    S.duration_s = num(S.duration_s); S.end_code = num(S.end_code); S.end_occurrence = num(S.end_occurrence);
-    S.count_min = zeros(height(S), 1); S.count_max = inf(height(S), 1);
-    for k = 1:height(S)
-        v = str2double(split(S.expected_count(k), '-'));
-        if all(isfinite(v)) && ~isempty(v), S.count_min(k) = v(1); S.count_max(k) = v(end); end
     end
 end
 
@@ -200,52 +171,6 @@ function lab = labelCodes(T, rows)
     for q = 1:height(rows)
         if rows.label(q) ~= "" && ~isnan(rows.code(q)), lab(T.code == rows.code(q) & T.source ~= "manual") = rows.label(q); end
     end
-end
-
-function S = makeSegments(T, rows, info, id, grp, subj, scanName)
-    S = {};
-    fs = info.fs; dur = info.duration_s;
-    for q = 1:height(rows)
-        if isnan(rows.code(q)), starts = find(T.label == rows.code_text(q)); else, starts = find(T.code == rows.code(q)); end
-        occ = 1:numel(starts);
-        if ~isnan(rows.occurrence(q)), occ = rows.occurrence(q); end
-        if isempty(starts) || any(occ > numel(starts))
-            S{end+1} = segRow(id, grp, subj, scanName, rows.segment(q), occ(1), rows.code_text(q), NaN, NaN, fs, 'needs_review', ...
-                sprintf('start trigger (code %s, occurrence %d) not found', rows.code_text(q), occ(1))); %#ok<AGROW>
-            continue
-        end
-        for o = occ
-            t0 = T.onset_s(starts(o)) + rows.offset_s(q); why = {};
-            if ~isnan(rows.duration_s(q))
-                t1 = t0 + rows.duration_s(q);
-            elseif ~isnan(rows.end_code(q))
-                e = find(T.code == rows.end_code(q));
-                if ~isnan(rows.end_occurrence(q))                     % the nth trigger with end_code in the whole scan
-                    if rows.end_occurrence(q) <= numel(e), e = e(rows.end_occurrence(q)); else, e = []; end
-                else                                                   % the first trigger with end_code after the start
-                    e = e(find(T.onset_s(e) > t0, 1));
-                end
-                if isempty(e), t1 = NaN; why{end+1} = sprintf('end trigger (code %g) not found', rows.end_code(q)); else, t1 = T.onset_s(e); end %#ok<AGROW>
-                if ~isempty(e) && T.source(e) == "manual", why{end+1} = 'end trigger was added or moved by hand'; end %#ok<AGROW>
-            else
-                t1 = NaN; why{end+1} = 'spec gives neither duration_s nor end_code'; %#ok<AGROW>
-            end
-            if numel(starts) > 1 && isnan(rows.occurrence(q)), why{end+1} = sprintf('%d triggers with this code: check which is meant', numel(starts)); end %#ok<AGROW>
-            if t0 < 0, why{end+1} = 'starts before the recording'; end %#ok<AGROW>
-            if t1 > dur, why{end+1} = sprintf('ends %.1f s after the recording ends', t1 - dur); end %#ok<AGROW>
-            if t1 <= t0, why{end+1} = 'ends before it starts'; end %#ok<AGROW>
-            if any(T.source(starts(o)) == "manual"), why{end+1} = 'start trigger was added or moved by hand'; end %#ok<AGROW>
-            st = 'ok'; if ~isempty(why), st = 'needs_review'; end
-            S{end+1} = segRow(id, grp, subj, scanName, rows.segment(q), o, rows.code_text(q), t0, t1, fs, st, strjoin(why, '; ')); %#ok<AGROW>
-        end
-    end
-    if isempty(S), S = {}; else, S = {vertcat(S{:})}; end
-end
-
-function R = segRow(id, grp, subj, scanName, seg, occ, code, t0, t1, fs, status, reason)
-    R = table(id, grp, subj, scanName, seg, occ, string(code), t0, t1, t1 - t0, round(t0 * fs) + 1, round(t1 * fs) + 1, string(status), string(reason), "", "", ...
-        'VariableNames', {'scan_id', 'group', 'subject', 'scan', 'segment', 'occurrence', 'start_code', 'start_s', 'end_s', 'duration_s', ...
-        'start_frame', 'end_frame', 'status', 'reason', 'reviewer_ok', 'reviewer_notes'});
 end
 
 % Partners in a group should have the same triggers at the same times relative to their first trigger (one task, one clock offset).

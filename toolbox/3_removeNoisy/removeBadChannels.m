@@ -32,7 +32,7 @@
 % second-wavelength column grew the mask past N entries and flagged the wrong index; the
 % another earlier copy passed a column vector to strfind and errored on any
 % NaN. This version loops over channels, checks both wavelengths, and uses a row vector.
-% Usage: removeBadChannels(d, samprate, P)  with P = pipelineParams(...) (preferred: thresholds from datasets/defaults.json),
+% Usage: removeBadChannels(d, samprate, P)  with P = pipelineParams(...) (preferred: thresholds from settings/defaults.json),
 %        or removeBadChannels(d, samprate, satlength, QCoDthresh) with explicit values.
 function [d, channelmask] = removeBadChannels(d, samprate, satlength, QCoDthresh)
     if isstruct(satlength)

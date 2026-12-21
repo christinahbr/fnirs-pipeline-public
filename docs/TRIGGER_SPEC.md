@@ -2,10 +2,34 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
+This step is optional. Preprocessing runs without a trigger spec.
+
 A spec is a small CSV file that says which triggers each scan should have and how to cut segments from them. Pass the file to `triggerReport` as `spec`
 ([Checking triggers](TRIGGERS.md)).
 
 ![How a spec row becomes a segment. offset_s is the wait in seconds between the trigger and the start of the segment, and duration_s is the length of the segment. Example 1 cuts a 30 s segment after every code 1: scan is an asterisk (every scan), occurrence is left empty (every code 1) and offset_s is 0 (start at the trigger). Example 2 cuts one segment from the 4th code 3 to the 5th code 3, with occurrence 4, end_code 3 and end_occurrence 5.](images/trigger_spec.png)
+
+## Building a spec with pop-ups
+
+`makeTriggerSpec` asks questions and writes the file for you. In MATLAB, with the toolbox on the path, run:
+
+```matlab
+makeTriggerSpec
+```
+
+Choose one scan whose triggers are complete as the example. Its codes, counts and times are listed in the Command Window and drawn in a
+figure. The pop-ups then ask:
+
+1. **Which scans** the answers apply to: every scan, or the scans whose name contains some text, such as `rest`.
+2. **For each code,** a label and how many triggers each scan should have. The example scan's count is filled in.
+3. **Which segments to cut:** the trigger that starts each segment, and either a length in seconds or the trigger that ends the segment. The
+   segment is shown on the example scan, and you keep or drop it.
+4. **Whether other scans have different triggers.** If so, you choose an example of those scans and answer the same questions. This question
+   is skipped if you chose every scan.
+
+At the end you choose where to save the file. Canceling before then saves nothing, and the raw files are never changed.
+
+## Writing a spec by hand
 
 The simplest spec, for a block design with ten 30 s blocks that each start with trigger code 1, looks like this:
 

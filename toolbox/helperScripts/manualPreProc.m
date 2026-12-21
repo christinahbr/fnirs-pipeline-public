@@ -5,7 +5,7 @@
 dataprefix='SIM'; % (character) Text that every data folder name starts with, e.g. 'ST' for ST_101, ST_102, etc. '' = every folder
 subjectsPerGroup=1; % 1 = single subjects (rawdir/SUBJECT/...); 2 = dyads, 3 = triads, ... (rawdir/GROUP/SUBJECT/...)
 scansPerSubject=5;  % scans per subject; 1 = raw files directly in each subject folder. [] = do not check
-datasetName='';     % path of the study's overrides .json file (e.g. '/path/to/my_study/fnirs_overrides.json'); '' = datasets/defaults.json only
+datasetName='';     % path of the study's overrides .json file (e.g. '/path/to/my_study/fnirs_overrides.json'); '' = settings/defaults.json only
 numaux=0;         % Number of aux inputs: leave 0 (accelerometers/gyroscopes are found automatically)
 motionCorr='wavelet';   % 'wavelet' (default), 'tpca' (targeted PCA), 'tddr' (TDDR), 'spatialPC' (needs a probeInfo file),
                         % 'cbsi', 'ssrOnly' (short-channel regression only), 'none' (not recommended).

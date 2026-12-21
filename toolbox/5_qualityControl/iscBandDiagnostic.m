@@ -18,7 +18,7 @@
 %             .exclude   cell(S,1) of T_s x C logical (true = leave this sample out, e.g. flagMotionWindows .chan)
 %             .edgeSec   (default P.isc.edgeSec) only used when no .segments are given: seconds trimmed at both ends after filtering
 %             .minValid  (default 0.5) minimum fraction of a segment that must be valid for a subject/channel to count
-%             .nPerm   .order   .seed   .minValid   .params   (all default to P.isc.*, datasets/defaults.json)
+%             .nPerm   .order   .seed   .minValid   .params   (all default to P.isc.*, settings/defaults.json)
 % OUTPUT  table, one row per band: band_lo, band_hi, isc_long, isc_short, diff_long_minus_short, null95_long, null95_short,
 %         p_long, p_short, n_long, n_short, n_subjects.
 %         isc_* = leave-one-out ISC (correlation of each subject with the mean of the others over the samples valid in

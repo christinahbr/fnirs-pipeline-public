@@ -2,6 +2,7 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
+NIRx software saves recordings by date, so they need sorting first ([Files the NIRx software writes](#files-the-nirx-software-writes)).
 For recordings you already have, use nested folders (layout 2), because that layout only needs folders, not renamed files. BIDS
 (layout 1) is worth the extra setup when you plan to share the data. A scan list (layout 3) handles any other organization without moving files.
 
@@ -14,6 +15,50 @@ calls `preprocessStudy` or `triggerReport`, not from the pop-up version.
 ![The same dyad study, two people with two scans each, organized three ways (as BIDS, as nested folders, and as folders in any order listed in a scan list), with each folder marked as a group, subject or scan, the contents of participants.tsv and scans.csv shown as tables, asterisks on the parts single-subject studies do not need, and the output folder of each layout](images/data_layouts.png)
 
 In the figure, the label next to each folder or file shows what the pipeline reads that folder or file as. BIDS takes the group from `participants.tsv`, nested folders take the group, subject and scan from the folder levels, and a scan list takes all three from the CSV file, so the folders can be in any order.
+
+## Files the NIRx software writes
+
+NIRx software names files by date, not by participant. Before running the pipeline, sort the recordings into one of the three layouts
+below. Only the folders need to be moved or renamed. For BIDS, the files are renamed too.
+
+**NIRSport2 (Aurora).** In the recordings I checked (Aurora 2023.9 and 2025.2), Aurora makes one folder per day and, inside, one folder per recording,
+numbered in the order they were recorded that day:
+
+```
+2026-03-10/
+  2026-03-10_001/                     first recording of the day
+    2026-03-10_001.snirf              data, triggers, and accelerometers if they were on
+    2026-03-10_001.nirs               the same data in Homer format
+    2026-03-10_001.wl1, .wl2          raw light levels, one file per wavelength
+    2026-03-10_001_lsl.tri            triggers
+    2026-03-10_001_probeInfo.mat      optode positions and channels
+    2026-03-10_001_config.hdr, _config.json, _calibration.json, _description.json, .zip
+    digpts.txt                        optode positions, used for MNI coordinates
+  2026-03-10_002/                     second recording of the day
+```
+
+**NIRScout (NIRStar).** File names start with a prefix, then the date and the recording number: `NIRS-2026-03-10_001.hdr`, `.wl1`, `.wl2`,
+`.evt` (triggers) and others, plus `_config.txt` and `_probeInfo.mat`. The prefix and the folder can be changed in NIRStar. In
+hyperscanning mode, NIRStar saves each recording in two folders named `Subject1` and `Subject2` (NIRStar 14.1 manual, sections 13 and 19).
+NIRStar does not always save the `_probeInfo.mat` file, which the pipeline needs. The file is saved when a predefined montage that has one is
+selected, or when the data are plotted on the topographic display during the recording (section 13.4.7).
+
+**To go from the NIRx folders to nested folders (layout 2):**
+
+1. Copy the data first, and keep the original folders as a backup.
+2. Use your session log to match each recording to a participant and scan. The folder names hold only the date and recording number. In
+   Aurora files, anything typed in the subject field is in `_description.json`.
+3. Rename each recording folder to the participant or scan, and move it into place. Leave the file names as they are.
+
+| Folder from Aurora | Becomes |
+|---|---|
+| `2026-03-10/2026-03-10_001/` | `IPC_01/IPC_01_A/IPC_01_A_rest/` |
+| `2026-03-10/2026-03-10_002/` | `IPC_01/IPC_01_A/IPC_01_A_task/` |
+
+- **Keep one recording per folder.** If a folder holds two recordings, the pipeline reads only one of them, without a warning. If a recording was
+  restarted, move the extra one outside the data folder.
+- **Don't point the pipeline at the date folders.** The pipeline would treat each date as a participant and each recording as a scan.
+- **To leave the folders as they are,** use a scan list (layout 3), with a row such as `,S01,rest,2026-03-10/2026-03-10_001`.
 
 ## 1. BIDS (optional; a standard for sharing data)
 
@@ -166,12 +211,15 @@ None of these tools change your raw files, except `folderRename` when you tell `
 |---|---|---|
 | `checkStudy.m` | Lists every scan the pipeline would process, any group or subject that does not match the design, and the results of the trigger check described in [Triggers](TRIGGERS.md). Running `checkStudy.m` is the usual first step. | Open the script, fill in the inputs at the top (data folder, prefix, subjects per group, scans per subject, and optionally a spec and a manual-corrections file), and run the script section by section. |
 | `triggerReport` | Runs the trigger check, which covers the report, corrections and segmentation sheet. | See [Checking triggers](TRIGGERS.md). |
+| `makeTriggerSpec` | Builds a trigger spec by asking questions in pop-ups. | `makeTriggerSpec`. See [Writing a trigger spec](TRIGGER_SPEC.md). |
 | `readTriggers` | Reads one scan's triggers, whatever the system, and is used by `triggerReport`. | `T = readTriggers('/path/to/scan_folder', 0)` returns a table of code, label, onset (s) and sample. The second argument is the device code, and 0 means detect the device from the files. |
 | `folderRename` | Adds the prefix to data folders that lack one (`PREFIX_<old name>`). Only folders are renamed, never files. | `folderRename(rawdir, 'IPC', hyperscan, multiscan)` lists the folders that would be renamed. Set `hyperscan` to 1 if the folders are grouped (dyads, triads) and 0 otherwise, and `multiscan` to 1 if subjects have several scan folders. Add `true` as a fifth argument to rename. You only need a prefix for the compile step or when the data folder also holds other folders. |
 | `countScans` | Counts the scans of each subject and is used by the compile step and `compileOnly`. | `countScans` is not run directly. |
 
 <details><summary><b>References</b></summary>
 
+- NIRx Medical Technologies. File formats supported by NIRx. https://nirx.net/file-formats
+- NIRx Medical Technologies (2015). NIRStar 14.1 user manual. https://www.manualslib.com/manual/2211331/Nirx-Nirsport.html
 - Luke R, et al. (2025). NIRS-BIDS: Brain Imaging Data Structure extended to near-infrared spectroscopy. *Scientific Data*. doi:10.1038/s41597-024-04136-9
 
 </details>

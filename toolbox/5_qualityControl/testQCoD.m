@@ -9,7 +9,7 @@ function [channelmask, QCoDvector] = testQCoD(QCoDthresh, suppressPlot, device, 
 
 %INPUTS: testsubjpath: relative path to one scan folder with all raw nirx files
 %        QCoDthresh: QCoD threshold to test out. The default threshold in
-%                   removeBadChannels comes from datasets/defaults.json (0.6 - 0.03 x sampling rate); [] = use it
+%                   removeBadChannels comes from settings/defaults.json (0.6 - 0.03 x sampling rate); [] = use it
 %        suppressPlot: 0 or 1. 0 to let plots happen, 1 to keep them from
 %                   coming up.
 %
@@ -29,7 +29,7 @@ function [channelmask, QCoDvector] = testQCoD(QCoDthresh, suppressPlot, device, 
     numchannels = size(d,2)/2;
     channelmask = ones(1,numchannels);
     QCoDvector = nan(2,numchannels);
-    if isempty(QCoDthresh), QCoDthresh = qcodThreshold(pipelineParams(), samprate); end   % the pipeline's threshold (datasets/defaults.json)
+    if isempty(QCoDthresh), QCoDthresh = qcodThreshold(pipelineParams(), samprate); end   % the pipeline's threshold (settings/defaults.json)
     
     %check CoV of each channel
     for c=1:numchannels
