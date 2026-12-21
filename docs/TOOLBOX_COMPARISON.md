@@ -39,7 +39,7 @@ is left over. ISC compares one person's signal with another person's. Anything l
 toward the correlation. Noise therefore has to be reduced before the correlation is computed.
 
 **Prewhitening changes the question.** Prewhitening removes the slow, predictable part of each signal. In ISC, slow shared fluctuations are
-usually the signal of interest. A correlation of prewhitened signals asks whether two people share moment-to-moment changes that could not be predicted from
+often the signal of interest. A correlation of prewhitened signals asks whether two people share moment-to-moment changes that could not be predicted from
 their own past. A correlation of filtered signals asks whether their slow time courses rise and fall together. Both are reasonable
 questions, but the two results cannot be compared directly.
 
