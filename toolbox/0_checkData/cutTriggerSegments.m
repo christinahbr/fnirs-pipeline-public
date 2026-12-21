@@ -28,7 +28,9 @@ function S = cutTriggerSegments(T, rows, info, id, grp, subj, scanName)
             else
                 t1 = NaN; why{end+1} = 'spec gives neither duration_s nor end_code'; %#ok<AGROW>
             end
-            if numel(starts) > 1 && isnan(rows.occurrence(q)), why{end+1} = sprintf('%d triggers with this code: check which is meant', numel(starts)); end %#ok<AGROW>
+            if numel(starts) > 1 && isnan(rows.occurrence(q)) && ~isnan(rows.end_occurrence(q))   % every start would end at the same trigger
+                why{end+1} = sprintf('%d start triggers share end_occurrence %d: leave end_occurrence empty or set occurrence', numel(starts), rows.end_occurrence(q)); %#ok<AGROW>
+            end
             if t0 < 0, why{end+1} = 'starts before the recording'; end %#ok<AGROW>
             if t1 > dur, why{end+1} = sprintf('ends %.1f s after the recording ends', t1 - dur); end %#ok<AGROW>
             if t1 <= t0, why{end+1} = 'ends before it starts'; end %#ok<AGROW>

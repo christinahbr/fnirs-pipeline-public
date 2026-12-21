@@ -63,6 +63,51 @@ scan,code,label,expected_count,segment,occurrence,offset_s,duration_s,end_code,e
 In this example the rest period is the 180 s after the rest marker (code 10). This task sent every marker of a block with the same
 code, so the conversation runs from the 4th to the 5th code-3 marker.
 
+## Example specs for the NIRScout and NIRSport2
+
+The spec has the same columns on both systems, and `makeTriggerSpec` and `triggerReport` work out the system from the raw files. The codes a
+task can send differ, though ([Trigger storage on the NIRScout and NIRSport2](TRIGGERS.md#trigger-storage-on-the-nirscout-and-nirsport2)), so
+the two example files below describe the same made-up study in two ways. Both are in `settings/example_study/`. To use one, copy the file into
+your study's folder and change the scan names, codes, counts and lengths to match your task.
+
+**NIRScout ([`trigger_spec_nirscout.csv`](../settings/example_study/trigger_spec_nirscout.csv)).** The NIRScout can send only codes 1 to 15,
+so the three conversation topics share code 2 and are told apart by their order:
+
+```
+scan,code,label,expected_count,segment,occurrence,offset_s,duration_s,end_code,end_occurrence
+*rest*,1,rest start,1,rest,1,0,300,,
+*conversation*,1,session start,1,,,,,,
+*conversation*,2,topic shown,3,topic_1,1,,,2,2
+*conversation*,2,topic shown,,topic_2,2,,,2,3
+*conversation*,2,topic shown,,topic_3,3,0,300,,
+*conversation*,15,session end,0-1,,,,,,
+```
+
+- The rest period is the 300 s after the rest marker.
+- Each topic runs from one code-2 marker to the next. The last topic has no marker after it, so the segment ends after 300 s.
+- The count of 3 for code 2 is given once. The two rows after it only add segments, so their `expected_count` is left empty.
+- Code 15 turns on all four input lines. The range 0-1 allows a session that ended without the marker.
+
+**NIRSport2 ([`trigger_spec_nirsport2.csv`](../settings/example_study/trigger_spec_nirsport2.csv)).** The NIRSport2 can send any whole
+number, so every event can have a code of its own, and segments can start and end at named codes:
+
+```
+scan,code,label,expected_count,segment,occurrence,offset_s,duration_s,end_code,end_occurrence
+*rest*,100,rest start,1,rest,1,,,101,1
+*rest*,101,rest end,1,,,,,,
+*conversation*,21,topic 1 start,1,topic_1,1,,,22,1
+*conversation*,22,topic 1 end,1,,,,,,
+*conversation*,23,topic 2 start,1,topic_2,1,,,24,1
+*conversation*,24,topic 2 end,1,,,,,,
+*conversation*,25,topic 3 start,1,topic_3,1,,,26,1
+*conversation*,26,topic 3 end,1,,,,,,
+*task*,11,condition A block,8,block_A,,0,20,,
+*task*,12,condition B block,8,block_B,,0,20,,
+```
+
+- Rest and each topic run from a start code to its own end code, so no segment depends on the order of markers.
+- In the task scans, each of the eight code-11 and eight code-12 markers starts a 20 s block, because `occurrence` is left empty.
+
 ---
 
 **← Return to [Checking triggers and building a segmentation sheet](TRIGGERS.md)**

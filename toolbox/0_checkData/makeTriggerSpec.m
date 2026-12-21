@@ -131,7 +131,7 @@ function rows = askSegments(T, info, rows, name, fig)
         if isempty(R), continue, end
         S = cutTriggerSegments(T, readTriggerSpec(R), info, name, "", "", name); S = S{1};
         show = S(:, {'segment', 'occurrence', 'start_s', 'end_s', 'duration_s'});
-        why = regexprep(S.reason, '(^|; )\d+ triggers with this code: check which is meant', '');  % expected here: "every" was chosen
+        why = S.reason;
         if any(why ~= ""), show.problem = why; end
         fprintf('\n\t Segment "%s" on the example scan:\n\n', R.segment); disp(show);
         if ishandle(fig), drawTriggers(T, info, name, [kept; S], fig); end

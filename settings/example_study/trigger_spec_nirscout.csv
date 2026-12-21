@@ -1,0 +1,7 @@
+scan,code,label,expected_count,segment,occurrence,offset_s,duration_s,end_code,end_occurrence
+*rest*,1,rest start,1,rest,1,0,300,,
+*conversation*,1,session start,1,,,,,,
+*conversation*,2,topic shown,3,topic_1,1,,,2,2
+*conversation*,2,topic shown,,topic_2,2,,,2,3
+*conversation*,2,topic shown,,topic_3,3,0,300,,
+*conversation*,15,session end,0-1,,,,,,
