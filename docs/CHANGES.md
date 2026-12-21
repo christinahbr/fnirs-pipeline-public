@@ -2,21 +2,27 @@
 
 This page is part of the [fnirs-pipeline guide](../README.md#pages). The other pages are listed there.
 
-This page compares the pipeline with fNIRSpreProcessing, the lab's earlier preprocessing code: the settings that stayed the same, the bugs that were fixed, the features that were added, and the methods that were tested but not adopted.
+This page compares the pipeline with fNIRSpreProcessing, the lab's earlier preprocessing code: the settings that stayed the same, the bugs that were fixed, the features that were added, the options that were deprecated, and the other methods that were tested.
 
-I kept fNIRSpreProcessing's setting for every parameter unless a bug, a measurement, or a published source justified a change.
+## Unchanged settings
 
-Several settings are unchanged. The default bandpass is the same in both repos, **0.008-0.2 Hz** with a zero-phase Butterworth filter,
-5th-order high-pass and 3rd-order low-pass. Motion correction is still wavelet (db2, IQR 1.5) by default. The bad-channel screen is the
-same (saturation of 2 s or more, and a QCoD threshold of 0.6 - 0.03 x sampling rate). Hb conversion with partial pathlength factors
-[6 6], z-scoring of the whole recording, the 15 mm short-channel distance, the motion-detection thresholds (5 / 2 / 1 s / 1 s), and the
-first two output files are also unchanged (the third was removed on 2026-12-02; see below).
+These settings are the same as in fNIRSpreProcessing:
+
+- **Bandpass:** 0.008-0.2 Hz by default, with a zero-phase Butterworth filter (5th-order high-pass and 3rd-order low-pass)
+- **Motion correction:** wavelet by default (db2, IQR 1.5)
+- **Bad-channel screen:** saturation of 2 s or more, and a QCoD threshold of 0.6 - 0.03 x sampling rate
+- **Conversion to hemoglobin:** partial pathlength factors of [6 6]
+- **Z-scoring:** uses the whole recording
+- **Short channels:** channels shorter than 15 mm
+- **Motion detection:** flags changes within 1 s that are larger than 5 SD or 2 optical density units, plus 1 s on either side
+- **Output files:** `_preprocessed` and `_preprocessed_nonoisych` (a third file, `_preprocessed_nouncertainch`, was removed; see [Deprecated options](#deprecated-options))
+
 With the same settings, this repo reproduced data that fNIRSpreProcessing had processed exactly (maximum difference 0). A later check
 on MATLAB R2026a compared new output with output made earlier by older commits of this code. The two were not byte-identical. The
 largest difference was 1.5e-04 across three sample datasets, including z-scored values, and no channel changed between kept and
 removed. That check does not separate the MATLAB version from the code.
 
-These bugs were fixed:
+## Bug fixes
 
 > [!IMPORTANT]
 > Three of these bugs change results for data processed with the old code:
@@ -58,7 +64,7 @@ These bugs were fixed:
 | Leaving the compile pop-up blank stopped the run with an unclear error (after every scan was processed), and a trim spreadsheet read its number of scans from that pop-up. | The compile pop-up has defaults (do not compile), blank answers count as 0, and the trim spreadsheet uses the scans per subject from the first pop-up. |
 | The header of `runNIRSPreproc.m` described an older version (pop-up order, output names, functions and contacts that no longer exist). | Lists the current pop-ups with the answers for a first run. |
 
-These features were added:
+## Added features
 
 | Addition | Default |
 |---|---|
@@ -74,7 +80,7 @@ These features were added:
 | `.snirf` files are read directly (no Homer3), and every trigger is kept. The old reader kept only the first, and only if the trigger fell exactly on a sample time. | always |
 | Short-channel regression can be set to automatic, always or never in the pop-up. Units are checked, and NIRScout short detectors are read from the `.hdr`. | the study setting (pop-up default) |
 | Accelerometers are found by channel name, with any number of sensor sets and any storage order, and are trimmed together with the optical data. | on when data exist |
-| One script (`preprocessStudy`) handles every design. The number of subjects per group and scans per subject is checked against the folders before processing. | Replaces the four design scripts (`preprocessSoloSingle`, `preprocessSoloMulti`, `preprocessHyperSingle`, `preprocessHyperMulti`), which are removed. |
+| One script (`preprocessStudy`) handles every design. The number of subjects per group and scans per subject is checked against the folders before processing. | always |
 | The pipeline reads BIDS datasets (input and `derivatives/` output) and a scan list for any other organization, and detects the device from the files. | automatic |
 | `makeTriggerSpec` builds a trigger spec by asking questions in pop-ups (added 2026-12-20). | optional |
 | The trigger check (`triggerReport`) covers NIRScout and NIRSport2 triggers, expected counts, a partner check, manual corrections and a segmentation sheet. | run before preprocessing |
@@ -90,23 +96,40 @@ These features were added:
 The default band is unchanged (0.008-0.2 Hz). See [Choosing a bandpass](CHOOSING_A_BANDPASS.md) for why, and for the alternatives other
 labs use.
 
-These methods were tested but not adopted: TDDR motion correction as the default (TDDR is available as an option), scalp coupling index, removing the
-bandpass entirely, AR pre-whitening, and robust weighting (robust weighting is available as the option `isc.robust`, off by default).
-The old PCA option (`'legacyPCA'`) was removed, because the method changed the signal much more than the other methods and wrote corrected data
-back to the wrong rows ([Motion detection and correction](MOTION.md#removed-legacy-options)). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
-Baseline volatility correction (`'baselineVolatility'`) was removed on 2026-12-20, because the method ran on
-raw intensity, so short-channel and accelerometer regression were skipped with it ([Motion detection and correction](MOTION.md#removed-legacy-options)). Old outputs
-made with this option can also be reproduced only with fNIRSpreProcessing.
+## Deprecated options
 
-**The auxiliary-inputs field was removed from the Study Info pop-up** on 2026-12-19, because accelerometers and gyroscopes are found from their channel names and the number no longer changes anything. Scripts can still pass `numaux` to `functionPreProc`, `manualPreProc.m` and `preprocessStudy`, where the value is ignored.
+These options were part of fNIRSpreProcessing and can no longer be chosen. Old outputs made with either of the two motion-correction methods can be reproduced only with fNIRSpreProcessing.
 
-**The uncertain-channel check was removed** on 2026-12-02. The check came from Shannon Burns's code. After correction and filtering, the old code replaced jumps larger than 3 SD
-within 1 s by linear interpolation and removed a channel whose HbO correlated less than about 0.92 with the result (`_nouncertainch`).
-The check was redundant. In my conversation data (220 scans, two bands), every channel the check flagged had already been removed by the
-noisy-channel screen, so `_nouncertainch` and `_nonoisych` always contained the same channels, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. The check also has no
-published precedent. The original code does not explain its threshold table, and Homer2 and Homer3 have no channel-level check after
+| Deprecated option | Why the option was removed | Use instead |
+|---|---|---|
+| Legacy PCA motion correction (`'legacyPCA'`) | The method wrote corrected data back to the wrong rows and changed the signal much more than the other methods ([details](MOTION.md#removed-legacy-options)). | Targeted PCA (`'tpca'`), or the default, wavelet |
+| Baseline volatility motion correction (`'baselineVolatility'`) | The method ran on raw intensity, so short-channel and accelerometer regression were skipped ([details](MOTION.md#removed-legacy-options)). | Wavelet (the default) |
+| Uncertain-channel check and its output file (`_nouncertainch`) | In my data, the check removed no channels beyond the noisy-channel screen (explained below). | The output without noisy channels (`_nonoisych`) |
+| Auxiliary-inputs field in the Study Info pop-up (`numaux`) | Accelerometers and gyroscopes are now found from their channel names. | Nothing to enter. Scripts can still pass `numaux`, but the value is ignored. |
+| Separate scripts for each study design (`preprocessSoloSingle`, `preprocessSoloMulti`, `preprocessHyperSingle`, `preprocessHyperMulti`) | One script now handles every design. | `runNIRSPreproc`, or `preprocessStudy` in a script |
+
+Other scripts that were replaced, such as `prePREprocessing.m` and `triggerCheck.m`, are listed under [Removed scripts](REFERENCE.md#removed-scripts).
+
+**More about the uncertain-channel check.** The check came from Shannon Burns's code. After correction and filtering, the old code replaced jumps larger than 3 SD
+within 1 s by linear interpolation and removed a channel whose HbO correlated less than about 0.92 with the result.
+In my conversation data (220 scans, two bands), every channel the check flagged had already been removed by the
+noisy-channel screen, probably because a jump within 1 s is rare in a signal already low-passed at 0.15-0.2 Hz. The check also has no
+published precedent that I could find. Homer2 and Homer3 have no channel-level check after
 correction (they handle remaining motion by rejecting trials or segments). Choosing 3 for the compile output now stops with an error, and settings files
 that still contain `qa` give a warning and are otherwise read normally. The compile step picks files by name, so an old `_nouncertainch` file in a folder is ignored.
+
+## Other methods tested
+
+I tested five other methods, and the results did not support adding any of them to the default steps. The first four rows come from 29 scans of people watching videos. For those rows, z
+shows how far ISC was above chance (circular-shift null), and a higher z means the shared signal was easier to detect.
+
+| Method | Purpose | Test result | Status in this pipeline |
+|---|---|---|---|
+| Scalp coupling index for rejecting channels | Removes channels where the heartbeat is weak, a sign of poor contact with the scalp | Depending on the cutoff, 11-37% of long channels would be removed, compared with 0.9% for the QCoD screen. At a middle cutoff, the extra channels had about the same ISC as the others (Fisher z .164 and .167). The recordings were sampled at about 5 Hz, barely fast enough to measure the heartbeat, so results may differ at higher sampling rates. | Reported for each channel in the quality report, but not used to remove channels |
+| Almost no bandpass (0.004-1.2 Hz) | Keeps nearly all frequencies, similar to AnalyzIR's advice not to filter | ISC was detected about as well (z = 8.2, compared with 8.5 for 0.008-0.2 Hz), but long channels stood out less from short channels (difference in z of 5.1, compared with 6.2). More of the shared signal may therefore have come from the scalp. | Not a default. You can set your own band ([Choosing a bandpass](CHOOSING_A_BANDPASS.md)) |
+| Prewhitening (autoregressive, AR) | Removes the slow, predictable part of each signal before correlating | Results depended on how the model was fitted (z = 12.2 with one version and 5.4 with another, compared with 8.5 without prewhitening). Prewhitening also changes the question, because slow shared changes are usually the signal of interest in ISC ([explanation](TOOLBOX_COMPARISON.md#why-this-pipeline-filters-and-corrects-motion)). | Not available |
+| Robust weighting of the correlation | Gives less weight to extreme samples, such as motion spikes | Detection was nearly the same (z = 8.4, compared with 8.5). In conversation data, synchrony between partners was also nearly the same (.025, compared with .023). Robust weighting may matter more when large movements are frequent, as in studies of infants. | Available as `isc.robust`, off by default ([how to use](OPTIONAL_ISC_CHECKS.md#robust-correlation-robustcorr)) |
+| TDDR as the default motion correction | Reduces motion spikes, like wavelet | In 80 scans, TDDR left larger spikes than wavelet (16.9 SD, compared with 4.4) and removed more signal shared across people (ISC of the removed part .060, compared with .031) ([full comparison](MOTION.md#comparing-motion-correction-methods)). | Available as `'tddr'` |
 
 ---
 
