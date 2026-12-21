@@ -7,25 +7,41 @@ deoxyhemoglobin time series ready for analysis, with a quality report for every 
 Burns's [preprocessingfNIRS](https://github.com/smburns47/preprocessingfNIRS). Most of the code and the step-based layout come from
 those repos.
 
+Two differences from fNIRSpreProcessing affect which data the pipeline uses to clean the signal:
+
+- **Short channels** are now used by default whenever the montage lists them. They remove scalp signal, and I recommend recording them
+  whenever your equipment allows. In fNIRSpreProcessing, short-channel regression was off by default, and a bug kept it from changing the data.
+- **Accelerometers and gyroscopes** are now found automatically in NIRSport2 recordings and used to remove measured motion. fNIRSpreProcessing
+  only saved the sensor data.
+
+Both are saved with the rest of the NIRS recording, so you do not need to add any files. The pipeline also runs without them. See
+[Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md), and [Bug fixes and changes](docs/CHANGES.md) for the full list of differences.
+
 The pipeline was developed and tested on naturalistic hyperscanning and inter-subject correlation (ISC) data, namely conversations
 between partners (NIRScout and NIRSport2) and video viewing. **Only these two NIRx systems have been tested.** The code also reads NIRSport1
 recordings, which have not been tested. Some choices matter more when people talk. Those choices are collected in [Conversation studies](docs/CONVERSATION_STUDIES.md).
+
+**One script, [`toolbox/runNIRSPreproc.m`](toolbox/runNIRSPreproc.m), runs the full preprocessing pipeline.** Open the script in MATLAB, press Run and answer the
+pop-ups. The script then runs every preprocessing step on every scan in your study. The other scripts in the Quick start help you prepare
+for the run and check the results, and you can skip them.
 
 If you are new to fNIRS preprocessing, read [Preprocessing steps](#preprocessing-steps) first and look up unfamiliar terms in the
 [Glossary](docs/GLOSSARY.md). Then follow the Quick start. Material for experts and for maintaining the code is collected on
 the [Reference](docs/REFERENCE.md) page.
 
-## Materials and optional features
+## Requirements
 
-![Two tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
+The pipeline needs three MATLAB toolboxes:
+
+- [Signal Processing Toolbox](https://www.mathworks.com/products/signal.html)
+- [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html)
+- [Wavelet Toolbox](https://www.mathworks.com/products/wavelet.html)
 
 ## Quick start
 
 Steps you can skip are marked **Recommended** or **Optional**.
 
-1. **Install MATLAB and three toolboxes.** Make sure MATLAB has the [Signal Processing](https://www.mathworks.com/products/signal.html),
-   [Statistics and Machine Learning](https://www.mathworks.com/products/statistics.html) and
-   [Wavelet](https://www.mathworks.com/products/wavelet.html) toolboxes installed. The pipeline was tested on R2026a. Homer2 and Homer3
+1. **Install MATLAB and three toolboxes.** Make sure MATLAB has the three toolboxes listed above. The pipeline was tested on R2026a. Homer2 and Homer3
    are not needed.
 
    <details>
@@ -56,19 +72,23 @@ Steps you can skip are marked **Recommended** or **Optional**.
    describe the preprocessing in a paper. Your study's settings also stay the same if the pipeline's defaults change in a later version.
 
    To make the file, copy `settings/example_study/overrides.json` into your study's folder (for example `my_study/fnirs_overrides.json`).
-   You will enter its full path in the first pop-up of step 8. The copy lists every setting at its default value from
+   You will enter its full path in the first pop-up of step 9. The copy lists every setting at its default value from
    `settings/defaults.json`, with a note on the options for each section, so nothing changes until you edit a value
    ([Setting up a new study](docs/NEW_STUDY.md)).
 5. **Add the toolbox to the MATLAB path.** In MATLAB, add the toolbox to the path with `addpath(genpath('/path/to/fnirs-pipeline/toolbox'))`.
 6. **Optional: Try one scan first.** To see how each step changes your data, try one scan before a full run. Open `toolbox/helperScripts/practiceProcess.m`, set `scanfolder` to one scan's
    folder (and `overridesFile` to your file from step 4), and run the script section by section.
-7. **Recommended: Check the folders. Optional: Check the triggers.** Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
-   group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix any folder problems. The trigger
-   problems can wait if you are not using triggers yet, because preprocessing does not need them. If you will cut
-   analysis windows from triggers, also give the script a trigger spec. A trigger spec is a CSV file that says which triggers each scan should
-   have and which windows to cut from them. `makeTriggerSpec` builds one by asking questions in pop-ups ([Writing a trigger spec](docs/TRIGGER_SPEC.md)).
-8. **Run the preprocessing.** The pipeline has **only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
-   checking the output of one scan closely before a full run (step 6). Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
+7. **Optional: Write a trigger spec.** Write a trigger spec if you will cut analysis windows from triggers. A trigger spec is a CSV file that says which triggers
+   each scan should have and which windows to cut from them. In MATLAB, run `makeTriggerSpec`, which builds the file by asking questions in pop-ups
+   ([Writing a trigger spec](docs/TRIGGER_SPEC.md)). You can also write one later, because preprocessing does not need triggers.
+8. **Recommended: Check the folders.** Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
+   group, scans per subject, and the path of your trigger spec if you wrote one) and run the script. The script lists every scan found and any trigger
+   problems. Fix any folder problems before you run the preprocessing. Trigger problems can wait if you are not using triggers yet.
+9. **Run the full pipeline with `runNIRSPreproc.m`.** Open `toolbox/runNIRSPreproc.m` and press Run. This one script runs every preprocessing step on every scan.
+   The pipeline has **only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
+   checking the output of one scan closely before a full run (step 6).
+
+   When you press Run, seven pop-ups open one after another. The table shows each pop-up's
    question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
    anything is processed.
 
@@ -82,7 +102,7 @@ Steps you can skip are marked **Recommended** or **Optional**.
    | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
    | Folder window | Where your data are | nothing | Pick the folder that holds all your data. |
 
-   Reasons to change a default:
+   Here are some reasons you might change a default:
 
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
    - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
@@ -91,11 +111,11 @@ Steps you can skip are marked **Recommended** or **Optional**.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
    - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).
 
-9. **Recommended: Check whether every scan was processed.** The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
-   and a table of every scan's status. A scan that fails is listed with its error, and the others are still processed.
-10. **Recommended: Check the quality.** Running `T = compileQCReports('/path/to/data/PreProcessedFiles'); disp(T)` puts every scan's quality summary in one
+10. **Recommended: Check whether every scan was processed.** The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
+    and a table of every scan's status. A scan that fails is listed with its error, and the others are still processed.
+11. **Recommended: Check the quality.** Running `T = compileQCReports('/path/to/data/PreProcessedFiles'); disp(T)` puts every scan's quality summary in one
     table. Then check what is left in the channels you will analyze ([Removed channels and ROIs](docs/OUTPUTS.md#removed-channels-and-rois)).
-11. **Load the preprocessed files.** For analysis, load the `_preprocessed_nonoisych.mat` files ([Using the outputs](docs/OUTPUTS.md)).
+12. To analyze the data, load the `_preprocessed_nonoisych.mat` files ([Using the outputs](docs/OUTPUTS.md)).
 
 ## Preprocessing steps
 
@@ -104,11 +124,12 @@ centimeters away. Each source-detector pair is a **channel**, measured at two wa
 changes in blood oxygenation in the tissue under the channel, which is what you want. But the raw signal also contains slow drift, the
 heartbeat, breathing, slow blood-pressure waves (Mayer waves), blood flow in the scalp, and artifacts from movement. Preprocessing removes
 as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order. All of them run
-automatically during step 8 of the Quick start:
+automatically during step 9 of the Quick start:
 
 ![Ten preprocessing steps in order: read the recording, remove bad channels, optical density, motion correction, bandpass filter, accelerometer regression (some recordings only), short-channel regression (some recordings only), conversion to HbO and HbR, z-scored copy, save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
 
-**Script for each step.** [`runNIRSPreproc`](toolbox/runNIRSPreproc.m) opens the pop-ups and calls [`preprocessStudy`](toolbox/1_design_extract/preprocessStudy.m), which finds the scans and runs [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m)
+**Script for each step.** You only run [`runNIRSPreproc`](toolbox/runNIRSPreproc.m), which calls the other scripts for you. The table is for looking up the code behind a step.
+`runNIRSPreproc` opens the pop-ups and calls [`preprocessStudy`](toolbox/1_design_extract/preprocessStudy.m), which finds the scans and runs [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m)
 on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) runs the steps from the conversion to optical density through the z-scored copy.
 
 | Step | Script |

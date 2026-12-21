@@ -17,7 +17,7 @@ channel, which is then correlated between people. Most of the differences on thi
 
 The first part of the figure shows where each toolbox deals with four sources of noise by default: before the analysis, inside the statistical model, or not at all. The second part gives the implications for four study designs.
 
-![Two tables. The first shows default noise handling: Homer2 drops trials with motion and low-passes at 3 Hz; Homer3 marks motion, low-passes at 0.5 Hz, and handles drift and scalp signal in the GLM when the GLM is used; AnalyzIR handles motion, fast noise and drift inside the GLM; this pipeline handles all four before the analysis. The second gives implications by design. Block or event-related tasks suit Homer3 or AnalyzIR. Shared videos or stories (group-level, leave-one-out ISC) and whole conversations (dyad-level ISC) suit this pipeline. Event-related conversation analysis, with annotated moments such as human or LLM codes, suits this pipeline when the outcome is dyad-level ISC around those moments, and Homer3 or AnalyzIR when the outcome is each person's response in a GLM.](images/toolbox_comparison.png)
+![Two tables. The first shows default noise handling: Homer2 drops trials with motion and low-passes at 3 Hz; Homer3 marks motion, low-passes at 0.5 Hz, and handles drift and scalp signal in the GLM when the GLM is used; AnalyzIR handles motion, fast noise and drift inside the GLM; this pipeline handles all four before the analysis. The second gives implications by design. Block or event-related tasks suit Homer3 or AnalyzIR. Shared videos or stories (group-level or dyad-level ISC) and whole conversations (dyad-level ISC) suit this pipeline. Event-related conversation analysis, with annotated moments such as human or LLM codes, suits this pipeline when the outcome is dyad-level ISC around those moments, and Homer3 or AnalyzIR when the outcome is each person's response in a GLM.](images/toolbox_comparison.png)
 
 ## Why AnalyzIR does not filter or correct motion
 
@@ -94,7 +94,7 @@ Three practical consequences:
 | Event-related conversation analysis (annotated moments, such as human or LLM codes), with dyad-level ISC around those moments | This pipeline |
 | Event-related conversation analysis, with each person's own response to the annotated moments | Homer3 or AnalyzIR, with the annotated moments as events in a GLM and speech as a regressor |
 | Task study with a lot of motion or few trials | AnalyzIR may suit the data well, because its model gives motion spikes less weight instead of dropping trials. |
-| Shared video or story (group-level ISC, leave-one-out), or whole conversation (dyad-level ISC) | This pipeline |
+| Shared video or story (group-level or dyad-level ISC), or whole conversation (dyad-level ISC) | This pipeline |
 | Hyperscanning, asking about moment-to-moment coupling after each person's own autocorrelation is removed | AnalyzIR's `Hyperscanning` module |
 
 ## Code shared with the other toolboxes
