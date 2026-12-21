@@ -9,7 +9,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 The tools are in `toolbox/5_qualityControl/`. Their settings are in the `isc` section of `datasets/defaults.json` and are
 listed in [ISC analysis settings](PARAMETERS.md#isc-analysis-settings-iscbanddiagnostic-iscedgesensitivity-dyadedgesensitivity-motioncensormask-isccensored).
 
-## Which tool answers which question
+## Overview of the tools
 
 | Tool | Question | Kind of ISC | Data needed | Null |
 |---|---|---|---|---|
@@ -44,9 +44,9 @@ T = iscBandDiagnostic(data, isShort, fs, [0.01 0.5; 0.008 0.2; 0.005 0.15], stru
 `T` has one row per band, with long-channel ISC, short-channel ISC, their difference, the 95th percentile of each null and
 one-sided p values.
 
-> [!CAUTION]
-> Choosing a band and testing a result in the same data is circular. Choose on one dataset or time point and confirm on
-> another.
+> [!NOTE]
+> I suggest choosing the band on one dataset or time point and testing on another, because a band picked for its strong
+> synchrony will tend to show strong synchrony in the same data (Zhou et al., 2026).
 
 ## Edge checks: `iscEdgeSensitivity` and `dyadEdgeSensitivity`
 

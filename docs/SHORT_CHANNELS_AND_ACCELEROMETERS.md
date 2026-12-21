@@ -33,6 +33,8 @@ hardware. Passing the screen does not confirm that a short channel was attached.
 
 The pop-up asks whether to do this:
 
+![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should stop the run, and Automatic when not. When short channels are regressed out, each long channel uses its nearest short channel. If that one is unusable, the default is the nearest usable short channel (ssr.fallbackToNextShort true), and the alternative is no correction (false).](images/short_channel_choice.png)
+
 - **Use the study setting** (the pop-up's default) follows whatever your study's overrides file says (`ssr.doSSR`). Without an
   overrides file, the default in `datasets/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
   the study does the same.

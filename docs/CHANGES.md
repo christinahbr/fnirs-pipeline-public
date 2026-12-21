@@ -91,9 +91,9 @@ labs use.
 These methods were tested but not adopted: TDDR motion correction as the default (TDDR is available as an option), scalp coupling index, removing the
 bandpass entirely, AR pre-whitening, and robust weighting (robust weighting is available as the option `isc.robust`, off by default).
 The old PCA option (`'legacyPCA'`) was removed, because the method changed the signal much more than the other methods and wrote corrected data
-back to the wrong rows ([Method notes](METHOD_NOTES.md)). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
-Baseline volatility correction (`'baselineVolatility'`) was removed on 2026-12-20, because no published paper describes the method and the
-method ran on raw intensity, so short-channel and accelerometer regression were skipped with it ([Method notes](METHOD_NOTES.md)). Old outputs
+back to the wrong rows ([Motion detection and correction](MOTION.md#removed-legacy-options)). Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
+Baseline volatility correction (`'baselineVolatility'`) was removed on 2026-12-20, because the method ran on
+raw intensity, so short-channel and accelerometer regression were skipped with it ([Motion detection and correction](MOTION.md#removed-legacy-options)). Old outputs
 made with this option can also be reproduced only with fNIRSpreProcessing.
 
 **The auxiliary-inputs field was removed from the Study Info pop-up** on 2026-12-19, because accelerometers and gyroscopes are found from their channel names and the number no longer changes anything. Scripts can still pass `numaux` to `functionPreProc`, `manualPreProc.m` and `preprocessStudy`, where the value is ignored.

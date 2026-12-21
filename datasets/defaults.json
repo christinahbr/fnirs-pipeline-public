@@ -19,7 +19,7 @@
     "tMotion_s": 1,
     "tMask_s": 1,
     "bandpassHz": [],
-    "note": "The values (stdThresh 5, ampThresh 2, tMotion_s 1, tMask_s 1) are inherited from fNIRSpreProcessing and kept for consistency; see docs/METHOD_NOTES.md. Detection runs on unfiltered optical density (bandpassHz is empty). The resulting flags are used for quality control and for excluding motion in sensitivity analyses; flagging itself changes no data. The same thresholds also define the motion segments that targeted PCA works on."
+    "note": "The values (stdThresh 5, ampThresh 2, tMotion_s 1, tMask_s 1) are inherited from fNIRSpreProcessing and kept for consistency; see docs/MOTION.md. Detection runs on unfiltered optical density (bandpassHz is empty). The resulting flags are used for quality control and for excluding motion in sensitivity analyses; flagging itself changes no data. The same thresholds also define the motion segments that targeted PCA works on."
   },
   "motionCorrection": {
     "method": "wavelet",

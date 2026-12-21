@@ -11,7 +11,7 @@
 %   'tddr'                temporal derivative distribution repair in optical density (Fishburn et al., 2019)
 %   'ssrOnly'             no motion correction, short-channel regression on (whatever ssr.doSSR says)
 %   'none'                no motion-correction step (short-channel and accelerometer regression follow their settings)
-%   ('baselineVolatility') baseline volatility correction: removed 2026-12-20 (no published source; skipped both regressions)
+%   ('baselineVolatility') baseline volatility correction: removed 2026-12-20 (ran on raw intensity; skipped both regressions)
 %   ('legacyPCA')         the SCN lab's PCA by channel: removed 2026-11-24 (it wrote corrected data back to the wrong rows)
 %
 % m     : a name above (case-insensitive)
@@ -28,13 +28,13 @@ function [code, name] = motionCorrMethod(m)
     k = find(strcmpi(m, names), 1);
     if isempty(k), error('motionCorrMethod:unknown', 'Unknown motion-correction method ''%s''. Use one of: %s.', m, strjoin(usable, ', ')); end
     if k == 1
-        error('motionCorrMethod:removed', ['Baseline volatility correction (baselineVolatility) was removed on 2026-12-20: no published paper ' ...
-            'describes the method, and the method ran on raw intensity, so short-channel and accelerometer regression were skipped (docs/METHOD_NOTES.md). ' ...
+        error('motionCorrMethod:removed', ['Baseline volatility correction (baselineVolatility) was removed on 2026-12-20: the method ' ...
+            'ran on raw intensity, so short-channel and accelerometer regression were skipped (docs/MOTION.md). ' ...
             'Use ''wavelet'' (the default), ''tpca'' (targeted PCA) or ''tddr''. To reproduce old outputs made with it, use the lab''s fNIRSpreProcessing repository.']);
     end
     if k == 3
         error('motionCorrMethod:removed', ['The lab''s PCA by channel (legacyPCA) was removed on 2026-11-24: it ran on raw intensity, ' ...
-            'pooled the motion segments of all channels and wrote the result back to the wrong rows (docs/METHOD_NOTES.md). ' ...
+            'pooled the motion segments of all channels and wrote the result back to the wrong rows (docs/MOTION.md). ' ...
             'Use ''wavelet'' (the default) or ''tpca'' (targeted PCA in optical density). To reproduce old outputs made with it, use the lab''s fNIRSpreProcessing repository.']);
     end
     code = k; name = names{k};

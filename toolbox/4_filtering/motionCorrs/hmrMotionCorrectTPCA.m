@@ -3,7 +3,7 @@
 % Targeted PCA motion correction (Yucel, Selb, Cooper & Boas 2014, J Innov Opt Health Sci 7(2):1350066, doi:10.1142/S1793545813500661; the approach of Homer2's
 % hmrMotionCorrectPCA), with a per-measurement option. Replaces the logic of hmrMotionCorrectPCA_Ch (removed 2026-11-24 with motionCorr 3), which stacked the motion
 % segments of ALL channels, runs PCA, and then splices the result back using each channel's OWN motion windows by position
-% in the stack; for a channel flagged in only some of the events that picks the wrong rows (see docs/METHOD_NOTES.md).
+% in the stack; for a channel flagged in only some of the events that picks the wrong rows (see docs/MOTION.md).
 %
 % INPUT
 %   d      : optical density, T x nMeas (NOT raw intensity). SD.MeasListAct marks active measurements.

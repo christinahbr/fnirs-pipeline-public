@@ -22,11 +22,11 @@ either.
 
 **Results will not exactly match Homer3**, mainly because this toolbox converts to HbO/HbR with a different default
 extinction-coefficient table (Gratzer / Kollias, from Prahl's compilation, rather than Wray et al., 1988). I kept the table that
-fNIRSpreProcessing has always used. Every difference, step by step, is in [Comparison with Homer3](HOMER_COMPARISON.md).
+fNIRSpreProcessing has always used. Every difference, step by step, is under [Included Homer2 functions compared with Homer3](#included-homer2-functions-compared-with-homer3).
 
 ### Recordings the pipeline was tested on
 
-| System | Software | Recordings | What was checked |
+| System | Software | Recordings | Checks |
 |---|---|---|---|
 | NIRx NIRSport2 | Aurora 2023.9.3, 2023.9.6, 2025.2.3, 2025.2.4 | One and two sensor sets, accelerometer on and off | The checks compared the `.snirf` reader with the `.nirs` file Aurora wrote beside each `.snirf` file (data, time, channel order, triggers), and covered short channels, accelerometers, triggers (`.snirf`, `_lsl.tri`) and the BIDS layout. |
 | NIRx NIRScoutX 64x32 | NIRStar 15.3 | With and without short channels | The checks compared short detectors from the `.hdr` with the probe geometry and triggers from `.evt` digital-input bits with `.hdr` Events, and covered segments from marker order and a full run from raw files to outputs. |
@@ -36,10 +36,24 @@ These checks used recordings from my own studies, which are not part of this rep
 
 ## Trigger encodings on the two NIRx systems
 
-| System | Where the triggers are | Encoding |
-|---|---|---|
-| NIRScout / NIRSport1 (NIRStar) | `.evt` (sample + digital-input lines DI1-DI8) and `.hdr` `[Markers] Events` (time, code, sample) | The code is the binary number on the input lines (DI1 = 1, DI2 = 2, DI3 = 4, DI4 = 8), so NIRScout codes are 1-15. Larger or combined meanings are sent as several pulses or by marker order, so use `occurrence` in the spec. Both files are read and compared. |
-| NIRSport2 (Aurora) | `.snirf` (one stim group per value), `_lsl.tri` (clock time; sample; value), `.nirs` (one column per value) | Values are integers from LSL or the trigger port. The `.snirf` is used and compared with the `.tri`. A `.nirs` file alone does not store the values, so codes are then the column numbers. |
+This section moved to [Trigger storage on the NIRScout and NIRSport2](TRIGGERS.md#trigger-storage-on-the-nirscout-and-nirsport2).
+
+## Included Homer2 functions compared with Homer3
+
+The functions were compared line by line with Homer3 (v1.86, `FuncRegistry/UserFunctions`):
+
+| Step | Comparison with Homer3 |
+|---|---|
+| Intensity to optical density | The two are identical. |
+| Motion detection (`hmrMotionArtifactByChannel`) | The method is identical, but the thresholds differ. In the order SD threshold / amplitude threshold / tMotion / tMask, this toolbox's defaults (inherited from fNIRSpreProcessing) are 5 / 2 / 1 s / 1 s, and Homer3's defaults are 50 / 5 / 0.5 s / 1 s. |
+| Wavelet motion correction (this toolbox's default) | The two are identical (db2, 4 levels, IQR 1.5). |
+| CBSI | The two are identical. |
+| Bandpass | Both use the same filter (Butterworth, low-pass order 3 then high-pass order 5, zero-phase), computed in a different numerical form. At fNIRS sampling rates the two agree to about 1 part in 10,000. When data contain gaps, this toolbox skips only the channels with gaps; Homer3 skips the whole filter. |
+| Optical density to concentration | Both use the same equation, but with a **different default extinction-coefficient table**. This toolbox uses Gratzer / Kollias (as fNIRSpreProcessing did); Homer3 uses Wray et al. (1988). At 760/850 nm the conversion weights differ by 2-5%; at 690/830 nm they differ by up to about 50% for HbR. This changes how much of each wavelength goes into HbO vs HbR, so results differ from Homer3's even after z-scoring. Homer3 also assumes probe positions in mm and a partial pathlength factor of 1 by default. This toolbox reads the unit stated in the file and uses a partial pathlength factor of 6 for both wavelengths (`ppf` [6 6]). |
+| PCA (`'legacyPCA'`, removed) | This method differs from Homer3's PCA and has known bugs ([Motion detection and correction](MOTION.md#removed-legacy-options)). The method has been removed from the toolbox, and choosing the method is an error. Targeted PCA (`'tpca'`) is this toolbox's own corrected version. |
+| Short-channel regression | Homer3 runs this regression inside its GLM (general linear model), choosing the most correlated short channel. Here the regression is a separate step that regresses each long channel on its nearest short channel over the whole recording, because ISC analyses have no GLM. |
+
+The comparison was made by reading both code bases line by line (2026-10-29), with Homer3 v1.86 (`FuncRegistry/UserFunctions`). The toolbox's copies of the Homer2 functions match the copies in fNIRSpreProcessing, with two exceptions. In `hmrBandpassFilt`, the filter orders are now arguments. The short-channel regression is now `shortSeparationRegression`, based on NIRx's `hmrSSR.m` and the published formula; the new function can exclude bad short channels, and its units were checked.
 
 ## Aurora versions
 

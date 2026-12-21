@@ -33,7 +33,7 @@ cfg = struct('rawdir', '/path/to/data', 'subjectsPerGroup', 2, 'scansPerSubject'
 out = preprocessStudy(cfg);                                 % out.scans lists every scan and its status
 ```
 
-| Option | What the option does | Default |
+| Option | Description | Default |
 |---|---|---|
 | `rawdir` | Names the folder that holds all the data. | required |
 | `subjectsPerGroup`, `scansPerSubject` | They give the design, which is checked against the folders before anything runs. | required |
@@ -42,7 +42,7 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `layout` | Chooses how the data are organized: `'bids'`, `'folders'` (nested folders) or `'list'` (a scan list). With `'auto'`, a folder with `dataset_description.json` or `sub-*` folders is read as BIDS and any other folder as nested folders. Setting `scanList` selects `'list'`. See [Data organization](DATA_ORGANIZATION.md). | `'auto'` |
 | `groupColumn` | For BIDS with dyads or larger groups, names the column of `participants.tsv` that gives each subject's group. | `'group'` |
 | `device` | 0 detects the device, 1 is NIRScout / NIRSport1, 2 is `.nirs`, and 3 is `.snirf`. | 0 |
-| `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'tddr'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](METHOD_NOTES.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
+| `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'tddr'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](MOTION.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
 | `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
 | `useAux` | Turns accelerometer regression on (`true`) or off (`false`). | `true` |
 | `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `datasets/`, such as `example_study`). | `''` (the defaults in `datasets/defaults.json`) |
@@ -122,6 +122,6 @@ The helper scripts kept from fNIRSpreProcessing still work: `5_qualityControl/te
 
 ---
 
-**← Return to [Checking triggers and building a segmentation sheet](TRIGGERS.md)**
+**← Return to [Writing a trigger spec](TRIGGER_SPEC.md)**
 
 **Continue to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md) →**

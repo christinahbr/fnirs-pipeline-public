@@ -7,7 +7,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 % d: raw intensity [T x (2*nMeas)] for TechEn (Homer2-style)
 % SD: Homer SD struct
 % motionCorr: method name (motionCorrMethod): 'spatialPC', 'cbsi', 'wavelet', 'ssrOnly', 'none', 'tpca' (targeted PCA in
-%             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; baseline volatility and the SCN lab's PCA by channel were removed (docs/METHOD_NOTES.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
+%             optical density), 'tddr' (temporal derivative distribution repair in optical density). Numbers are not accepted; baseline volatility and the SCN lab's PCA by channel were removed (docs/MOTION.md) (opts.pcaVariance 0.9, .pcaMode 'channel'|'global', .pcaRule 'upto'|'atleast')
 % ssrOpt: short-channel regression (SSR) settings, run in addition to the selected
 %         motionCorr method. Either a logical (true = run with the defaults below), or a
 %         struct with any of these optional fields:
@@ -174,7 +174,7 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
             [dod, tddrInfo] = motionCorrectTDDR(dod, SD, samprate);
             ssrInfo.tddrChannelsCorrected = tddrInfo.nCorrected;
         elseif motionCorr==8
-            % Targeted PCA in optical density (corrected version of motionCorr 3; see docs/METHOD_NOTES.md).
+            % Targeted PCA in optical density (corrected version of motionCorr 3; see docs/MOTION.md).
             % Motion is detected on the optical density (P.motionDetection thresholds), PCA is run on the motion segments only.
             pv = P.motionCorrection.tpca.variance; pm = P.motionCorrection.tpca.mode; pr = P.motionCorrection.tpca.rule;
             if exist('opts','var') && isstruct(opts)

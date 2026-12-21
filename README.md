@@ -8,8 +8,8 @@ Burns's [preprocessingfNIRS](https://github.com/smburns47/preprocessingfNIRS). M
 those repos.
 
 The pipeline was developed and tested on naturalistic hyperscanning and inter-subject correlation (ISC) data, namely conversations
-between partners (NIRScout and NIRSport2) and video viewing. The pipeline works for any NIRx recording, but some choices matter more when people
-talk. Those choices are collected in [Conversation studies](docs/CONVERSATION_STUDIES.md).
+between partners (NIRScout and NIRSport2) and video viewing. **Only these two NIRx systems have been tested.** The code also reads NIRSport1
+recordings, which have not been tested. Some choices matter more when people talk. Those choices are collected in [Conversation studies](docs/CONVERSATION_STUDIES.md).
 
 If you are new to fNIRS preprocessing, read [Preprocessing steps](#preprocessing-steps) first and look up unfamiliar terms in the
 [Glossary](docs/GLOSSARY.md). Then follow the Quick start. Material for experts and for maintaining the code is collected on
@@ -56,15 +56,16 @@ the [Reference](docs/REFERENCE.md) page.
 7. Check the folders and triggers. Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
    group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix the flagged problems. If you will cut
    analysis windows from triggers, also give the script a trigger spec. A trigger spec is a CSV file that says which triggers each scan should
-   have and which windows to cut from them ([a one-line example](docs/TRIGGERS.md)).
-8. Run the preprocessing. Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
+   have and which windows to cut from them ([a one-line example](docs/TRIGGER_SPEC.md)).
+8. Run the preprocessing. **The pipeline has only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
+   checking the output of one scan closely before a full run (step 6). Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
    question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
    anything is processed.
 
    | Pop-up | Question | Default | Suggested choice |
    |---|---|---|---|
    | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. |
-   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Method notes](docs/METHOD_NOTES.md#motion-correction-options). |
+   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
    | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the cap has them. |
    | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". |
    | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. |
@@ -74,7 +75,7 @@ the [Reference](docs/REFERENCE.md) page.
    When to choose something else:
 
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
-   - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [How conservative or liberal the methods are](docs/METHOD_NOTES.md#how-conservative-or-liberal-the-methods-are).
+   - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
    - **Short channels:** Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels, so a scan without them stops the run instead of being processed without the regression.
    - **Device:** Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
@@ -94,7 +95,7 @@ changes in blood oxygenation in the tissue under the channel, which is what you 
 heartbeat, breathing, slow blood-pressure waves (Mayer waves), blood flow in the scalp, and artifacts from movement. Preprocessing removes
 as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order:
 
-![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 bandpass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 hemoglobin, 9 z-scored copy, 10 save.](docs/images/preprocessing_steps.png)
+![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 bandpass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 conversion to HbO and HbR, 9 z-scored copy, 10 save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
 
 <details>
 <summary>The steps in text</summary>
@@ -113,7 +114,9 @@ as much of that as possible and converts light into hemoglobin. This pipeline ru
    accelerometer and gyroscope.
 7. Removes scalp signal in caps with short channels, when this step is turned on. Short channels (about 8 mm) see mostly the scalp,
    so their signal is regressed out of each nearby regular channel.
-8. Converts to hemoglobin with the modified Beer-Lambert law, giving oxyhemoglobin (HbO), deoxyhemoglobin (HbR) and their sum (HbT).
+8. Converts optical density to changes in hemoglobin. Oxygenated and deoxygenated blood absorb the two wavelengths of light by different
+   amounts, so comparing the two wavelengths shows how much each kind of hemoglobin changed (the modified Beer-Lambert law). The result is
+   oxyhemoglobin (HbO), deoxyhemoglobin (HbR) and their sum (HbT). These are changes relative to the recording's average, not absolute amounts.
 9. Also z-scores each channel (scales each channel to mean 0, SD 1) in a separate copy.
 10. Saves two versions of each scan (one with all channels and one with noisy channels removed), a quality report, and the triggers
     as an `events.tsv`.
@@ -131,6 +134,7 @@ The rest of the guide is split into the pages below, in the order a new user wou
 |---|---|
 | [Data organization](docs/DATA_ORGANIZATION.md) | Explains the three supported folder layouts and the tools for checking the data. |
 | [Checking triggers and building a segmentation sheet](docs/TRIGGERS.md) | Explains how to check triggers and build a segmentation sheet. |
+| [Writing a trigger spec](docs/TRIGGER_SPEC.md) | Gives the format of the file that lists expected triggers and defines segments. |
 | [Running the pipeline](docs/RUNNING.md) | Explains the pop-ups, the run options, trimming and the helper scripts. |
 | [Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md) | Explains how short channels and accelerometers are used. |
 | [Using the outputs](docs/OUTPUTS.md) | Describes the output files and how to analyze them. |
@@ -144,8 +148,9 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | [Bug fixes and changes](docs/CHANGES.md) | Lists the bug fixes, added features and removed options since the lab's earlier code. |
 | [Parameters, options and sources](docs/PARAMETERS.md) | Gives the value and source of every setting. |
 | [Optional ISC checks](docs/OPTIONAL_ISC_CHECKS.md) | Lists the optional tools for checking an ISC or partner-coupling result, none of which run during preprocessing. |
-| [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling, motion detection, motion correction and the accelerometer regression. |
-| [Comparison with Homer3](docs/HOMER_COMPARISON.md) | Compares the included Homer2 functions with Homer3, step by step. |
+| [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling and the accelerometer regression. |
+| [Motion detection and correction](docs/MOTION.md) | Describes motion detection and the correction options, and compares the methods on real data. |
+| [Comparison with Homer2, Homer3 and AnalyzIR](docs/TOOLBOX_COMPARISON.md) | Explains how the logic and default settings of the four differ, and why this pipeline cleans the signal before computing synchrony. |
 
 ## Credit and license
 

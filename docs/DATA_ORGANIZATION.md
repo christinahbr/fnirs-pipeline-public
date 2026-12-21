@@ -162,7 +162,7 @@ a participant who missed a session), set the `preprocessStudy` option `allowCoun
 
 None of these tools change your raw files, except `folderRename` when you tell `folderRename` to rename folders.
 
-| Tool | What the tool does | How to use the tool |
+| Tool | Description | Usage |
 |---|---|---|
 | `checkStudy.m` | Lists every scan the pipeline would process, any group or subject that does not match the design, and the results of the trigger check described in [Triggers](TRIGGERS.md). Running `checkStudy.m` is the usual first step. | Open the script, fill in the inputs at the top (data folder, prefix, subjects per group, scans per subject, and optionally a spec and a manual-corrections file), and run the script section by section. |
 | `triggerReport` | Runs the trigger check, which covers the report, corrections and segmentation sheet. | See [Checking triggers](TRIGGERS.md). |

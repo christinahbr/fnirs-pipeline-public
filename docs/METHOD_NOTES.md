@@ -8,6 +8,8 @@ This document explains why some steps work the way they do. Every value named he
 
 A filter has no data before the first sample or after the last, so the first and last stretch of a filtered recording are distorted. In a Monte Carlo test with white noise through this pipeline's default filter (300 runs), variance relative to the interior was 1.77 in the first 10 s, 1.27 at 10-20 s, 1.15 at 20-30 s and 1.06 at 30-40 s, then about 1. Real data with drift may take longer. Nastase et al. (2019) recommend removing the first 10 s of each epoch and warn that transients may last considerably longer. Lower high-pass cutoffs give longer transients.
 
+![Two orders of filtering and cutting. When the whole recording is filtered first, the distorted edges stay outside the analysis windows. When windows are cut first and then filtered, the distorted edges fall inside each window.](images/filter_then_cut.png)
+
 For ISC (inter-subject correlation) and partner-coupling analyses, I recommend this protocol:
 
 1. **Filter the whole recording, then cut the analysis window.** Never filter a cut window on its own. A filter needs data on both sides of each sample, so filtering is better done on continuous than on cut data, especially for high-pass filters (Widmann et al., 2015; [Parameters, options and sources](PARAMETERS.md) [45]).
@@ -18,41 +20,9 @@ For ISC (inter-subject correlation) and partner-coupling analyses, I recommend t
 
 The [edge checks](OPTIONAL_ISC_CHECKS.md#edge-checks-iscedgesensitivity-and-dyadedgesensitivity) run items 1, 3, 4 and 5 for group ISC and partner coupling.
 
-## Motion detection (flags, not correction)
+## Motion detection and correction
 
-`flagMotionWindows` marks samples where the optical density jumps, using Homer's detector (`hmrMotionArtifactByChannel`; Huppert et al., 2009). A jump is a change, within `tMotion` seconds, larger than `stdThresh` times the SD of the sample-to-sample difference, or larger than `ampThresh` in optical-density units. The `tMask` seconds around each jump are flagged too. The settings are in the `motionDetection` section of `datasets/defaults.json`. Flags are used for quality control, for sensitivity analyses and to tell targeted PCA where to work. Flagging itself corrects nothing.
-
-- The default thresholds (5 SD, 2 OD units, and 1 s for both tMotion and tMask) are the values inherited from preprocessingfNIRS and fNIRSpreProcessing, the two pipelines this toolbox grew out of. Homer3's documentation gives typical ranges of 0.1-0.5 s for tMotion, 0.5-1 s for tMask, 5-20 for the SD criterion and 0.01-0.3 for the amplitude criterion. An amplitude of 2 OD units is a roughly 7-fold change in intensity, so that criterion is rarely reached and detection is driven by the SD criterion. If you want the amplitude criterion to take effect, I suggest setting `motionDetection.ampThresh` within Homer's range.
-- **Detection runs on unfiltered optical density.** The thresholds are relative to the SD of the sample-to-sample difference. A low-pass filter shrinks that SD, so many more samples would cross the threshold after filtering.
-
-## Motion correction options
-
-Methods are chosen by name, in the pop-up or as `motionCorrection.method` (since 2026-12-07; numbers are not accepted).
-
-- **Wavelet (`'wavelet'`)** is the default. Wavelet correction removes wavelet coefficients beyond 1.5 × the interquartile range (db2; Molavi & Dumont, 2012).
-- **Targeted PCA (`'tpca'`)** runs PCA on the motion segments in optical density (Yücel et al., 2014). Motion is detected on the same data, and each channel is corrected inside its own motion windows.
-- **TDDR (`'tddr'`)** repairs the temporal derivative of the optical density (Fishburn et al., 2019). The signal below 0.5 Hz is differentiated, samples whose derivative is an outlier are down-weighted with Tukey's biweight, and the corrected derivative is integrated back; the part above 0.5 Hz is added back unchanged. The method has no settings and runs on every channel in use, using the authors' reference code unchanged (`toolbox/4_filtering/motionCorrs/TDDR/`).
-- **Legacy PCA (`'legacyPCA'`)** has been removed. Legacy PCA was kept only to reproduce old output. The method runs on raw intensity, pools the motion segments of all channels, and then puts the corrected data back into each channel's own motion windows, using row positions in the pooled data. For a channel flagged in only some of the motion events, those positions point to the wrong rows.
-- **Baseline volatility (`'baselineVolatility'`)** was removed on 2026-12-20. The method rescaled each flagged segment to the whole-channel SD and
-  re-leveled the segment to the mean of all earlier data, then shifted the following data (from Burns's `BaselineVolatilityCorrection.m`). Burns (2020)
-  describes the step in her dissertation without citing a source, and no published paper describes the method. The code found the flagged
-  segments the same way as Homer's spline correction (Scholkmann et al., 2010), which also re-levels each corrected segment to the data
-  before it. The method ran on raw intensity, so short-channel and accelerometer regression were skipped with it, and the method was never
-  measured on real data. Old outputs made with this option can be reproduced only with fNIRSpreProcessing.
-- **CBSI (`'cbsi'`)** uses the negative correlation of HbO and HbR to remove motion (Cui, Bray & Reiss, 2010) and has no free parameters.
-- **Short-channel regression only (`'ssrOnly'`)** runs short-channel regression without other correction.
-- **None (`'none'`)** skips the motion-correction step. Short-channel and accelerometer regression still follow their own settings.
-- **Spatial PC filter (`'spatialPC'`)** is not a motion correction as such. The filter removes the global part of the signal, the part shared across the whole head (Zhang, Noah & Hirsch, 2016). The filter runs after conversion, on HbO and HbR separately, over the active long channels. The spatial pattern of each principal component is smoothed with a Gaussian (sigma = 50 degrees of arc on a sphere centered at the anterior commissure), and the signal rebuilt from the smoothed patterns is subtracted. The paper does not state the kernel's scaling; here each channel's weights sum to 1. The filter needs wide head coverage, at least 3 long channels left after screening, and channel coordinates from a probeInfo file (the NIRx file that describes the probe layout). Distances are measured from the coordinate origin, which the paper places at the anterior commissure. In the NIRx probeInfo files checked, the channel coordinates (`coords_c3`) are in cm and track the MNI coordinates closely (r of 0.99-1 per axis), differing by about 1 cm on average. Because the MNI origin is the anterior commissure, the origin of these files is a close approximation to the paper's origin rather than an exact match.
-
-### How conservative or liberal the methods are
-
-The first figure compares the methods that were run on one dataset (29 video-viewing scans). Each method is placed by how many spikes remain after correction and by how much shared signal the correction removed. Shared signal is the part of the removed signal that is still correlated across people, so a correction that removed only artifacts would sit at 0.
-
-![Spikes left after correction against shared signal removed, for no correction, targeted PCA, wavelet and TDDR](images/motion_methods_measured.png)
-
-The spatial PC filter and CBSI were not run on these data. The second figure places every method by which part of the recording the method changes, according to its source paper or code. The order is approximate.
-
-![Methods grouped by what each one changes: only flagged segments, outlying parts of the whole recording, or every sample](images/motion_methods_design.png)
+Motion detection, the correction options, the removed options and a comparison of the methods are on their own page, [Motion detection and correction](MOTION.md).
 
 ## Accelerometers and gyroscopes
 

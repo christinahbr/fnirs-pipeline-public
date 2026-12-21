@@ -8,6 +8,10 @@ here do not agree on one band for fNIRS. A review of 110 fNIRS papers found many
 order and cutoffs, rather than prescribing one (Yücel et al., 2021). For hyperscanning, the band of interest is usually chosen
 arbitrarily (Zhou et al., 2026).
 
+![Suggested bands by study type on a log frequency axis. Conversation: 0.005-0.15 Hz. Shared video or story: 0.008-0.2 Hz, the default and the band fNIRSpreProcessing used, with another band also reported. Block or event-related task with a GLM: 0.01-0.5 Hz, also the most common published band, with the option of handling drift in the GLM. Mayer waves sit inside every band.](images/band_choice.png)
+
+<sub>Shaded ranges are the ones Yücel et al. (2016) used in their analysis: heartbeat 1-1.6 Hz, breathing 0.2-0.33 Hz and Mayer waves 0.06-0.14 Hz. The heartbeat range is close to the normal adult resting heart rate of 60 to 100 beats per minute ([American Heart Association](https://www.heart.org/en/healthy-living/fitness/fitness-basics/target-heart-rates)), or 1-1.67 Hz. Heart rates outside this range also occur, for example in active people.</sub>
+
 **The default, 0.008-0.2 Hz, is inherited, not a recommendation.** fNIRSpreProcessing has always used this band. I kept 0.008-0.2 Hz as
 the default so that new results stay comparable with results from that pipeline. The fNIRSpreProcessing code does not say where the
 band came from. The band is a reasonable choice for slow, shared signals. A 0.008-0.2 Hz filter keeps fluctuations with periods from about 5 s to about

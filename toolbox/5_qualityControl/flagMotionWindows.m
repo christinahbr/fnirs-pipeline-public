@@ -12,11 +12,11 @@
 % INPUT
 %   d    : raw intensity, T x 2N (as passed to fNIRSFilterPipeline). SD.MeasListAct marks active channels.
 %   opts : .stdThresh   .ampThresh   .tMotion (s)   .tMask (s)   .params (pipelineParams)  - all default to P.motionDetection (datasets/defaults.json;
-%          currently 5/2/1, inherited from fNIRSpreProcessing; Homer3 defaults 50/5/0.5; docs/METHOD_NOTES.md)
+%          currently 5/2/1, inherited from fNIRSpreProcessing; Homer3 defaults 50/5/0.5; docs/MOTION.md)
 %          .bandpassHz [hp lp] or [] : bandpass the optical density before detection. DEFAULT [] = detect on unfiltered OD
 %                       (Homer2/Homer3 convention; other lab pipelines also detect on unfiltered OD). Filtering first
 %                       (e.g. [0.008 0.2]) is NOT recommended: the thresholds are in SD of the sample-to-sample difference, and
-%                       a low-pass shrinks that SD, so far more samples cross it (docs/METHOD_NOTES.md).
+%                       a low-pass shrinks that SD, so far more samples cross it (docs/MOTION.md).
 % OUTPUT  F.chan (T x N logical, true = flagged, either wavelength), F.any (T x 1, true if any active channel flagged),
 %         F.fracChan (1 x N), F.fracAny, F.params
 function F = flagMotionWindows(d, SD, fs, opts)
