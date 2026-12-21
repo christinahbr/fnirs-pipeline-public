@@ -20,6 +20,8 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
 %           .fallbackToNextShort true (default) = a long channel whose nearest short channel is unusable uses the
 %                           nearest usable short channel instead; false = leave it uncorrected (see
 %                           shortSeparationRegression).
+%           .regressor      'nearest' (default), 'correlated', 'mean' or 'pca': how the scalp signal is built from the short
+%                           channels (see shortSeparationRegression).
 %
 % opts:   optional struct of pipeline options
 %           .aux                  accelerometer/gyroscope data on the optical time grid
@@ -44,7 +46,8 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     if exist('opts','var') && isstruct(opts) && isfield(opts,'params'), P = opts.params; else, P = pipelineParams(); end
     motionCorr = motionCorrMethod(motionCorr);   % name -> internal code; stops with a clear message for numbers, removed or unknown methods
     ssrCfg = struct('doSSR', P.ssr.doSSR, 'shortThreshMM', P.ssr.shortThreshMM, 'excludeBadShort', P.ssr.excludeBadShort, ...
-                    'fallbackToNextShort', P.ssr.fallbackToNextShort);
+                    'fallbackToNextShort', P.ssr.fallbackToNextShort, 'regressor', 'nearest');
+    if isfield(P.ssr, 'regressor'), ssrCfg.regressor = P.ssr.regressor; end      % parameter sets saved before this setting existed used the nearest short channel
     if exist('ssrOpt','var') && ~isempty(ssrOpt)
         if isstruct(ssrOpt)
             fn = fieldnames(ssrOpt);
@@ -69,8 +72,8 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
     % shortMeas = MeasList rows of those channels (both wavelengths).
     ssrInfo = struct('didSSR', false, 'shortIdx', [], 'shortMeas', [], 'method', '', 'notes', '', ...
                      'shortThreshMM', ssrCfg.shortThreshMM, ...
-                     'excludeBadShort', ssrCfg.excludeBadShort, 'fallbackToNextShort', ssrCfg.fallbackToNextShort, 'shortUsed', [], 'shortExcluded', [], ...
-                     'refShort', [], 'refDistMM', [], 'nearestShort', [], 'skippedLong', [], 'nNonFiniteOD', 0, 'pcaComponents', NaN, 'motionFracFlagged', NaN);
+                     'excludeBadShort', ssrCfg.excludeBadShort, 'fallbackToNextShort', ssrCfg.fallbackToNextShort, 'regressor', ssrCfg.regressor, 'shortUsed', [], 'shortExcluded', [], ...
+                     'refShort', [], 'refDistMM', [], 'nearestShort', [], 'skippedLong', [], 'refShortWl', [], 'nShortComponents', NaN, 'nNonFiniteOD', 0, 'pcaComponents', NaN, 'motionFracFlagged', NaN);
 
     % ------------------------------------------------------------------------------------------------
     % BANDPASS FILTER -- every parameter, with sources. (The numeric values quoted below describe the 0.008-0.2 Hz band that was
@@ -234,12 +237,13 @@ function [dconverted, dnormed, ssrInfo, auxInfo] = fNIRSFilterPipeline(d, SD, sa
         end
         if doSSR && ~isempty(ssrInfo.shortIdx)
             dodBefore = dod;
-            [dod, hinfo] = shortSeparationRegression(dod, SD, ssrCfg.shortThreshMM, ssrCfg.excludeBadShort, ssrCfg.fallbackToNextShort);
+            [dod, hinfo] = shortSeparationRegression(dod, SD, ssrCfg.shortThreshMM, ssrCfg.excludeBadShort, ssrCfg.fallbackToNextShort, ssrCfg.regressor);
             ssrInfo.method = 'ssr_on_OD';
             ssrInfo.shortUsed = hinfo.shortUsed;
             ssrInfo.shortExcluded = hinfo.shortExcluded;
             ssrInfo.refShort = hinfo.refShort; ssrInfo.refDistMM = hinfo.refDistMM;
             ssrInfo.nearestShort = hinfo.nearestShort; ssrInfo.skippedLong = hinfo.skippedLong;
+            ssrInfo.refShortWl = hinfo.refShortWl; ssrInfo.nShortComponents = hinfo.nComponents;
             if hinfo.noRef, ssrInfo.method = 'ssr_skipped_no_active_short_channels'; end
             % record what actually happened, not just that the call returned
             ssrInfo.didSSR = ~isequaln(dod, dodBefore);

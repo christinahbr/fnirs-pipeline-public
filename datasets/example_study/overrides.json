@@ -56,11 +56,12 @@
   ],
   "nyquistFraction": 0.95,
   "ssr": {
-    "note": "doSSR: \"auto\" (default) uses short channels when the cap has them, true always uses them and stops on a scan without them, and false never uses them. shortThreshMM: channels shorter than this many millimeters count as short. excludeBadShort: skip short channels that fail the channel screen. fallbackToNextShort: use the nearest usable short channel when the nearest one is unusable.",
+    "note": "doSSR: \"auto\" (default) uses short channels when the cap has them, true always uses them and stops on a scan without them, and false never uses them. shortThreshMM: channels shorter than this many millimeters count as short. excludeBadShort: skip short channels that fail the channel screen. fallbackToNextShort: use the nearest usable short channel when the nearest one is unusable. regressor: \"nearest\" (default), \"correlated\" (most correlated short channel), \"mean\" (average of all) or \"pca\" (principal components of all).",
     "doSSR": "auto",
     "shortThreshMM": 15,
     "excludeBadShort": true,
-    "fallbackToNextShort": true
+    "fallbackToNextShort": true,
+    "regressor": "nearest"
   },
   "aux": {
     "note": "Accelerometer and gyroscope regression: at most maxComponents principal components, explaining varExplained of the variance. nativeDetrendSec: the moving-average window that removes gravity.",

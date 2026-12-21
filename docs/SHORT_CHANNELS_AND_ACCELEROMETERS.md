@@ -33,7 +33,7 @@ hardware. Passing the screen does not confirm that a short channel was attached.
 
 The pop-up asks whether to do this:
 
-![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should stop the run, and Automatic when not. When short channels are regressed out, each long channel uses its nearest short channel. If that one is unusable, the default is the nearest usable short channel (ssr.fallbackToNextShort true), and the alternative is no correction (false).](images/short_channel_choice.png)
+![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should stop the run, and Automatic when not. Below, the four options for ssr.regressor: nearest (default), the nearest short channel; correlated, the short channel most correlated with the long channel; mean, the average of all usable short channels; pca, up to 6 principal components of all usable short channels.](images/short_channel_choice.png)
 
 - **Use the study setting** (the pop-up's default) follows whatever your study's overrides file says (`ssr.doSSR`). Without an
   overrides file, the default in `datasets/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
@@ -65,7 +65,31 @@ long channel first and compute ISC on the cleaned data, as AnalyzIR's own short-
 Lanka, Bortfeld & Huppert (2022) recommend for connectivity. The permutation nulls (circular shifts, non-partner pairs) are built from
 the same cleaned data as the real pairs, so the prefilter does not bias the test.
 
-Each long channel is regressed on its nearest short channel, fitted over the whole recording after the bandpass. If that nearest short
+**There are four ways to build the scalp signal** (`ssr.regressor` in the overrides file). Each one is used by a published toolbox:
+
+| Option | Signal regressed out of each long channel | Also used by |
+|---|---|---|
+| `"nearest"` (default) | The nearest short channel | Homer3 (an option), MNE-NIRS (`short_channel_regression`) |
+| `"correlated"` | The short channel most correlated with the long channel | Homer3 (its default) |
+| `"mean"` | The average of all usable short channels | Homer3 (an option), Luke et al. (2021) |
+| `"pca"` | Up to 6 principal components of all usable short channels, entered together | AnalyzIR (`ShortDistanceFilter`, which its connectivity module also uses) |
+
+Labs differ in the approach they use. When 38 teams analyzed the same fNIRS data, 46% of the teams that used a GLM entered individual short
+channels as single regressors, 39% entered several regressors at once (raw short channels or their principal components), and 6% used the first principal component (Yücel et
+al., 2025, as summarized by Lemaire et al., 2026). Several comparisons favor using all short channels over only the nearest one:
+
+- Santosa et al. (2020) found that adding all short channels improved detection of task responses.
+- Luke et al. (2021) found similar detection with all components, the average, or all individual short channels, and lower detection with only the first one or two
+  components.
+- Lemaire et al. (2026) found that pooling all short channels outperformed the nearest or the most correlated one, and that principal
+  components outperformed the average.
+
+These studies tested task responses in a GLM, not ISC, and Lemaire et al. tested 16 people. Wyser et al. (2020) argue for keeping local information as well, because scalp
+blood flow differs across the head. The default stays with the nearest short channel so that results remain comparable with earlier output. I suggest reporting
+which option was used, and `"pca"` or `"mean"` is a reasonable sensitivity check. Full citations are in
+[Parameters](PARAMETERS.md).
+
+**With `"nearest"`,** each long channel is regressed on its nearest short channel, fitted over the whole recording after the bandpass. If that nearest short
 channel is unusable (the short channel failed the channel screen, or is flat), the long channel uses the nearest usable short channel instead
 (`ssr.fallbackToNextShort = true`, the default). This was a judgment call. The argument against the fallback is that Gagnon et al.
 (2012) found that a short channel helps less the farther the short channel is from the long channel, with a practical benefit only within about

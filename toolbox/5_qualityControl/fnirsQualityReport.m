@@ -51,12 +51,14 @@ function rep = fnirsQualityReport(d, SD, fs, opts)
     if isstruct(ssrInfo) && isfield(ssrInfo,'refShort') && ~isempty(ssrInfo.refShort)
         for c = find(isShort)'
             n = sum(ssrInfo.refShort == c); excl = isfield(ssrInfo,'shortExcluded') && any(ssrInfo.shortExcluded == c);
-            if excl, ssrRole{c} = 'excluded (inactive)'; elseif n > 0, ssrRole{c} = sprintf('reference for %d long channels', n); else, ssrRole{c} = 'not used'; end
+            if excl, ssrRole{c} = 'excluded (inactive)'; elseif n > 0, ssrRole{c} = sprintf('reference for %d long channels', n); elseif isfield(ssrInfo,'regressor') && any(strcmp(ssrInfo.regressor, {'mean','pca'})), ssrRole{c} = 'used for all long channels'; else, ssrRole{c} = 'not used'; end
         end
         for c = find(~isShort)'
             if c <= numel(ssrInfo.refShort) && ~isnan(ssrInfo.refShort(c))
                 ssrRole{c} = sprintf('uses short ch %d', ssrInfo.refShort(c));
                 if isfield(ssrInfo,'refDistMM') && c <= numel(ssrInfo.refDistMM) && isfinite(ssrInfo.refDistMM(c)), ssrRole{c} = sprintf('%s (%.0f mm)', ssrRole{c}, ssrInfo.refDistMM(c)); end
+            elseif isfield(ssrInfo,'regressor') && any(strcmp(ssrInfo.regressor, {'mean','pca'})) && ~any(ssrInfo.shortIdx == c)
+                ssrRole{c} = sprintf('uses the %s of %d short channels', strrep(strrep(ssrInfo.regressor, 'pca', 'principal components'), 'mean', 'average'), numel(ssrInfo.shortUsed));
             elseif isfield(ssrInfo,'skippedLong') && any(ssrInfo.skippedLong == c)
                 ssrRole{c} = sprintf('uncorrected (nearest short ch %d unusable)', ssrInfo.nearestShort(c));
             end

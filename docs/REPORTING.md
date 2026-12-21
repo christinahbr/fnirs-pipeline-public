@@ -51,7 +51,9 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
 7. **Accelerometer regression** (`auxInfo` in each output file). Keep the sentence if the recordings had accelerometer data and the
    regression ran. Drop the sentence if the recordings had no accelerometer data, if `useAux = false`, or for **cbsi**, which skips
    the regression.
-8. **Short-channel regression** (`ssrInfo` in each output file). Keep the sentence if short channels were used. Without short channels
+8. **Short-channel regression** (`ssrInfo` in each output file). Keep the sentence if the nearest short channel was used (the default). If
+   `ssrInfo.regressor` is `correlated`, `mean` or `pca`, say instead that each long channel was regressed on the most correlated short
+   channel, on the average of all usable short channels, or on up to 6 principal components of all usable short channels. Without short channels
    (none on the cap, or `ssr.doSSR` false), replace the sentence with "No short-separation channels were available, so scalp and
    systemic signals were reduced only by the bandpass filter" (or "were not used", with the reason). Yücel et al. (2021) ask which
    methods reduced these signals and how the limitations are discussed, so name the limitation in the Discussion.

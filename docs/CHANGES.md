@@ -81,6 +81,7 @@ These features were added:
 | Short-channel regression also runs with no motion correction (`'none'`). | when short-channel regression is on |
 | Short-channel regression is used by default whenever the cap has short channels (`ssr.doSSR = "auto"`). The default used to be off. | on |
 | Stuck (constant) accelerometer channels are ignored, and channel names without a set number are recognized. | always |
+| Four options for building the scalp signal from the short channels (`ssr.regressor`, added 2026-12-20): the nearest short channel, the most correlated one, the average of all, or up to 6 principal components of all. The default (`"nearest"`) gives the same output as before. See [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md). | `"nearest"` |
 | Short-channel regression saves the short channel used by each long channel, and its distance. A long channel whose nearest short channel is unusable uses the nearest usable one (`ssr.fallbackToNextShort = true`; `false` leaves that long channel uncorrected). This decision was weighed against Gagnon et al. (2012). | on |
 | Short-channel regression was rewritten as `shortSeparationRegression`, based on `hmrSSR.m` by NIRx Medical Technologies and the published formula. Results are identical, and the unused block-by-block mode was dropped. | when short-channel regression is on |
 | Tests on synthetic data are in `tests/`. | run after any change |
