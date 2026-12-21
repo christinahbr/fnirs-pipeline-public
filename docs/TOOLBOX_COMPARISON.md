@@ -6,34 +6,40 @@ Homer2, Homer3 and AnalyzIR (the NIRS Brain AnalyzIR Toolbox) are general fNIRS 
 events, such as the average change in HbO after each stimulus. This pipeline has a different end point: a cleaned time series for every
 channel, which is then correlated between people. Most of the differences on this page follow from that.
 
+AnalyzIR was built mainly for task responses. The toolbox also includes connectivity and hyperscanning modules for synchrony between two
+people, but the paper describing the toolbox (Santosa et al., 2018) does not discuss inter-subject correlation (ISC) during shared videos or stories.
+
 ## The logic of each toolbox
 
 | Toolbox | End point | Noise handling |
 |---|---|---|
-| Homer2 | The average response to each condition (Huppert et al., 2009) | Clean the signal first: mark motion, drop trials that overlap motion, filter, then average the trials. A general linear model (GLM) is available. |
+| Homer2 | The average response to each condition (Huppert et al., 2009, describe HomER, the version before Homer2) | Clean the signal first: mark motion, drop trials that overlap motion, filter, then average the trials. A general linear model (GLM) is available. |
 | Homer3 | The same as Homer2, with more support for group analysis | The same approach as Homer2, in a processing stream that users can extend. The basic stream in the Homer3 wiki ends with a block average, and the GLM is an added option. |
-| AnalyzIR | GLM estimates for each person, then group statistics | Change the signal as little as possible, and handle the noise inside the statistical model. |
-| This pipeline | A cleaned time series per channel, for inter-subject correlation (ISC) or partner synchrony | Clean the signal first, then test the correlation against a null that keeps each signal's autocorrelation. |
+| AnalyzIR | GLM estimates for each person, then group statistics. Connectivity within a person and synchrony between two people (hyperscanning) are also available. | Change the signal as little as possible, and handle the noise inside the statistical model. |
+| This pipeline | A cleaned time series per channel, for ISC or partner synchrony | Clean the signal first, then test the correlation against a null that keeps each signal's autocorrelation. |
 
 The first part of the figure shows where each toolbox deals with four sources of noise by default: before the analysis, inside the statistical model, or not at all. The second part gives the implications for four study designs.
 
-![Two tables. The first shows default noise handling: Homer2 drops trials with motion and low-passes at 3 Hz; Homer3 marks motion, low-passes at 0.5 Hz, and handles drift and scalp signal in the GLM when the GLM is used; AnalyzIR handles motion, fast noise and drift inside the GLM; this pipeline handles all four before the analysis. The second gives implications by design. Block or event-related tasks suit Homer3 or AnalyzIR. Shared videos or stories (group-level or dyad-level ISC) and whole conversations (dyad-level ISC) suit this pipeline. Event-related conversation analysis, with annotated moments such as human or LLM codes, suits this pipeline when the outcome is dyad-level ISC around those moments, and Homer3 or AnalyzIR when the outcome is each person's response in a GLM.](images/toolbox_comparison.png)
+![Two tables. The first shows default noise handling: Homer2 drops trials with motion and low-passes at 3 Hz; Homer3 marks motion, low-passes at 0.5 Hz, and handles drift and scalp signal in the GLM when the GLM is used; AnalyzIR handles motion, fast noise and drift inside the GLM; this pipeline handles all four before the analysis. The second gives implications by design. Block or event-related tasks suit Homer3 or AnalyzIR. Shared videos or stories (group-level or dyad-level ISC) suit this pipeline. Whole conversations suit this pipeline when the outcome is dyad-level ISC of slow shared changes, and AnalyzIR when the outcome is synchrony beyond each person's own past signal. Event-related conversation analysis, with annotated moments such as human or LLM codes, suits this pipeline when the outcome is dyad-level ISC around those moments, and Homer3 or AnalyzIR when the outcome is each person's response in a GLM.](images/toolbox_comparison.png)
 
 ## Why AnalyzIR does not filter or correct motion
 
-Standard statistical tests make two assumptions that fNIRS data usually break, and breaking either one can make p-values too small (Huppert, 2016):
+Standard statistical tests make two assumptions that fNIRS data usually break (Huppert, 2016):
 
 - **Each sample adds new information.** fNIRS signals change slowly, so each sample is similar to the ones just before (autocorrelation). A
   recording with thousands of samples therefore contains far fewer independent ones. A standard test counts every sample as independent, so
   p-values are too small and false positives are common. For the same reason, two unrelated slow signals can look correlated by chance.
-- **Extreme values are rare.** Head movement adds spikes, and a few large spikes can strongly affect a result.
+- **Extreme values are rare.** Head movement adds spikes, and a few large spikes can strongly affect a result. In a GLM, spikes can hide a
+  real response (Huppert, 2016). In a correlation, spikes that occur in both signals can cause false positives, and spikes in only one signal
+  can hide a real correlation (Santosa et al., 2017).
 
 AnalyzIR's default model, AR-IRLS (Barker et al., 2013), handles both inside the GLM. **Prewhitening** addresses the first problem by estimating how
 much each sample can be predicted from the samples before, then removing that predictable part from the data and the model. **Robust
 regression** addresses the second by giving extreme samples less weight.
 
 Because the model deals with both problems, Santosa et al. (2018) recommend changing the data as little as possible, and their preferred
-pipeline has no motion correction and no filtering. They say that filtering or correcting the data usually makes the estimated effects
+pipeline has no motion correction and no filtering. They describe a trade-off: noise left in the data makes real effects harder to detect,
+but their models still control false positives. They also say that filtering or correcting the data usually makes the estimated effects
 larger, and that no single approach suits every study.
 
 ## Why this pipeline filters and corrects motion
@@ -74,7 +80,7 @@ each function. For AnalyzIR the table describes the ready-made pipelines in `nir
 |---|---|---|---|---|
 | Bad channels | Not in the default stream. `enPruneChannels` is available. | `hmrR_PruneChannels`: intensity outside 1e4-1e7, mean/SD below 2, or longer than 45 mm | None removed. A quality module (`QT`: scalp coupling index and cardiac power) is available. | Removed if saturated for 2 s or more, or noise-like by QCoD |
 | Motion | Marked (50 SD or 5 OD, within 0.5 s). Trials with motion from 5 s before to 10 s after onset are dropped. No correction. | The same marking thresholds. Wavelet, spline, PCA, CBSI and other corrections are available. | No correction. The GLM gives outlying samples less weight. TDDR, wavelet and other corrections are available. | Wavelet correction. Motion is also marked (5 SD or 2 OD, within 1 s) for quality control. |
-| Filtering | Low-pass at 3 Hz, no high-pass | Low-pass at 0.5 Hz, no high-pass (`hmrR_BandpassFilt`) | None. Data are resampled to 5 Hz. | 0.008-0.2 Hz |
+| Filtering | Low-pass at 3 Hz, no high-pass | Low-pass at 0.5 Hz, no high-pass (`hmrR_BandpassFilt`) | None. Data are resampled to 5 Hz (1 Hz in the FIR pipeline). | 0.008-0.2 Hz |
 | Slow drift | Not removed in the default stream | 3rd-order polynomial in the GLM | Handled by the GLM's prewhitening. Trend terms can be added. | Removed by the high-pass |
 | Short channels | Not in the default stream. Available in the GLM. | In the GLM: the most correlated short channel (within 15 mm) | Off by default. Can be added to the GLM (all short channels), or removed beforehand with `ShortDistanceFilter`. | Regressed out before ISC, using the nearest usable short channel (default), the most correlated one, the average of all, or up to 6 principal components of all (`ssr.regressor`) |
 | Accelerometers | Can be added to the GLM as extra regressors | Can be added to the GLM as extra regressors | Can be added to the GLM as extra regressors | Regressed out before ISC, when recorded |
@@ -100,8 +106,9 @@ Three practical consequences:
 | Event-related conversation analysis (annotated moments, such as human or LLM codes), with dyad-level ISC around those moments | This pipeline |
 | Event-related conversation analysis, with each person's own response to the annotated moments | Homer3 or AnalyzIR, with the annotated moments as events in a GLM and speech as a regressor |
 | Task study with a lot of motion or few trials | AnalyzIR may suit the data well, because its model gives motion spikes less weight instead of dropping trials. |
-| Shared video or story (group-level or dyad-level ISC), or whole conversation (dyad-level ISC) | This pipeline |
-| Hyperscanning studies that ask whether partners' signals change at the same moments, beyond what each person's own past signal predicts | AnalyzIR's `Hyperscanning` module |
+| Shared video or story (group-level or dyad-level ISC) | This pipeline |
+| Whole conversation, asking whether partners' slow time courses rise and fall together (dyad-level ISC) | This pipeline |
+| Whole conversation or other hyperscanning study, asking whether partners' signals change at the same moments, beyond what each person's own past signal predicts | AnalyzIR's `Hyperscanning` module |
 
 ## Code shared with the other toolboxes
 
@@ -126,6 +133,7 @@ The Homer2 functions were also compared with Homer3 line by line. The results ar
 - Barker JW, Aarabi A, Huppert TJ (2013). Autoregressive model based algorithm for correcting motion and serially correlated errors in fNIRS. *Biomedical Optics Express* 4(8):1366-1379. doi:10.1364/BOE.4.001366
 - Huppert TJ (2016). Commentary on the statistical properties of noise and its implication on general linear models in functional near-infrared spectroscopy. *Neurophotonics* 3(1):010401. doi:10.1117/1.NPh.3.1.010401
 - Huppert TJ, Diamond SG, Franceschini MA, Boas DA (2009). HomER: a review of time-series analysis methods for near-infrared spectroscopy of the brain. *Applied Optics* 48(10):D280-D298. doi:10.1364/AO.48.00D280
+- Santosa H, Aarabi A, Perlman SB, Huppert TJ (2017). Characterization and correction of the false-discovery rates in resting state connectivity using functional near-infrared spectroscopy. *Journal of Biomedical Optics* 22(5):055002. doi:10.1117/1.JBO.22.5.055002
 - Santosa H, Zhai X, Fishburn F, Huppert T (2018). The NIRS Brain AnalyzIR Toolbox. *Algorithms* 11(5):73. doi:10.3390/a11050073
 - Wray S, Cope M, Delpy DT, Wyatt JS, Reynolds EOR (1988). Characterization of the near infrared absorption spectra of cytochrome aa3 and haemoglobin for the non-invasive monitoring of cerebral oxygenation. *Biochimica et Biophysica Acta - Bioenergetics* 933(1):184-192. doi:10.1016/0005-2728(88)90069-2
 
