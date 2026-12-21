@@ -15,7 +15,7 @@ for the same reason (Yücel et al., 2021).
 </td></tr></table>
 
 **By default the pipeline uses short channels whenever the montage lists them, even if they were not plugged in** (`"ssr": {"doSSR": "auto"}`), as recommended for fNIRS
-studies that record them (Yücel et al., 2021). Caps without short channels are processed without short-channel regression, and
+studies that record them (Yücel et al., 2021). Recordings whose montage has no short channels are processed without short-channel regression, and
 `ssrInfo` says why.
 
 > [!WARNING]

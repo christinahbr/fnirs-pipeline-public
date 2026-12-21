@@ -155,7 +155,7 @@ on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) 
   heartbeat, above the band.
 - Removes measured motion in NIRSport2 recordings with accelerometers, by regressing out the part of the signal that follows the
   accelerometer and gyroscope.
-- Removes scalp signal in caps with short channels, when this step is turned on. Short channels (about 8 mm) see mostly the scalp,
+- Removes scalp signal when the montage has short channels, unless this step is turned off. Short channels (about 8 mm) see mostly the scalp,
   so their signal is regressed out of each nearby regular channel.
 - Converts optical density to changes in hemoglobin. Oxygenated and deoxygenated blood absorb the two wavelengths of light by different
   amounts, so comparing the two wavelengths shows how much each kind of hemoglobin changed (the modified Beer-Lambert law). The result is

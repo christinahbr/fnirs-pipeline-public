@@ -21,13 +21,13 @@ These bugs were fixed:
 > [!IMPORTANT]
 > Three of these bugs change results for data processed with the old code:
 >
-> - Short-channel regression did nothing before 2026-10-17.
+> - Short-channel regression did nothing.
 > - Multi-code NIRScout recordings have the wrong `s` (raw triggers).
-> - The spatial PC filter did not match its paper.
+> - The spatial PC filter used the wrong amount of smoothing and swapped latitude and longitude.
 
 | Problem in the old code | Now |
 |---|---|
-| Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so `hmrSSR` returned the data unchanged. Data preprocessed with short-channel regression before 2026-10-17 was not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
+| Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so `hmrSSR` returned the data unchanged. Data preprocessed with short-channel regression in the old code were not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
 | Short channels already flagged as bad were still used as regressors. | Bad short channels are skipped. If none is usable, the regression is skipped and the reason is recorded in `ssrInfo`. |
 | `removeBadChannels` looped over both wavelengths as if they were separate channels, so a gap in the second wavelength could flag the wrong channel. Another copy crashed on any missing value. | Loops over channels and checks both wavelengths. Results are identical on data without gaps. |
 | Exact-zero light intensity (a detector dropout) became infinite optical density and crashed the wavelet step. | Exact zeros are treated as missing, like saturation. Small negative readings, which are normal noise in some files, are left alone. |
