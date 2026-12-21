@@ -15,6 +15,10 @@ can mistake for brain activity (Scholkmann et al., 2013). That change unfolds ov
 is talking when. Short-channel regression removes part of that change. The rest is a reason to control for speech in analyses of moments in a
 conversation.
 
+Accelerometers do not replace a control for speech. They record head movement, and a person can speak while keeping their head fairly still,
+so motion detected by accelerometers won't necessarily capture speaking. A good practice is to transcribe the videos with a speaker and start and end
+times for each turn, which shows when each person was speaking and lets the analysis control for speech.
+
 People move more while they talk, so more samples are flagged as motion during talking than during listening or video viewing. Wavelet
 correction handles most of that motion. Robust weighting of the correlation (`isc.robust`) made no difference in my talking data, so robust weighting is off
 by default. Excluding flagged samples is better kept as a sensitivity analysis than used to drop whole channels.
