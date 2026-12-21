@@ -17,7 +17,7 @@ the [Reference](docs/REFERENCE.md) page.
 
 ## Required and optional parts
 
-![Three tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Steps, in order: organize the recordings (required), make a settings file (recommended), check the folders (recommended), check the triggers (optional), run the preprocessing (required), and check the quality (recommended). Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
+![Three tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Your steps, numbered as in the Quick start: organize the recordings (required), make a settings file (recommended), check the folders (recommended), check the triggers (optional), run the preprocessing, which runs all of the preprocessing steps (required), and check the quality (recommended). Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
 
 ## Quick start
 
@@ -101,49 +101,50 @@ An fNIRS system shines near-infrared light into the head from **sources** and me
 centimeters away. Each source-detector pair is a **channel**, measured at two wavelengths of light. Changes in the returning light follow
 changes in blood oxygenation in the tissue under the channel, which is what you want. But the raw signal also contains slow drift, the
 heartbeat, breathing, slow blood-pressure waves (Mayer waves), blood flow in the scalp, and artifacts from movement. Preprocessing removes
-as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order:
+as much of that as possible and converts light into hemoglobin. This pipeline runs the following steps, in this order. All of them run
+automatically during step 8 of the Quick start:
 
-![Ten preprocessing steps in order: 1 read the recording, 2 remove bad channels, 3 optical density, 4 motion correction, 5 bandpass filter, 6 accelerometer regression (some recordings only), 7 short-channel regression (some recordings only), 8 conversion to HbO and HbR, 9 z-scored copy, 10 save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
+![Ten preprocessing steps in order: read the recording, remove bad channels, optical density, motion correction, bandpass filter, accelerometer regression (some recordings only), short-channel regression (some recordings only), conversion to HbO and HbR, z-scored copy, save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
 
 **Script for each step.** [`runNIRSPreproc`](toolbox/runNIRSPreproc.m) opens the pop-ups and calls [`preprocessStudy`](toolbox/1_design_extract/preprocessStudy.m), which finds the scans and runs [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m)
-on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) runs steps 3 to 9.
+on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) runs the steps from the conversion to optical density through the z-scored copy.
 
 | Step | Script |
 |---|---|
-| 1. Read the recording | [`extractNIRxData`](toolbox/1_design_extract/extractFuncs/extractNIRxData.m) (NIRScout), [`extractTechEnData`](toolbox/1_design_extract/extractFuncs/extractTechEnData.m) (`.nirs`), [`snirfExtract`](toolbox/1_design_extract/extractFuncs/snirfExtract.m) (`.snirf`) |
-| 2. Remove bad channels | [`removeBadChannels`](toolbox/3_removeNoisy/removeBadChannels.m) |
-| 3. Convert to optical density | [`hmrIntensity2OD`](toolbox/4_filtering/raw_OD_concentration/hmrIntensity2OD.m) |
-| 4. Correct motion | [`hmrMotionCorrectWavelet`](toolbox/4_filtering/motionCorrs/hmrMotionCorrectWavelet.m) (default). The other methods are in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
-| 5. Bandpass filter | [`hmrBandpassFilt`](toolbox/4_filtering/motionCorrs/hmrBandpassFilt.m) |
-| 6. Regress out accelerometers | [`auxMotionRegressors`](toolbox/4_filtering/motionCorrs/auxMotionRegressors.m), [`hmrAuxRegress`](toolbox/4_filtering/motionCorrs/hmrAuxRegress.m) |
-| 7. Regress out short channels | [`findShortChannels`](toolbox/4_filtering/findShortChannels.m), [`shortSeparationRegression`](toolbox/4_filtering/motionCorrs/shortSeparationRegression.m) |
-| 8. Convert to HbO and HbR | [`hmrOD2Conc`](toolbox/4_filtering/raw_OD_concentration/hmrOD2Conc.m) |
-| 9. Make a z-scored copy | [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) |
-| 10. Save the outputs and the quality report | [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m), [`fnirsQualityReport`](toolbox/5_qualityControl/fnirsQualityReport.m) |
+| Read the recording | [`extractNIRxData`](toolbox/1_design_extract/extractFuncs/extractNIRxData.m) (NIRScout), [`extractTechEnData`](toolbox/1_design_extract/extractFuncs/extractTechEnData.m) (`.nirs`), [`snirfExtract`](toolbox/1_design_extract/extractFuncs/snirfExtract.m) (`.snirf`) |
+| Remove bad channels | [`removeBadChannels`](toolbox/3_removeNoisy/removeBadChannels.m) |
+| Convert to optical density | [`hmrIntensity2OD`](toolbox/4_filtering/raw_OD_concentration/hmrIntensity2OD.m) |
+| Correct motion | [`hmrMotionCorrectWavelet`](toolbox/4_filtering/motionCorrs/hmrMotionCorrectWavelet.m) (default). The other methods are in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
+| Bandpass filter | [`hmrBandpassFilt`](toolbox/4_filtering/motionCorrs/hmrBandpassFilt.m) |
+| Regress out accelerometers | [`auxMotionRegressors`](toolbox/4_filtering/motionCorrs/auxMotionRegressors.m), [`hmrAuxRegress`](toolbox/4_filtering/motionCorrs/hmrAuxRegress.m) |
+| Regress out short channels | [`findShortChannels`](toolbox/4_filtering/findShortChannels.m), [`shortSeparationRegression`](toolbox/4_filtering/motionCorrs/shortSeparationRegression.m) |
+| Convert to HbO and HbR | [`hmrOD2Conc`](toolbox/4_filtering/raw_OD_concentration/hmrOD2Conc.m) |
+| Make a z-scored copy | [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) |
+| Save the outputs and the quality report | [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m), [`fnirsQualityReport`](toolbox/5_qualityControl/fnirsQualityReport.m) |
 
 <details>
 <summary>The steps in text</summary>
 
-1. Reads the recording and its triggers (markers sent during the task), whatever the system and file type.
-2. Removes bad channels. A channel is set aside if its detector was saturated (received too much light) for 2 s or more, or if its
-   signal looks like noise rather than physiology. The noise test is QCoD, which uses the fact that a clean channel's power is
-   concentrated at low frequencies. Shorter gaps are filled in.
-3. Converts the signal to optical density, which is the log of each channel's light relative to its own average. This puts all
-   channels on one scale, and the corrections below work on the optical density.
-4. Corrects motion. Head movement shifts the optodes against the skin and creates spikes and steps. The default, wavelet correction,
-   removes sudden outlying changes while keeping slower ones.
-5. Bandpass filters the signal (0.008-0.2 Hz by default). The filter removes slow drift below the band and fast noise, such as the
-   heartbeat, above the band.
-6. Removes measured motion in NIRSport2 recordings with accelerometers, by regressing out the part of the signal that follows the
-   accelerometer and gyroscope.
-7. Removes scalp signal in caps with short channels, when this step is turned on. Short channels (about 8 mm) see mostly the scalp,
-   so their signal is regressed out of each nearby regular channel.
-8. Converts optical density to changes in hemoglobin. Oxygenated and deoxygenated blood absorb the two wavelengths of light by different
-   amounts, so comparing the two wavelengths shows how much each kind of hemoglobin changed (the modified Beer-Lambert law). The result is
-   oxyhemoglobin (HbO), deoxyhemoglobin (HbR) and their sum (HbT). These are changes relative to the recording's average, not absolute amounts.
-9. Also z-scores each channel (scales each channel to mean 0, SD 1) in a separate copy.
-10. Saves two versions of each scan (one with all channels and one with noisy channels removed), a quality report, and the triggers
-    as an `events.tsv`.
+- Reads the recording and its triggers (markers sent during the task), whatever the system and file type.
+- Removes bad channels. A channel is set aside if its detector was saturated (received too much light) for 2 s or more, or if its
+  signal looks like noise rather than physiology. The noise test is QCoD, which uses the fact that a clean channel's power is
+  concentrated at low frequencies. Shorter gaps are filled in.
+- Converts the signal to optical density, which is the log of each channel's light relative to its own average. This puts all
+  channels on one scale, and the corrections below work on the optical density.
+- Corrects motion. Head movement shifts the optodes against the skin and creates spikes and steps. The default, wavelet correction,
+  removes sudden outlying changes while keeping slower ones.
+- Bandpass filters the signal (0.008-0.2 Hz by default). The filter removes slow drift below the band and fast noise, such as the
+  heartbeat, above the band.
+- Removes measured motion in NIRSport2 recordings with accelerometers, by regressing out the part of the signal that follows the
+  accelerometer and gyroscope.
+- Removes scalp signal in caps with short channels, when this step is turned on. Short channels (about 8 mm) see mostly the scalp,
+  so their signal is regressed out of each nearby regular channel.
+- Converts optical density to changes in hemoglobin. Oxygenated and deoxygenated blood absorb the two wavelengths of light by different
+  amounts, so comparing the two wavelengths shows how much each kind of hemoglobin changed (the modified Beer-Lambert law). The result is
+  oxyhemoglobin (HbO), deoxyhemoglobin (HbR) and their sum (HbT). These are changes relative to the recording's average, not absolute amounts.
+- Also z-scores each channel (scales each channel to mean 0, SD 1) in a separate copy.
+- Saves two versions of each scan (one with all channels and one with noisy channels removed), a quality report, and the triggers
+  as an `events.tsv`.
 
 </details>
 
