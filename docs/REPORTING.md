@@ -89,6 +89,41 @@ Report any setting you changed.
 >   long). The QCoD screen has no duration, because QCoD is computed once over the whole recording. Some methods sections attach the 2 s to
 >   the QCoD criterion.
 
+## Channel numbers and positions
+
+I strongly encourage reporting the channels in each region of interest by their 10-10 positions (for example, source at F3, detector at F5) instead of only by channel number. Channel numbers come from the montage file, so
+"channel 1" means nothing to a reader with a different montage. The table shows where each piece of information is.
+
+| Information | Where to find the information |
+|---|---|
+| Channel number, source number, detector number, distance, and long or short | `<scan>_qc_channels.csv`, next to the preprocessed files, or `qcReport.channels` inside each output file. Channel numbers match the columns of `oxy` and `z_oxy`. |
+| 10-10 name of each source and detector | `probeInfo.probes.labels_s` and `probeInfo.probes.labels_d` in the `*_probeInfo.mat` file that NIRx saves in the scan's raw folder. The montage folder has the same information in `Standard_probeInfo.mat`. |
+| Estimated MNI coordinates | `channel_mnicoords.csv`, with one row per channel in the same order. The pipeline writes this file when a `digpts.txt` file was found, and `mniTableMaker.m` makes the same table from a montage folder. |
+| Picture of the montage | NIRSite, or the image and PDF files in the montage folder |
+| Number of participants who kept each channel | `QAreport_allch_channelskept.csv`, from `channelLossOnly.m` |
+
+This code makes one table with the channel number and the 10-10 position of every channel:
+
+```matlab
+C = readtable('/path/to/<scan>_qc_channels.csv');      % one row per channel
+P = load('/path/to/<scan>_probeInfo.mat');             % or the montage's Standard_probeInfo.mat
+srcLabels = string(P.probeInfo.probes.labels_s);
+detLabels = string(P.probeInfo.probes.labels_d);
+T = table(C.channel, reshape(srcLabels(C.source), [], 1), reshape(detLabels(C.detector), [], 1), C.dist_mm, string(C.type), ...
+    'VariableNames', {'channel', 'source_10_10', 'detector_10_10', 'distance_mm', 'type'});
+writetable(T, 'channel_positions.csv');
+```
+
+**Check the table before using the positions in a paper:**
+
+- Labels such as `S006` or `D16` are not 10-10 names. They appear when a source or detector has no 10-10 name in the montage file, which is common for short-channel detectors. For a short channel, report the position of the
+  source. For any other channel, look up the nearest 10-10 position in NIRSite.
+- Use the montage file from the recording itself. If the montage changed during the study, make one table per montage.
+- These are planned positions. The `digpts.txt` file that comes with a NIRx montage describes the planned layout too, so the MNI coordinates are the same for everyone unless positions were measured for each participant.
+- The MNI coordinates are the midpoint between the source and the detector, matched to MNI space from four landmarks (Nz, Cz, the left ear and Iz). These points lie near the scalp and are not projected onto the brain's surface, which is worth stating in the paper.
+
+In the paper, also say how the regions were defined, when they were defined, how channels were combined, and how missing channels were handled ([Removed channels and ROIs](OUTPUTS.md#removed-channels-and-rois)).
+
 ---
 
 **← Return to [Choosing a bandpass](CHOOSING_A_BANDPASS.md)**

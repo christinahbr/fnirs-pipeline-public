@@ -195,7 +195,9 @@ which numbers the file types:
 | `.nirs` | device 2. A `.snirf` file beside the `.nirs` file supplies the accelerometer data at their full sampling rate. |
 | `.snirf` alone | device 3 |
 
-If a `digpts.txt` file is present, the pipeline uses that file to write channel MNI coordinates.
+If a `digpts.txt` file is present, the pipeline uses that file to write channel MNI coordinates. The `digpts.txt` file that comes with a NIRx montage describes the planned layout, so the
+coordinates are the same for every participant. If you measured positions for each participant (for example, with a digitizer), save them in the same format in that participant's scan folder to get individual coordinates.
+[Channel numbers and positions](REPORTING.md#channel-numbers-and-positions) says where to find the coordinates and how to report them.
 
 **The folders are checked before anything is processed.** You tell the pipeline how many subjects are in each group and how many scans
 each subject has. If a group has the wrong number of subjects, or a subject has the wrong number of scans, the pipeline stops and lists every

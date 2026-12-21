@@ -1,4 +1,4 @@
-# fnirs-pipeline
+# fNIRS Preprocessing Pipeline for NIRx Data
 
 This repo holds MATLAB code that preprocesses fNIRS data recorded with NIRx systems (NIRSport2 with Aurora, NIRScout or NIRSport1
 with NIRStar). The code takes the raw recordings of a whole study, removes bad channels, motion artifacts and noise, and gives you oxy- and
@@ -80,7 +80,7 @@ the [Reference](docs/REFERENCE.md) page.
    | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
    | Folder window | Where your data are | nothing | Pick the folder that holds all your data. |
 
-   When to choose something else:
+   Reasons to change a default:
 
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
    - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
@@ -165,7 +165,7 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | [Setting up a new study](docs/NEW_STUDY.md) | Explains how to set up a new study and how settings and overrides work. |
 | [Conversation studies](docs/CONVERSATION_STUDIES.md) | Covers the choices that matter more when people talk. |
 | [Choosing a bandpass](docs/CHOOSING_A_BANDPASS.md) | Explains how to choose a bandpass. |
-| [Reporting preprocessing in a paper](docs/REPORTING.md) | Gives text for describing the preprocessing in a paper. |
+| [Reporting preprocessing in a paper](docs/REPORTING.md) | Gives text for describing the preprocessing in a paper, and says where to find channel numbers and positions. |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Lists common problems and their fixes. |
 | [Glossary](docs/GLOSSARY.md) | Defines the terms used in this guide. |
 | [Reference](docs/REFERENCE.md) | Collects material for experts and for maintaining the code. |
