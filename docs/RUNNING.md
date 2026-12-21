@@ -124,4 +124,4 @@ The helper scripts kept from fNIRSpreProcessing still work: `5_qualityControl/te
 
 **← Return to [Writing a trigger spec](TRIGGER_SPEC.md)**
 
-**Continue to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md) →**
+**Continue to [Using the outputs](OUTPUTS.md) →**

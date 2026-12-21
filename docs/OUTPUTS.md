@@ -131,6 +131,6 @@ to the uncensored result. The tools and an example are under
 
 ---
 
-**← Return to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md)**
+**← Return to [Running the pipeline](RUNNING.md)**
 
-**Continue to [Setting up a new study](NEW_STUDY.md) →**
+**Continue to [Troubleshooting](TROUBLESHOOTING.md) →**

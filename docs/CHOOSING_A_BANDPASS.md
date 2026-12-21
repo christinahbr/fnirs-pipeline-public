@@ -95,6 +95,6 @@ To use another band for a run, pass the band as an override (see [Settings and o
 
 ---
 
-**← Return to [Conversation studies](CONVERSATION_STUDIES.md)**
+**← Return to [Motion detection and correction](MOTION.md)**
 
-**Continue to [Reporting preprocessing in a paper](REPORTING.md) →**
+**Continue to [Conversation studies](CONVERSATION_STUDIES.md) →**

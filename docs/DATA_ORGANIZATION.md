@@ -228,6 +228,6 @@ None of these tools change your raw files, except `folderRename` when you tell `
 
 ---
 
-**← Return to the [list of pages](../README.md#pages)**
+**← Return to [the list of pages](../README.md#pages)**
 
 **Continue to [Checking triggers and building a segmentation sheet](TRIGGERS.md) →**

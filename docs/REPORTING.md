@@ -126,6 +126,4 @@ In the paper, also say how the regions were defined, when they were defined, how
 
 ---
 
-**← Return to [Choosing a bandpass](CHOOSING_A_BANDPASS.md)**
-
-**Continue to [Troubleshooting](TROUBLESHOOTING.md) →**
+**← Return to [Optional ISC checks](OPTIONAL_ISC_CHECKS.md)**

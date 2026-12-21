@@ -63,6 +63,6 @@ The override is saved in the output too.
 
 ---
 
-**← Return to [Using the outputs](OUTPUTS.md)**
+**← Return to [Troubleshooting](TROUBLESHOOTING.md)**
 
-**Continue to [Conversation studies](CONVERSATION_STUDIES.md) →**
+**Continue to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md) →**

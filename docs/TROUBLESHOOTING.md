@@ -20,4 +20,6 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 
 ---
 
-**← Return to [Reporting preprocessing in a paper](REPORTING.md)**
+**← Return to [Using the outputs](OUTPUTS.md)**
+
+**Continue to [Setting up a new study](NEW_STUDY.md) →**

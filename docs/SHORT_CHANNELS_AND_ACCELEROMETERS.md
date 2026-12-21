@@ -145,6 +145,6 @@ signal ([Method notes](METHOD_NOTES.md)). You do not need to enter them as auxil
 
 ---
 
-**← Return to [Running the pipeline](RUNNING.md)**
+**← Return to [Setting up a new study](NEW_STUDY.md)**
 
-**Continue to [Using the outputs](OUTPUTS.md) →**
+**Continue to [Motion detection and correction](MOTION.md) →**

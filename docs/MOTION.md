@@ -89,4 +89,6 @@ The next figure groups the methods by the part of the recording each one changes
 
 ---
 
-**← Return to [Method notes](METHOD_NOTES.md)**
+**← Return to [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md)**
+
+**Continue to [Choosing a bandpass](CHOOSING_A_BANDPASS.md) →**

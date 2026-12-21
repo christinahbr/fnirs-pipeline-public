@@ -35,4 +35,4 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 
 ---
 
-**← Return to [Troubleshooting](TROUBLESHOOTING.md)**
+**← Return to [the list of pages](../README.md#pages)**

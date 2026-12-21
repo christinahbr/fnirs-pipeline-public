@@ -133,4 +133,4 @@ The Homer2 functions were also compared with Homer3 line by line. The results ar
 
 ---
 
-**← Return to [Reference](REFERENCE.md)**
+**← Return to [the list of pages](../README.md#pages)**

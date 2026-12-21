@@ -171,7 +171,9 @@ your own scans, run `toolbox/helperScripts/practiceProcess.m`.
 
 ## Pages
 
-The rest of the guide is split into the pages below, in the order a new user would need them.
+The rest of the guide is grouped by task. The first three groups are in the order a new user would need them.
+
+### Prepare the data and run the pipeline
 
 | Page | Contents |
 |---|---|
@@ -179,21 +181,36 @@ The rest of the guide is split into the pages below, in the order a new user wou
 | [Checking triggers and building a segmentation sheet](docs/TRIGGERS.md) | Explains how to check triggers and build a segmentation sheet. Optional if you are not using triggers yet. |
 | [Writing a trigger spec](docs/TRIGGER_SPEC.md) | Gives the format of the file that lists expected triggers and defines segments, and explains the pop-ups that build the file. Optional. |
 | [Running the pipeline](docs/RUNNING.md) | Explains the pop-ups, the run options, trimming and the helper scripts. |
-| [Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md) | Explains how short channels and accelerometers are used. |
 | [Using the outputs](docs/OUTPUTS.md) | Describes the output files and how to analyze them. |
-| [Setting up a new study](docs/NEW_STUDY.md) | Explains how to set up a new study and how settings and overrides work. |
-| [Conversation studies](docs/CONVERSATION_STUDIES.md) | Covers the choices that matter more when people talk. |
-| [Choosing a bandpass](docs/CHOOSING_A_BANDPASS.md) | Explains how to choose a bandpass. |
-| [Reporting preprocessing in a paper](docs/REPORTING.md) | Gives text for describing the preprocessing in a paper, and says where to find channel numbers and positions. |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Lists common problems and their fixes. |
-| [Glossary](docs/GLOSSARY.md) | Defines the terms used in this guide. |
-| [Reference](docs/REFERENCE.md) | Collects material for experts and for maintaining the code. |
-| [Bug fixes and changes](docs/CHANGES.md) | Lists the bug fixes, added features and removed options since the lab's earlier code. |
-| [Parameters, options and sources](docs/PARAMETERS.md) | Gives the value and source of every setting. |
-| [Optional ISC checks](docs/OPTIONAL_ISC_CHECKS.md) | Lists the optional tools for checking an ISC or partner-coupling result, none of which run during preprocessing. |
-| [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling and the accelerometer regression. |
+
+### Choose settings for a study
+
+| Page | Contents |
+|---|---|
+| [Setting up a new study](docs/NEW_STUDY.md) | Explains how to set up a new study and how settings and overrides work. |
+| [Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md) | Explains how short channels and accelerometers are used. |
 | [Motion detection and correction](docs/MOTION.md) | Describes motion detection and the correction options, and compares the methods on real data. |
+| [Choosing a bandpass](docs/CHOOSING_A_BANDPASS.md) | Explains how to choose a bandpass. |
+| [Conversation studies](docs/CONVERSATION_STUDIES.md) | Covers the choices that matter more when people talk. |
+
+### Check and report results
+
+| Page | Contents |
+|---|---|
+| [Optional ISC checks](docs/OPTIONAL_ISC_CHECKS.md) | Lists the optional tools for checking an ISC or partner-coupling result, none of which run during preprocessing. |
+| [Reporting preprocessing in a paper](docs/REPORTING.md) | Gives text for describing the preprocessing in a paper, and says where to find channel numbers and positions. |
+
+### Look up details
+
+| Page | Contents |
+|---|---|
+| [Glossary](docs/GLOSSARY.md) | Defines the terms used in this guide. |
+| [Parameters, options and sources](docs/PARAMETERS.md) | Gives the value and source of every setting. |
+| [Method notes](docs/METHOD_NOTES.md) | Gives the reasons behind edge handling and the accelerometer regression. |
 | [Comparison with Homer2, Homer3 and AnalyzIR](docs/TOOLBOX_COMPARISON.md) | Explains how the logic and default settings of the four differ, and why this pipeline cleans the signal before computing synchrony. |
+| [Bug fixes and changes](docs/CHANGES.md) | Lists the bug fixes, added features and removed options since the lab's earlier code. |
+| [Reference](docs/REFERENCE.md) | Collects material for experts and for maintaining the code. |
 
 ## Credit and license
 

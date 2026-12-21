@@ -33,6 +33,6 @@ frequencies (below about 0.01 Hz) carry most of that shared part.
 
 ---
 
-**← Return to [Setting up a new study](NEW_STUDY.md)**
+**← Return to [Choosing a bandpass](CHOOSING_A_BANDPASS.md)**
 
-**Continue to [Choosing a bandpass](CHOOSING_A_BANDPASS.md) →**
+**Continue to [Optional ISC checks](OPTIONAL_ISC_CHECKS.md) →**

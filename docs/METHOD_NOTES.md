@@ -39,4 +39,4 @@ A sensor set that is absent, constant or all NaN is ignored, which gives the sam
 
 ---
 
-**← Return to [Reference](REFERENCE.md)**
+**← Return to [the list of pages](../README.md#pages)**

@@ -190,4 +190,4 @@ The software sources are preprocessingfNIRS (S. Burns), https://github.com/smbur
 
 ---
 
-**← Return to [Reference](REFERENCE.md)**
+**← Return to [the list of pages](../README.md#pages)**
