@@ -7,19 +7,14 @@ deoxyhemoglobin time series ready for analysis, with a quality report for every 
 Burns's [preprocessingfNIRS](https://github.com/smburns47/preprocessingfNIRS). Most of the code and the step-based layout come from
 those repos.
 
-Two differences from fNIRSpreProcessing affect which data the pipeline uses to clean the signal:
+![Pipeline features, each with a small illustration. Built-in short-channel and accelerometer regression: scalp signal is regressed out by default when the montage lists short channels, and head movement measured by NIRSport2 accelerometers and gyroscopes is also regressed out, after wavelet motion correction. More quality control features: a quality report is saved for every scan, with a summary table for the whole study, and triggers are compared with the ones you expect and corrected if needed. Greater convenience and flexibility: one script runs every step for single subjects, dyads and larger groups, with one or more scans each. Broader support for file types: NIRx recordings, .snirf files and BIDS datasets are read directly. A record of how each scan was processed: the settings used for each scan are saved in its preprocessed .mat file, as pipelineParamsUsed.](docs/images/pipeline_features.png)
 
-- **Short channels** are now used by default whenever the montage lists them. They remove scalp signal, and I recommend recording them
-  whenever your equipment allows. In fNIRSpreProcessing, short-channel regression was off by default, and a bug kept it from changing the data.
-- **Accelerometers and gyroscopes** are now found automatically in NIRSport2 recordings and used to remove measured motion. fNIRSpreProcessing
-  only saved the sensor data.
-
-Both are saved with the rest of the NIRS recording, so you do not need to add any files. The pipeline also runs without them. See
-[Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md), and [Bug fixes and changes](docs/CHANGES.md) for the full list of differences.
+[Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md) explains how the pipeline uses both.
 
 The pipeline was developed and tested on naturalistic hyperscanning and inter-subject correlation (ISC) data, namely conversations
 between partners (NIRScout and NIRSport2) and video viewing. **Only these two NIRx systems have been tested.** The code also reads NIRSport1
-recordings, which have not been tested. Some choices matter more when people talk. Those choices are collected in [Conversation studies](docs/CONVERSATION_STUDIES.md).
+recordings, which have not been tested. Talking changes breathing, blood flow and head movement, which can
+look like brain activity or synchrony. [Conversation studies](docs/CONVERSATION_STUDIES.md) explains how to choose the filter band, short-channel and motion settings for conversation data.
 
 **One script, [`toolbox/runNIRSPreproc.m`](toolbox/runNIRSPreproc.m), runs the full preprocessing pipeline.** Open the script in MATLAB, press Run and answer the
 pop-ups. The script then runs every preprocessing step on every scan in your study. The other scripts in the Quick start help you prepare
@@ -128,7 +123,7 @@ automatically during step 9 of the Quick start:
 
 ![Ten preprocessing steps in order: read the recording, remove bad channels, optical density, motion correction, bandpass filter, accelerometer regression (some recordings only), short-channel regression (some recordings only), conversion to HbO and HbR, z-scored copy, save. The figure lists the default and the other options for motion correction (default wavelet), the bandpass (default 0.008-0.2 Hz), accelerometer regression and short-channel regression.](docs/images/preprocessing_steps.png)
 
-**Script for each step.** You only run [`runNIRSPreproc`](toolbox/runNIRSPreproc.m), which calls the other scripts for you. The table is for looking up the code behind a step.
+**Script for each step.** [`runNIRSPreproc`](toolbox/runNIRSPreproc.m) runs all of these steps in order. To read or change the code for a step, open the script listed in the table.
 `runNIRSPreproc` opens the pop-ups and calls [`preprocessStudy`](toolbox/1_design_extract/preprocessStudy.m), which finds the scans and runs [`preprocessScan`](toolbox/1_design_extract/preprocessScan.m)
 on each one. [`fNIRSFilterPipeline`](toolbox/4_filtering/fNIRSFilterPipeline.m) runs the steps from the conversion to optical density through the z-scored copy.
 
