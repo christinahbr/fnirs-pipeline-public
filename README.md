@@ -15,13 +15,15 @@ If you are new to fNIRS preprocessing, read [Preprocessing steps](#preprocessing
 [Glossary](docs/GLOSSARY.md). Then follow the Quick start. Material for experts and for maintaining the code is collected on
 the [Reference](docs/REFERENCE.md) page.
 
-## Required and optional parts
+## Materials and optional features
 
-![Three tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Your steps, numbered as in the Quick start: organize the recordings (required), make a settings file (recommended), check the folders (recommended), check the triggers (optional), run the preprocessing, which runs all of the preprocessing steps (required), and check the quality (recommended). Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
+![Two tables. Materials: MATLAB and three toolboxes, this repo, and your raw recordings. Optional features: short channels, accelerometers, BIDS format, a compiled file, and trimming.](docs/images/required_optional.png)
 
 ## Quick start
 
-1. Make sure MATLAB has the [Signal Processing](https://www.mathworks.com/products/signal.html),
+Each step is marked **Required**, **Recommended** or **Optional**.
+
+1. **Required: Install MATLAB and three toolboxes.** Make sure MATLAB has the [Signal Processing](https://www.mathworks.com/products/signal.html),
    [Statistics and Machine Learning](https://www.mathworks.com/products/statistics.html) and
    [Wavelet](https://www.mathworks.com/products/wavelet.html) toolboxes installed. The pipeline was tested on R2026a. Homer2 and Homer3
    are not needed.
@@ -44,12 +46,12 @@ the [Reference](docs/REFERENCE.md) page.
 
    </details>
 
-2. Download or clone this repo. **If your data are in cloud storage (such as Box), make the data folder available offline or copy the folder to
+2. **Required: Download the pipeline.** Download or clone this repo. **If your data are in cloud storage (such as Box), make the data folder available offline or copy the folder to
    your computer.** The pipeline reads every file, and files that are only in the cloud slow the run down or make the run fail.
-3. If you already have NIRx recordings, put each recording's folder (all the files the recording software wrote) at
+3. **Required: Organize your recordings.** If you already have NIRx recordings, put each recording's folder (all the files the recording software wrote) at
    `DATA/SUBJECT/SCAN/`, or at `DATA/GROUP/SUBJECT/SCAN/` for dyads. See [Data organization](docs/DATA_ORGANIZATION.md) for details. The file
    names inside do not matter. [BIDS (Brain Imaging Data Structure)](https://bids.neuroimaging.io/) is also supported. BIDS is optional, and recommended if you plan to share the data.
-4. I recommend making a settings file for every study, for three reasons. Every scan in the study is processed with the same settings,
+4. **Recommended: Make a settings file.** I recommend making a settings file for every study, for three reasons. Every scan in the study is processed with the same settings,
    even if you run the pipeline again months later or someone else runs it. The settings your study changed from the defaults are written down in one place, which helps when you
    describe the preprocessing in a paper. Your study's settings also stay the same if the pipeline's defaults change in a later version.
 
@@ -57,15 +59,15 @@ the [Reference](docs/REFERENCE.md) page.
    You will enter its full path in the first pop-up of step 8. The copy lists every setting at its default value from
    `settings/defaults.json`, with a note on the options for each section, so nothing changes until you edit a value
    ([Setting up a new study](docs/NEW_STUDY.md)).
-5. In MATLAB, add the toolbox to the path with `addpath(genpath('/path/to/fnirs-pipeline/toolbox'))`.
-6. Optional: to see how each step changes your data, try one scan before a full run. Open `toolbox/helperScripts/practiceProcess.m`, set `scanfolder` to one scan's
+5. **Required: Add the toolbox to the MATLAB path.** In MATLAB, add the toolbox to the path with `addpath(genpath('/path/to/fnirs-pipeline/toolbox'))`.
+6. **Optional: Try one scan first.** To see how each step changes your data, try one scan before a full run. Open `toolbox/helperScripts/practiceProcess.m`, set `scanfolder` to one scan's
    folder (and `overridesFile` to your file from step 4), and run the script section by section.
-7. Check the folders and triggers. Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
+7. **Recommended: Check the folders. Optional: Check the triggers.** Open `toolbox/0_checkData/checkStudy.m`, fill in the inputs at the top (data folder, subjects per
    group, scans per subject) and run the script. The script lists every scan found and any trigger problems. Fix any folder problems. The trigger
    problems can wait if you are not using triggers yet, because preprocessing does not need them. If you will cut
    analysis windows from triggers, also give the script a trigger spec. A trigger spec is a CSV file that says which triggers each scan should
    have and which windows to cut from them. `makeTriggerSpec` builds one by asking questions in pop-ups ([Writing a trigger spec](docs/TRIGGER_SPEC.md)).
-8. Run the preprocessing. **The pipeline has only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
+8. **Required: Run the preprocessing.** The pipeline has **only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
    checking the output of one scan closely before a full run (step 6). Open `toolbox/runNIRSPreproc.m` and press Run. Seven pop-ups open one after another. The table shows each pop-up's
    question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
    anything is processed.
@@ -89,11 +91,11 @@ the [Reference](docs/REFERENCE.md) page.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
    - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).
 
-9. Check whether every scan was processed. The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
+9. **Recommended: Check whether every scan was processed.** The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
    and a table of every scan's status. A scan that fails is listed with its error, and the others are still processed.
-10. Check quality. Running `T = compileQCReports('/path/to/data/PreProcessedFiles'); disp(T)` puts every scan's quality summary in one
+10. **Recommended: Check the quality.** Running `T = compileQCReports('/path/to/data/PreProcessedFiles'); disp(T)` puts every scan's quality summary in one
     table. Then check what is left in the channels you will analyze ([Removed channels and ROIs](docs/OUTPUTS.md#removed-channels-and-rois)).
-11. For analysis, load the `_preprocessed_nonoisych.mat` files ([Using the outputs](docs/OUTPUTS.md)).
+11. **Required for analysis: Load the preprocessed files.** For analysis, load the `_preprocessed_nonoisych.mat` files ([Using the outputs](docs/OUTPUTS.md)).
 
 ## Preprocessing steps
 
