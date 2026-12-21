@@ -21,12 +21,16 @@ The first part of the figure shows where each toolbox deals with four sources of
 
 ## Why AnalyzIR does not filter or correct motion
 
-fNIRS noise breaks two assumptions of ordinary regression. Neighboring samples resemble each other, and motion adds extreme values. Both make
-ordinary p-values too small (Huppert, 2016). AnalyzIR's default model, AR-IRLS (Barker et al., 2013), handles both inside the GLM:
+Standard statistical tests make two assumptions that fNIRS data usually break, and breaking either one can make p-values too small (Huppert, 2016):
 
-- **Prewhitening** estimates how much each sample can be predicted from the samples before, and removes that predictable part from the data and
-  the model.
-- **Robust regression** gives extreme samples, such as motion spikes, less weight.
+- **Each sample adds new information.** fNIRS signals change slowly, so each sample is similar to the ones just before (autocorrelation). A
+  recording with thousands of samples therefore contains far fewer independent ones. A standard test counts every sample as independent, so
+  p-values are too small and false positives are common. For the same reason, two unrelated slow signals can look correlated by chance.
+- **Extreme values are rare.** Head movement adds spikes, and a few large spikes can strongly affect a result.
+
+AnalyzIR's default model, AR-IRLS (Barker et al., 2013), handles both inside the GLM. **Prewhitening** addresses the first problem by estimating how
+much each sample can be predicted from the samples before, then removing that predictable part from the data and the model. **Robust
+regression** addresses the second by giving extreme samples less weight.
 
 Because the model deals with both problems, Santosa et al. (2018) recommend changing the data as little as possible, and their preferred
 pipeline has no motion correction and no filtering. They say that filtering or correcting the data usually makes the estimated effects
@@ -34,7 +38,7 @@ larger, and that no single approach suits every study.
 
 ## Why this pipeline filters and corrects motion
 
-**ISC has no model to hold the noise.** A GLM compares the signal with a design built from the stimulus times, and noise can be modeled in what
+**ISC cannot tell shared noise from shared brain activity, so noise is reduced first.** A GLM compares the signal with a design built from the stimulus times, and noise can be modeled in what
 is left over. ISC compares one person's signal with another person's. Anything left in both signals, including shared drift, breathing or motion, counts
 toward the correlation. Noise therefore has to be reduced before the correlation is computed.
 
@@ -50,9 +54,11 @@ Between partners, most of a slow shared signal is removed along with the noise.
 
 ![Simulated data in three steps. GLM: a true response plus slow, drifting noise gives the measured signal, which is compared with the model's prediction. The estimated response is 1.00 before and 0.99 after prewhitening (true value 1.00), and false positives fall from 74% to 7%. Conversation: a shared slow signal plus each person's own noise gives Partner A and Partner B. The correlation between partners falls from 0.50 to 0.03, and false positives fall from 73% to 5%.](images/prewhitening.png)
 
-**The autocorrelation problem still has to be solved.** Filtering makes neighboring samples even more alike, so an ordinary p-value for a
-correlation is far too small ([Choosing a bandpass](CHOOSING_A_BANDPASS.md)). AnalyzIR solves this by prewhitening. This pipeline leaves the
-signal as is and builds the null from the data, with circular shifts or re-paired partners ([Optional ISC checks](OPTIONAL_ISC_CHECKS.md)).
+**Autocorrelation still has to be handled.** Filtering makes neighboring samples even more alike, so a standard p-value for a correlation is
+far too small ([Choosing a bandpass](CHOOSING_A_BANDPASS.md)). AnalyzIR handles autocorrelation by prewhitening the signal. This pipeline does
+not prewhiten the signal, and handles autocorrelation in the significance test instead, by comparing the result with results from circularly shifted signals or re-paired
+partners. These comparisons are just as autocorrelated as the real data, so they show how large a correlation can be by chance
+([Optional ISC checks](OPTIONAL_ISC_CHECKS.md)).
 
 **The cost of cleaning first** is that every step can remove some real signal, and the result depends on choices such as the band. For that reason I
 suggest reporting at least one alternative band.
@@ -95,7 +101,7 @@ Three practical consequences:
 | Event-related conversation analysis, with each person's own response to the annotated moments | Homer3 or AnalyzIR, with the annotated moments as events in a GLM and speech as a regressor |
 | Task study with a lot of motion or few trials | AnalyzIR may suit the data well, because its model gives motion spikes less weight instead of dropping trials. |
 | Shared video or story (group-level or dyad-level ISC), or whole conversation (dyad-level ISC) | This pipeline |
-| Hyperscanning, asking about moment-to-moment coupling after each person's own autocorrelation is removed | AnalyzIR's `Hyperscanning` module |
+| Hyperscanning studies that ask whether partners' signals change at the same moments, beyond what each person's own past signal predicts | AnalyzIR's `Hyperscanning` module |
 
 ## Code shared with the other toolboxes
 
