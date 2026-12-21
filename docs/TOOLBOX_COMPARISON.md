@@ -8,6 +8,7 @@ channel, which is then correlated between people. Most of the differences on thi
 
 AnalyzIR was built mainly for task responses. The toolbox also includes connectivity and hyperscanning modules for synchrony between two
 people, but the paper describing the toolbox (Santosa et al., 2018) does not discuss inter-subject correlation (ISC) during shared videos or stories.
+The same group has measured synchrony between partners watching a movie together, as a control condition (Fishburn et al., 2018).
 
 ## The logic of each toolbox
 
@@ -131,6 +132,7 @@ The Homer2 functions were also compared with Homer3 line by line. The results ar
 **Papers:**
 
 - Barker JW, Aarabi A, Huppert TJ (2013). Autoregressive model based algorithm for correcting motion and serially correlated errors in fNIRS. *Biomedical Optics Express* 4(8):1366-1379. doi:10.1364/BOE.4.001366
+- Fishburn FA, Murty VP, Hlutkowsky CO, MacGillivray CE, Bemis LM, Murphy ME, Huppert TJ, Perlman SB (2018). Putting our heads together: interpersonal neural synchronization as a biological mechanism for shared intentionality. *Social Cognitive and Affective Neuroscience* 13(8):841-849. doi:10.1093/scan/nsy060
 - Huppert TJ (2016). Commentary on the statistical properties of noise and its implication on general linear models in functional near-infrared spectroscopy. *Neurophotonics* 3(1):010401. doi:10.1117/1.NPh.3.1.010401
 - Huppert TJ, Diamond SG, Franceschini MA, Boas DA (2009). HomER: a review of time-series analysis methods for near-infrared spectroscopy of the brain. *Applied Optics* 48(10):D280-D298. doi:10.1364/AO.48.00D280
 - Santosa H, Aarabi A, Perlman SB, Huppert TJ (2017). Characterization and correction of the false-discovery rates in resting state connectivity using functional near-infrared spectroscopy. *Journal of Biomedical Optics* 22(5):055002. doi:10.1117/1.JBO.22.5.055002
