@@ -97,7 +97,8 @@ Steps you can skip are marked **Recommended** or **Optional**.
    | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
    | Folder window | Where your data are | nothing | Pick the folder that holds all your data. |
 
-   Here are some reasons you might change a default:
+   <details>
+   <summary>Here are some reasons you might change a default</summary>
 
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
    - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
@@ -105,6 +106,8 @@ Steps you can skip are marked **Recommended** or **Optional**.
    - **Device:** Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
    - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).
+
+   </details>
 
 10. **Recommended: Check whether every scan was processed.** The Command Window shows `Preprocessing N scans`, one line per scan, a summary such as `Done: 40 processed, 2 no data`,
     and a table of every scan's status. A scan that fails is listed with its error, and the others are still processed.
