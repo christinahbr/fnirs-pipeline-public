@@ -39,7 +39,7 @@ The pop-up asks whether to do this:
 
 ![Decision chart for short channels. If the montage defines none, use Automatic. If the optodes were not on the cap, use No. Otherwise use Yes when a scan without short channels should be left out with an error, and Automatic when such a scan should be processed without the regression. Below, the four options for ssr.regressor: nearest (default), the nearest short channel; correlated, the short channel most correlated with the long channel; mean, the average of all usable short channels; pca, up to 6 principal components of all usable short channels.](images/short_channel_choice.png)
 
-- **Use the study setting** (the pop-up's default) follows whatever your study's overrides file says (`ssr.doSSR`). Without an
+- **Default** (the pop-up's first option, shown with its value, for example "Default (Automatic)") follows whatever your study's overrides file says (`ssr.doSSR`). Without an
   overrides file, the default in `settings/defaults.json` is used, which is automatic. Set the option once in the overrides file so every run of
   the study does the same.
 - **Automatic** regresses them out when the montage lists short channels, whether or not they were plugged in. Recordings without short channels are processed without the regression, and `ssrInfo`
@@ -71,7 +71,7 @@ long channel first and compute ISC on the cleaned data, as AnalyzIR's own short-
 Lanka, Bortfeld & Huppert (2022) recommend for connectivity. The permutation nulls (circular shifts, non-partner pairs) are built from
 the same cleaned data as the real pairs, so the prefilter does not bias the test.
 
-**There are four ways to build the scalp signal** (`ssr.regressor` in the overrides file). Each one is used by a published toolbox:
+**There are five ways to build the scalp signal** (`ssr.regressor` in the overrides file). Each one is used by a published toolbox:
 
 | Option | Signal regressed out of each long channel | Also used by |
 |---|---|---|
@@ -79,6 +79,7 @@ the same cleaned data as the real pairs, so the prefilter does not bias the test
 | `"correlated"` | The short channel most correlated with the long channel | Homer3 (its default) |
 | `"mean"` | The average of all usable short channels | Homer3 (an option), Luke et al. (2021) |
 | `"pca"` | Up to 6 principal components of all usable short channels, entered together | AnalyzIR (`ShortDistanceFilter`, which its connectivity module also uses) |
+| `"tcca"` | Regressors from temporally embedded CCA of the short channels and the accelerometer, learned from a rest recording or a window of the same recording (von Lühmann et al., 2020) | Homer3 (`hmrR_tCCA`) |
 
 Labs differ in the approach they use. When 38 teams analyzed the same fNIRS data, 46% of the teams that used a GLM entered individual short
 channels as single regressors, 39% entered several regressors at once (raw short channels or their principal components), and 6% used the first principal component (Yücel et
@@ -89,17 +90,26 @@ al., 2025, as summarized by Lemaire et al., 2026). Several comparisons favor usi
   components.
 - Lemaire et al. (2026) found that pooling all short channels outperformed the nearest or the most correlated one, and that principal
   components outperformed the average.
+- Klein et al. (2023) compared correction methods in older adults, with simulated responses added to rest recordings (23 people) and a real
+  motor task (24 people). Regression on the nearest short channel "performed poorest" of the methods that used short channels and "in some
+  cases performed worse than methods without SDCs", while a GLM with all 8 short channels performed best. The authors suggest that "the closest
+  SDC is not necessarily the best choice".
 
-These studies tested task responses in a GLM, not ISC, and Lemaire et al. tested 16 people. Wyser et al. (2020) argue for keeping local information as well, because scalp
+These studies tested task responses in a GLM, not ISC, and Lemaire et al. tested 16 people. The same four options (nearest, most correlated, average, principal components) are listed in preregistration guidance (Schroeder et al., 2023) and in a review (Klein, 2024), neither of which names one as best. Wyser et al. (2020) argue for keeping local information as well, because scalp
 blood flow differs across the head. The default stays with the nearest short channel so that results remain comparable with earlier output. I suggest reporting
 which option was used, and `"pca"` or `"mean"` is a reasonable sensitivity check. Full citations are in
 [Parameters](PARAMETERS.md).
+
+To make the sensitivity check in one run, set `ssrVersions` when you start the run, for example
+`cfg.ssrVersions = {'nearest','mean','pca'}`. The study is then preprocessed once per regressor, and each version goes to its own
+subfolder of the output folder (`ssr-nearest`, `ssr-mean`, `ssr-pca`), with the same settings otherwise ([Running the pipeline](RUNNING.md)).
+A scan without usable short channels gets the same output in every version.
 
 **With `"nearest"`,** each long channel is regressed on its nearest short channel, fitted over the whole recording after the bandpass. If that nearest short
 channel is unusable (the short channel failed the channel screen, or is flat), the long channel uses the nearest usable short channel instead
 (`ssr.fallbackToNextShort = true`, the default). This was a judgment call. The argument against the fallback is that Gagnon et al.
 (2012) found that a short channel helps less the farther the short channel is from the long channel, with a practical benefit only within about
-1.5 cm, and on a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of my studies).
+1.5 cm. They also found that slow scalp fluctuations (around 0.1 Hz, the range synchrony analyses use) are less uniform across the head than cardiac ones, so a distant short channel matches a long channel's slow scalp signal less well. On a 40-long / 8-short NIRSport2 montage every fallback is more than 15 mm away (median about 70 mm in one of my studies).
 The arguments for the fallback are that without a fallback about 6% of long channels keep all of their scalp signal, that scalp hemodynamics are
 largely shared across the head (short channels correlate 0.69-0.92; Wyser et al., 2020), so a distant short channel still removes the
 shared part, and that Homer3's nearest-channel option (`flagNuisanceRMethod` 0) falls back the same way. Homer3's default (1) picks the most
@@ -114,7 +124,7 @@ motion-correction methods that work in optical density:
 
 | Motion correction | Accelerometer regression | Short-channel regression |
 |---|---|---|
-| `'wavelet'` (default), `'tpca'`, `'tddr'`, `'spatialPC'`, `'ssrOnly'`, `'none'` | runs | runs |
+| `'wavelet'` (default), `'tpca'`, `'tddr'`, `'spline'`, `'splineSG'`, `'splineWavelet'`, `'spatialPC'`, `'ssrOnly'`, `'none'` | runs | runs |
 | `'cbsi'` | skipped | skipped |
 
 - `'none'` means no motion-correction step. Both regressions still run with `'none'` unless you turn them off with `useAux = false`

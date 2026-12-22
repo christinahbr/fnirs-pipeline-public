@@ -38,6 +38,11 @@
 %   paramOverrides    struct of further parameter overrides for this run (default none)
 %   shortChannels     short-channel regression: 'auto' = use short channels when the probe has them, 'yes' = always (error for a scan that has
 %                     none), 'no' = never, '' (default) = the parameter set's ssr.doSSR (default 'auto')
+%   ssrVersions       run the whole study once per short-channel regressor and write each version to its own subfolder of the
+%                     output folder, e.g. {'nearest','mean','pca'} writes <output>/ssr-nearest, <output>/ssr-mean and <output>/ssr-pca
+%                     (default {} = one run with the parameter set's ssr.regressor). Every other setting is the same in each version, so
+%                     the versions differ only in how the scalp signal is built. Each version reruns every step, so the run takes that
+%                     many times as long. out.versions holds each version's output; the other fields of out are the first version's.
 %   folders           names of top-level (group or subject) folders to process (default: all starting with dataprefix)
 %   triggers          corrected triggers from triggerReport: 'auto' (default) = use triggers.csv in triggerReport's default output
 %                     folder (rawdir/trigger_check, or rawdir/derivatives/trigger-check for BIDS) if it exists; a path to a triggers.csv
@@ -66,6 +71,7 @@
 % optodes were attached, and a warning at the end flags a study in which most short-channel recordings failed the channel screen.
 function out = preprocessStudy(cfg)
     cfg = withDefaults(cfg);
+    if ~isempty(cfg.ssrVersions), out = runSsrVersions(cfg); return, end
     if ~isempty(cfg.shortChannels)
         modes = struct('auto', 'auto', 'yes', true, 'no', false);
         sc = lower(char(cfg.shortChannels));
@@ -171,7 +177,7 @@ function cfg = withDefaults(cfg)
     if ~isempty(miss), error('preprocessStudy:missing', 'cfg is missing: %s', strjoin(miss, ', ')); end
     def = struct('numaux', 0, 'motionCorr', [], 'trim', 1, 'trimTimes', [], 'compInfo', {{'0'; '0'; '0'; '0'; '0'; '0'}}, ...
                  'datasetName', '', 'paramOverrides', struct(), 'shortChannels', '', 'folders', {{}}, 'allowCountMismatch', false, ...
-                 'device', 0, 'layout', 'auto', 'groupColumn', 'group', 'scanList', [], 'planOnly', false, 'useAux', true, 'outputDir', '', 'overwrite', false, 'triggers', 'auto');
+                 'device', 0, 'layout', 'auto', 'groupColumn', 'group', 'scanList', [], 'planOnly', false, 'useAux', true, 'outputDir', '', 'overwrite', false, 'triggers', 'auto', 'ssrVersions', {{}});
     f = fieldnames(def);
     for k = 1:numel(f)
         if ~isfield(cfg, f{k}), cfg.(f{k}) = def.(f{k}); end
@@ -372,6 +378,26 @@ function s = ssrState(P)
 end
 function out = iif(c, a, b), if c, out = a; else, out = b; end, end
 
+% ssrVersions: one full run per short-channel regressor, each in <output>/ssr-<regressor>. The rest of cfg is unchanged.
+function out = runSsrVersions(cfg)
+    v = cellstr(string(cfg.ssrVersions)); v = lower(strtrim(v(:)'));
+    if numel(unique(v)) < numel(v), error('preprocessStudy:ssrVersions', 'ssrVersions lists a regressor twice: %s', strjoin(v, ', ')); end
+    ok = {'nearest', 'correlated', 'mean', 'pca', 'tcca'}; bad = v(~ismember(v, ok));
+    if ~isempty(bad), error('preprocessStudy:ssrVersions', 'ssrVersions must name short-channel regressors (%s); got %s', strjoin(ok, ', '), strjoin(bad, ', ')); end
+    if strcmpi(char(cfg.shortChannels), 'no'), error('preprocessStudy:ssrVersions', 'ssrVersions needs short-channel regression, but shortChannels is "no"'); end
+    if isempty(cfg.shortChannels)
+        P0 = pipelineParams(cfg.datasetName, cfg.paramOverrides);
+        if islogical(P0.ssr.doSSR) && ~P0.ssr.doSSR, error('preprocessStudy:ssrVersions', 'ssrVersions needs short-channel regression, but the parameter set has ssr.doSSR = false'); end
+    end
+    root = outRoot(cfg, isBids(cfg)); out = struct('versions', struct());
+    for k = 1:numel(v)
+        c = cfg; c.ssrVersions = {}; c.outputDir = fullfile(root, ['ssr-' v{k}]); c.paramOverrides.ssr.regressor = v{k};
+        fprintf('\n\t ===== Short-channel version %d/%d: %s  ->  %s\n', k, numel(v), v{k}, c.outputDir);
+        o = preprocessStudy(c); out.versions.(v{k}) = o;
+        if k == 1, f = fieldnames(o); for j = 1:numel(f), out.(f{j}) = o.(f{j}); end, end
+    end
+    out.ssrVersions = v;
+end
 function r = outRoot(cfg, bids)
     if ~isempty(cfg.outputDir), r = cfg.outputDir;
     elseif bids, r = fullfile(cfg.rawdir, 'derivatives', 'fnirs-pipeline');

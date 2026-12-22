@@ -32,10 +32,17 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
 4. **Motion correction** (`motionCorrection.method`). The wording for each method:
    - **wavelet** (default): the text above.
    - **tpca**: "motion artifacts were corrected with targeted principal component analysis within motion-flagged segments (Yücel et al.,
-     2014), removing components that explained up to 90% of the variance; segments were flagged on unfiltered optical density (5 SD or
-     2 optical-density units within 1 s, with 1 s around each artifact)".
+     2014), removing components that explained up to 97% of the variance, with up to three passes; segments were flagged on unfiltered
+     optical density (5 SD or 2 optical-density units within 1 s, with 1 s around each artifact)".
    - **tddr**: "motion artifacts were corrected with temporal derivative distribution repair on unfiltered optical density (Fishburn
      et al., 2019), using the authors' reference implementation".
+   - **spline**: "motion artifacts were corrected with spline interpolation (Scholkmann et al., 2010; p = 0.99) within segments flagged
+     on unfiltered optical density (5 SD or 2 optical-density units within 1 s, with 1 s around each artifact)".
+   - **splineSG**: "motion artifacts were corrected with spline interpolation and Savitzky-Golay filtering (Jahani et al., 2018;
+     p = 0.99, 10-s frame), with the method's own baseline-shift detector".
+   - **splineWavelet**: "motion artifacts were corrected with spline interpolation (Scholkmann et al., 2010; p = 0.99) within segments
+     flagged on unfiltered optical density (5 SD or 2 optical-density units within 1 s, with 1 s around each artifact), followed by
+     wavelet filtering (Molavi & Dumont, 2012; 1.5 times the interquartile range), as recommended by Di Lorenzo et al. (2019)".
    - **spatialPC**: "the global component was removed with a principal component spatial filter (Zhang, Noah & Hirsch, 2016; Gaussian
      kernel, sigma = 50 degrees of arc), applied after conversion to HbO and HbR".
    - **cbsi**: "motion artifacts were corrected with correlation-based signal improvement (Cui, Bray & Reiss, 2010) after conversion to
@@ -59,7 +66,10 @@ highlighted parts depend on your data and settings. Each highlighted part has a 
    methods reduced these signals and how the limitations are discussed, so name the limitation in the Discussion.
 9. **Partial pathlength factor and units** (`ppf`). The default is 6 for both wavelengths. The `oxy` and `deoxy` outputs are
    concentration changes in mol/L, because Prahl's extinction coefficients are per cm per mol/L and the code uses the probe's distance
-   unit. Multiply by 10^6 to report µM. Yücel et al. (2021) ask for units to be stated.
+   unit. Multiply by 10^6 to report µM. Yücel et al. (2021) ask for units to be stated. Yücel et al. (2021) also define the differential
+   and partial pathlength factors as different quantities. The value 6 is an adult differential pathlength factor (Duncan et al., 1995)
+   with no partial-volume correction, so one possible wording is "partial pathlength factor 6, an adult differential pathlength factor
+   with no partial-volume correction (Duncan et al., 1995)".
 10. **Analysis windows** (your own analysis). Keep the sentence only if you cut windows from the preprocessed recording, and give your
     own distance from the edges.
 11. **HbO only** (your own analysis). Keep the sentence if your analyses use HbO only. Yücel et al. (2021) ask for both HbO and HbR, or
@@ -78,6 +88,41 @@ Full references for the other citations are in [Parameters, options and sources]
 </details>
 
 Report any setting you changed.
+
+## Other things to report
+
+- **How much data motion affected.** The quality report (`qcReport`) gives `motion_flag_frac`, the share of samples flagged as motion
+  in each channel. One option is the median and range across scans, separately for each condition (for example watching and talking).
+  If you excluded flagged samples, report the share excluded. Yücel et al. (2021) ask for the amount of data left after motion handling.
+- **How much the regressions removed.** `auxInfo.medianR2` and the short-channel fields in `ssrInfo` give the share of variance the
+  accelerometer and short-channel regressions removed.
+- **Speaking.** In conversation, speaking moves the jaw and the temporal muscles and can change breathing and blood CO2. Yücel et al.
+  (2021) name speaking among the tasks that cause motion artifacts and systemic changes. If your study includes talking, I suggest
+  saying how these were handled (for example short-channel regression, accelerometer regression, or comparisons between talking and
+  listening) and naming what remains as a limitation.
+
+- **Thresholds and where they came from.** Channel-quality and motion thresholds are often set without a test (Klein, 2024; Gerloff et
+  al., 2024; Guglielmini et al., 2026), and only 32% of the studies Gerloff et al. reviewed said how bad channels were detected. I suggest
+  reporting each threshold with its source and, for any threshold a result might depend on, the result under a second value.
+- **Rest recordings.** For rest scans, I suggest reporting the length, whether eyes were open or closed, and the instructions. In 32 rest
+  studies reviewed by Bray et al. (2025), 28% did not give the length and 63% did not say what participants did with their eyes.
+- **Rounding.** Cheng et al. (2026) give rules for rounding estimates, confidence intervals and p-values in optical imaging papers.
+
+Full citations are in [Parameters](PARAMETERS.md).
+
+## Main text or supplement
+
+This is one way to split the reporting; journals differ.
+
+| Main text | Supplement |
+|---|---|
+| Device, sampling rate, channel counts and distances | Settings left at their defaults, listed in full |
+| Bad-channel rules and channels kept (averages and range) | Channels kept for each channel, and scans or participants excluded, with reasons |
+| Motion correction method, with its settings | Motion flag shares by scan and condition, and how much the regressions removed |
+| Band, filter type and orders | Results in other bands, if you checked them |
+| Short-channel and accelerometer regression, or the reason they were not used | Short-channel distances used for each long channel |
+| Pathlength factor, units and the chromophore analyzed | Results for the other chromophore (usually HbR) |
+| The order of the steps, or the pipeline figure | |
 
 > [!CAUTION]
 > Two errors appear in published methods sections that describe this bad-channel screen, so check your wording against the code:
@@ -100,6 +145,7 @@ I strongly encourage reporting the channels in each region of interest by their 
 | 10-10 name of each source and detector | `probeInfo.probes.labels_s` and `probeInfo.probes.labels_d` in the `*_probeInfo.mat` file that NIRx saves in the scan's raw folder. The montage folder has the same information in `Standard_probeInfo.mat`. |
 | Estimated MNI coordinates | `channel_mnicoords.csv`, with one row per channel in the same order. The pipeline writes this file when a `digpts.txt` file was found, and `mniTableMaker.m` makes the same table from a montage folder. |
 | Picture of the montage | NIRSite, or the image and PDF files in the montage folder |
+| Head model used for the coordinates | Name the atlas and head model (for example Colin27 or the SPM12/ICBM152 head) and say whether positions were measured on each person or taken from a template. Schroeder et al. (2023) ask for the atlas, the landmark system and the head model; Yücel et al. (2021) ask authors to name the atlas and acknowledge its limits. |
 | Number of participants who kept each channel | `QAreport_allch_channelskept.csv`, from `channelLossOnly.m` |
 
 This code makes one table with the channel number and the 10-10 position of every channel:

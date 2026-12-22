@@ -40,14 +40,13 @@
     "bandpassHz": []
   },
   "motionCorrection": {
-    "note": "method: \"wavelet\" (default), \"tpca\", \"tddr\", \"spatialPC\", \"cbsi\", \"ssrOnly\" or \"none\". waveletIQR applies to \"wavelet\", tpca to \"tpca\" and spatialPCSigmaDeg to \"spatialPC\".",
+    "note": "method: \"wavelet\" (default), \"tpca\", \"tddr\", \"spline\", \"splineSG\", \"splineWavelet\", \"spatialPC\", \"cbsi\", \"ssrOnly\" or \"none\". waveletIQR applies to \"wavelet\" and \"splineWavelet\", splineP to \"spline\", \"splineSG\" and \"splineWavelet\", splineSGFrame_s to \"splineSG\", tpca to \"tpca\" and spatialPCSigmaDeg to \"spatialPC\".",
     "method": "wavelet",
     "spatialPCSigmaDeg": 50,
     "waveletIQR": 1.5,
     "tpca": {
-      "variance": 0.9,
-      "mode": "channel",
-      "rule": "upto"
+      "nSV": 0.97,
+      "maxIter": 3
     }
   },
   "ppf": [

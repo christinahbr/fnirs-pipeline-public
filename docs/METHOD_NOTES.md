@@ -20,6 +20,40 @@ For ISC (inter-subject correlation) and partner-coupling analyses, I recommend t
 
 The [edge checks](OPTIONAL_ISC_CHECKS.md#edge-checks-iscedgesensitivity-and-dyadedgesensitivity) run items 1, 3, 4 and 5 for group ISC and partner coupling.
 
+## Order of the steps
+
+The pipeline corrects motion in optical density, then filters the optical density, then regresses out accelerometer and short-channel
+signals, and only then converts to HbO and HbR. Published studies differ on two points:
+
+- **Motion correction before filtering.** Cooper et al. (2012), Brigadoi et al. (2014), Yücel et al. (2014) and Di Lorenzo et al.
+  (2019) corrected motion before the bandpass filter, as this pipeline does. Fishburn et al. (2019) ran TDDR on optical density before
+  conversion. Al-Omairi et al. (2023) also corrected motion in optical density first.
+- **Filtering before or after conversion to HbO and HbR.** Cooper et al. (2012), Brigadoi et al. (2014) and Di Lorenzo et al. (2019)
+  filtered optical density and then converted, as this pipeline does. Al-Omairi et al. (2023) converted first and filtered the
+  concentrations, and the processing figure in Yücel et al. (2021, Fig. 3) also places the conversion before filtering. Conversion is a
+  linear combination of the two wavelengths of the same channel, and Pinti et al. (2019) found no significant difference between
+  filtering optical density and filtering concentrations.
+- **Short-channel regression in optical density.** Yücel et al. (2015), Gagnon et al. (2012) and von Lühmann et al. (2020) regressed
+  short channels from HbO and HbR, inside a GLM. This pipeline regresses each wavelength's optical density on the same wavelength of the
+  short channel before conversion, because the analyses are not GLMs. None of these papers compared the two.
+- **CBSI** works on HbO and HbR, so with `'cbsi'` the pipeline converts first (with the bandpass inside the conversion) and then
+  corrects. Brigadoi et al. (2014) used the same order. Al-Omairi et al. (2023) ran CBSI on unfiltered concentrations and filtered
+  afterwards.
+
+Full references are in [Parameters, options and sources](PARAMETERS.md#references-all-checked-doi-resolved-on-crossref-unless-noted)
+and on the [Motion detection and correction](MOTION.md) page.
+
+## Removing the global signal
+
+The global signal is the part of the signal shared across the montage. The pipeline offers one way to remove it, the spatial PC filter (`'spatialPC'`; Zhang, Noah & Hirsch, 2016), and the filter is not on by default. A second way, regressing the mean of all channels out of each channel, is not offered. Three checks shaped these choices.
+
+- **Conversation data with short channels.** In hyperscanning recordings of conversations, the spatial PC filter removed far more of the HbO signal than short-channel regression did. The channels that lost the most to the filter were mostly not the channels that lost the most to short-channel regression, so most of what the filter removed was not the scalp signal that the short channels measure. Partner-synchrony maps agreed closely with and without short-channel regression, and much less closely with and without the global filter. The short channels themselves showed no synchrony specific to conversation partners. In these data, then, the global component carried signal shared between partners that the scalp signal did not explain.
+- **Video-watching data.** In the comparison of motion-correction methods ([Comparing motion-correction methods](MOTION.md#comparing-motion-correction-methods)), the part the spatial PC filter removed was the most correlated across viewers of any method, and ISC after the filter was about half of ISC with no correction. A part removed only because of artifacts should not correlate across people, who move at different times. As noted there, this test cannot say how much of the removed signal came from the brain.
+- **Published comparisons.** Klein et al. (2023) found that correction methods without short channels, the montage mean and a global-component filter, "tended to overcorrect the data", leaving negative correlations and negative responses in channels without activity. Both still improved on no correction. Yücel et al. (2021) note that removing a global component carries "the risk of removing brain activity".
+- **Montage-mean regression.** A montage that covers only part of the head, such as prefrontal and parietal cortex, does not record a whole-head signal, so the mean of its channels is not a global signal in the sense used for fMRI. Where short channels were recorded, scalp physiology is already removed by short-channel regression, and the mean of the remaining channels contains shared brain signal. Regressing the mean out would therefore remove part of the synchrony being measured. An effect that appears in channels across the montage can be described as not specific to one region.
+
+The spatial PC filter stays available for montages with wide head coverage. For data without short channels, one option these checks point to is reporting HbO without global removal, with HbR as a sensitivity analysis.
+
 ## Motion detection and correction
 
 Motion detection, the correction options, the removed options and a comparison of the methods are on their own page, [Motion detection and correction](MOTION.md).

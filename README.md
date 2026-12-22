@@ -32,6 +32,8 @@ The pipeline needs three MATLAB toolboxes:
 - [Statistics and Machine Learning Toolbox](https://www.mathworks.com/products/statistics.html)
 - [Wavelet Toolbox](https://www.mathworks.com/products/wavelet.html)
 
+The three spline motion corrections (`'spline'`, `'splineWavelet'` and `'splineSG'`) also need the [Curve Fitting Toolbox](https://www.mathworks.com/products/curvefitting.html). No other step uses it.
+
 ## Quick start
 
 Steps you can skip are marked **Recommended** or **Optional**.
@@ -83,18 +85,21 @@ Steps you can skip are marked **Recommended** or **Optional**.
    The pipeline has **only been tested on two NIRx systems, NIRScout and NIRSport2.** For any other system, I suggest
    checking the output of one scan closely before a full run (step 6).
 
-   When you press Run, seven pop-ups open one after another. The table shows each pop-up's
+   When you press Run, up to ten pop-ups open one after another. The first option in each list reads "Default (...)", with the value the run uses if you keep it. The values come from `settings/defaults.json`, or from your overrides file if it changes them. The table shows each pop-up's
    question, its default and the suggested choice for a first run, and the notes under the table say when another choice helps. Pressing Cancel in any pop-up stops the run before
    anything is processed.
 
    | Pop-up | Question | Default | Suggested choice |
    |---|---|---|---|
    | Study Info | Four fields: a folder prefix, subjects per group, scans per subject, and the path of your study's overrides file | blank, 1, 1, blank | Enter subjects per group (1 for single subjects, 2 for dyads) and scans per subject for your study, and the path of the overrides file from step 4. Leave the prefix blank to use every folder. |
-   | Motion correction | Which motion-correction method to use | Wavelet | Keep Wavelet. The other methods are described in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
-   | Short channels | Whether to remove the scalp signal recorded by short channels | Use the study setting | Keep "Use the study setting". Unless your overrides file changes the setting, short channels are used whenever the montage selected in the recording software lists them. **The pipeline cannot tell whether they were plugged in.** If your montage lists short channels but they were not plugged in, choose No. |
-   | Device | Which system or file type made the recordings | Detect from the files | Keep "Detect from the files". |
+   | Motion correction | Which motion-correction method to use | Default (Wavelet) | Keep the default. The other methods are described in [Motion detection and correction](docs/MOTION.md#motion-correction-options). |
+   | Bandpass | Which frequencies to keep | Default (0.008-0.2 Hz) | Keep the default. The list also offers 0.005-0.15 Hz and 0.01-0.5 Hz, and you can type in another band ([Choosing a bandpass](docs/CHOOSING_A_BANDPASS.md)). |
+   | Short channels | Whether to remove the scalp signal recorded by short channels | Default (Automatic) | Keep the default. Unless your overrides file changes the setting, short channels are used whenever the montage selected in the recording software lists them. **The pipeline cannot tell whether they were plugged in.** If your montage lists short channels but they were not plugged in, choose No. |
+   | Short-channel method | How the scalp signal is built from the short channels (not asked when short-channel regression is off) | Default (Nearest short channel) | Keep the default. The last option writes three versions side by side (nearest, average and principal components), each in its own subfolder of the output folder. |
+   | Accelerometers | Whether to regress accelerometer and gyroscope motion out of the signal | Default (Yes, when the recording has accelerometer data) | Keep the default. |
+   | Device | Which system or file type made the recordings | Default (Detect from the files) | Keep the default. |
    | Compile data info | Whether to combine all scans into one `.mat` file, and whether to write a report of removed channels | 0 (no) for both | Keep the defaults. You can do either later with `compileOnly.m` or `channelLossOnly.m`. |
-   | Trimming | Whether to cut the start of each recording | No trim | Keep "No trim", and cut your analysis windows after preprocessing. |
+   | Trimming | Whether to cut the start of each recording | Default (No trim) | Keep the default, and cut your analysis windows after preprocessing. |
    | Folder window | Where your data are | nothing | Pick the folder that holds all your data. |
 
    <details>
@@ -103,6 +108,9 @@ Steps you can skip are marked **Recommended** or **Optional**.
    - **Study Info:** A prefix helps when the data folder also holds folders that are not data (for example `probes/` or `QC/`). The compile step also needs a prefix.
    - **Motion correction:** Targeted PCA changes the data only inside motion-flagged segments. The spatial PC filter removes the part of the signal shared across the whole head, and needs channel coordinates and wide head coverage. No correction gives an uncorrected version to compare against. See [Comparing motion-correction methods](docs/MOTION.md#comparing-motion-correction-methods).
    - **Short channels:** I recommend recording and using short channels whenever possible ([Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md)). Choose No when the montage defines short channels but the short-channel optodes were not attached. Choose Yes when every scan should have short channels. A scan without them is then not processed: the scan gets an error, no output is saved for that scan, and the other scans continue. The error appears in the Command Window during the run, and the scan is listed again under `Scans with errors` at the end. With Automatic, such a scan is processed without the regression, with no error, and the reason is recorded in the scan's `ssrInfo`.
+   - **Bandpass:** The 0.01-0.5 Hz band is the most common in published fNIRS work, and the 0.005-0.15 Hz band keeps slower signals. Running a second band as a sensitivity check is one option, because the choice changes how much slow drift and fast noise stay in the data ([Choosing a bandpass](docs/CHOOSING_A_BANDPASS.md)).
+   - **Short-channel method:** The published options are compared in [Short channels and accelerometers](docs/SHORT_CHANNELS_AND_ACCELEROMETERS.md). The side-by-side option takes three times as long.
+   - **Accelerometers:** No gives a version without accelerometer regression to compare against.
    - **Device:** Choosing a system yourself makes the pipeline use one reader, for example `.snirf` only when a folder also holds a `.nirs` file.
    - **Compile data info:** Compiling puts every scan into one file for group analyses. The channel report shows how many channels each subject lost.
    - **Trimming:** Trimming helps when a long stretch before the task (for example a recording left running for minutes before the task started) is unlike the rest, because several steps use the whole recording. Leave at least 10 s before the first trigger ([Trimming](docs/RUNNING.md#trimming)).

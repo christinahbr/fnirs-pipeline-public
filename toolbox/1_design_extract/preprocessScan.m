@@ -115,6 +115,7 @@ function status = preprocessScan(scanfolder, outpath, saveName, cfg, P, sInfo)
     % 4) motion correction, bandpass, SSR, Hb conversion (all settings from the parameter set)
     motionCorr = cfg.motionCorr;
     if isempty(motionCorr), motionCorr = P.motionCorrection.method; end
+    if ischar(motionCorr) || isstring(motionCorr), pipelineParamsUsed.motionCorrection.method = char(motionCorr); end   % the saved settings name the method that ran (before 2026-12-21 they kept the parameter set's method when the run chose another)
     % Prefer the NATIVE-rate accelerometer/gyroscope channels of a SNIRF file next to the .nirs file; the .nirs copy is resampled to the
     % optical rate and loses brief movements. Falls back to the resampled copy if there is no SNIRF or no aux.
     auxForPipeline = aux;

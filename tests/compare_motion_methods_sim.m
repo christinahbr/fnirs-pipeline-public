@@ -10,8 +10,8 @@ SD = struct(); SD.Lambda = [760 850]; SD.SpatialUnit = 'mm'; SD.nSrcs = N; SD.nD
 SD.SrcPos = [ch*10, zeros(N,2)]; SD.DetPos = SD.SrcPos + [30*ones(N,1), zeros(N,2)];
 SD.MeasList = [[ch ch ones(N,1) ones(N,1)]; [ch ch ones(N,1) 2*ones(N,1)]]; SD.MeasListAct = ones(nM,1); SD.MeasListVis = SD.MeasListAct;
 methods = {'none',7,struct(); 'wavelet',5,struct(); ...
-           'tPCA 0.9 upto',8,struct('pcaVariance',0.9,'pcaRule','upto'); 'tPCA 0.9 atleast',8,struct('pcaVariance',0.9,'pcaRule','atleast'); ...
-           'tPCA 0.8 atleast',8,struct('pcaVariance',0.8,'pcaRule','atleast'); 'tPCA 0.9 atleast global',8,struct('pcaVariance',0.9,'pcaRule','atleast','pcaMode','global')};
+           'tPCA 0.97 x3 (published)',8,struct('pcaNSV',0.97,'pcaMaxIter',3); 'tPCA 0.97 x1',8,struct('pcaNSV',0.97,'pcaMaxIter',1); ...
+           'tPCA 0.9 x3',8,struct('pcaNSV',0.9,'pcaMaxIter',3); 'tPCA 0.97 x5 (Homer3 default)',8,struct('pcaNSV',0.97,'pcaMaxIter',5)};
 nm = size(methods,1); acc = struct('falseFlag',zeros(nSeeds,1),'legacyFlagged',zeros(nSeeds,1),'rin',zeros(nSeeds,nm),'rout',zeros(nSeeds,nm),'ev',zeros(nSeeds,nm),'evm',zeros(nSeeds,nm),'cor',zeros(nSeeds,nm),'nu',zeros(nSeeds,nm));
 for sd = 1:nSeeds
     rng(100+sd);

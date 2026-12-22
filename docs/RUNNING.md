@@ -42,12 +42,13 @@ out = preprocessStudy(cfg);                                 % out.scans lists ev
 | `layout` | Chooses how the data are organized: `'bids'`, `'folders'` (nested folders) or `'list'` (a scan list). With `'auto'`, a folder with `dataset_description.json` or `sub-*` folders is read as BIDS and any other folder as nested folders. Setting `scanList` selects `'list'`. See [Data organization](DATA_ORGANIZATION.md). | `'auto'` |
 | `groupColumn` | For BIDS with dyads or larger groups, names the column of `participants.tsv` that gives each subject's group. | `'group'` |
 | `device` | 0 detects the device, 1 is NIRScout / NIRSport1, 2 is `.nirs`, and 3 is `.snirf`. | 0 |
-| `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'tddr'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](MOTION.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
+| `motionCorr` | Names the method: `'wavelet'`, `'tpca'`, `'tddr'`, `'spline'`, `'splineSG'`, `'splineWavelet'`, `'spatialPC'`, `'cbsi'`, `'ssrOnly'` or `'none'` ([Motion correction options](MOTION.md#motion-correction-options)). Numbers are not accepted. | the study setting (`motionCorrection.method`, default `'wavelet'`) |
 | `shortChannels` | Takes `''` (the study setting), `'auto'`, `'yes'` or `'no'`. | `''` |
 | `useAux` | Turns accelerometer regression on (`true`) or off (`false`). | `true` |
 | `datasetName` | Gives the path of the study's overrides `.json` file to apply (or a folder name in `settings/`, such as `example_study`). | `''` (the defaults in `settings/defaults.json`) |
 | `paramOverrides` | Holds other settings for this run, for example `struct('bandpass', struct('hz', [0.01 0.5]))`. | none |
 | `outputDir` | Sets where outputs go. | inside `rawdir` |
+| `ssrVersions` | Runs the study once for each listed short-channel regressor and writes each version to its own subfolder of the output folder. `{'nearest','mean','pca'}` writes `ssr-nearest`, `ssr-mean` and `ssr-pca`. Every other setting is the same in each version, and each version reruns every step, so the run takes that many times as long. See [Short channels and accelerometers](SHORT_CHANNELS_AND_ACCELEROMETERS.md). | `{}` (one run with `ssr.regressor`) |
 | `overwrite` | Redoes scans that already have output. | `false` |
 | `allowCountMismatch` | Processes the data even if the folders do not match the design. | `false` |
 | `folders` | Limits processing to these group / subject folders. | all |

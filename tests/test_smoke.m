@@ -67,10 +67,21 @@ fail = fail + check(startsWith(string(o.scans.status{2}), "error") && contains(o
 R = makeSolo(fullfile(tmp, 'popup'), 2);
 writeText(fullfile(tmp, 'popup_trim.csv'), sprintf('scan1\n100\n200\n'));
 runWithDialogs(fullfile(root, 'toolbox', 'runNIRSPreproc.m'), {}, ...
-    {{'SIM'; '1'; '1'; ''}, 1, 2, 1, {''; ''; ''; ''; ''; ''}, 5, R, {'popup_trim.csv', [tmp filesep]}}, here);   % 1 = wavelet (first in the method list since methods are named)
+    {{'SIM'; '1'; '1'; ''}, 1, 1, 2, 1, 1, 1, {''; ''; ''; ''; ''; ''}, 5, R, {'popup_trim.csv', [tmp filesep]}}, here);   % every list at its Default except short channels (2 = automatic) and trimming (5)
 L = load(fullfile(R, 'PreProcessedFiles', 'SIM_02', 'SIM_02_preprocessed.mat'), 't', 'ssrInfo', 'pipelineParamsUsed');
 fail = fail + check(numel(L.t) == n - 200 + 1 && strcmp(L.ssrInfo.method, 'ssr_on_OD') && strcmp(L.pipelineParamsUsed.motionCorrection.method, 'wavelet'), ...
     'pop-up (runNIRSPreproc): every dialog answered in order (compile fields left blank); wavelet, short channels automatic, trim from a spreadsheet');
+R = makeSolo(fullfile(tmp, 'popup2'), 1);   % the other new pop-up choices: a listed band, a typed band, short-channel versions side by side, no accelerometers
+runWithDialogs(fullfile(root, 'toolbox', 'runNIRSPreproc.m'), {}, {{'SIM'; '1'; '1'; ''}, 2, 3, 2, 5, 2, 1, {''; ''; ''; ''; ''; ''}, 1, R}, here);
+ok = true; for v = {'nearest', 'mean', 'pca'}
+    f = fullfile(R, 'PreProcessedFiles', ['ssr-' v{1}], 'SIM_01', 'SIM_01_preprocessed.mat'); ok = ok && isfile(f);
+    if ok, L = load(f, 'pipelineParamsUsed', 'ssrInfo'); ok = isequal(L.pipelineParamsUsed.bandpass.hz(:)', [0.01 0.5]) && strcmp(L.ssrInfo.regressor, v{1}) && strcmp(L.pipelineParamsUsed.motionCorrection.method, 'tpca'); end
+end
+fail = fail + check(ok, 'pop-up (runNIRSPreproc): targeted PCA, the 0.01-0.5 Hz band and three short-channel versions each in its own folder');
+R = makeSolo(fullfile(tmp, 'popup3'), 1);
+runWithDialogs(fullfile(root, 'toolbox', 'runNIRSPreproc.m'), {}, {{'SIM'; '1'; '1'; ''}, 1, 4, {'0.02'; '0.1'}, 4, 2, 1, {''; ''; ''; ''; ''; ''}, 1, R}, here);
+L = load(fullfile(R, 'PreProcessedFiles', 'SIM_01', 'SIM_01_preprocessed.mat'), 'pipelineParamsUsed', 'ssrInfo');
+fail = fail + check(isequal(L.pipelineParamsUsed.bandpass.hz(:)', [0.02 0.1]) && ~strcmp(L.ssrInfo.method, 'ssr_on_OD'), 'pop-up (runNIRSPreproc): a typed band; short channels off skips the short-channel method question');
 R = makeSolo(fullfile(tmp, 'manual'), 2);
 runWithDialogs(fullfile(root, 'toolbox', 'helperScripts', 'manualPreProc.m'), {'rawdir', R; 'scansPerSubject', 1; 'compile', 0; 'chanCheck', 0; 'numscans', 1; 'motionCorr', 'none'}, {}, here);
 fail = fail + check(isfile(fullfile(R, 'PreProcessedFiles', 'SIM_01', 'SIM_01_preprocessed_nonoisych.mat')), 'manualPreProc: runs with the settings typed at the top');

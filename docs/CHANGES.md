@@ -33,6 +33,7 @@ removed. That check does not separate the MATLAB version from the code.
 | Problem in the old code | Now |
 |---|---|
 | Short-channel regression did nothing. `hmrSSR` was called with its default "task" mode and no stimulus onsets, so `hmrSSR` returned the data unchanged. Data preprocessed with short-channel regression in the old code were not actually corrected. | Short-channel regression runs over the whole recording, using each long channel's nearest short channel. |
+| Outputs made with this pipeline before 2026-12-21 saved the parameter set's motion-correction method in `pipelineParamsUsed`, even when the run chose another method (in the pop-up, in `motionCorr` or as a function argument). The data were corrected with the chosen method; only the saved record was wrong. | The saved settings name the method that ran. For older outputs, the method chosen for the run is the one that was applied. |
 | Short channels already flagged as bad were still used as regressors. | Bad short channels are skipped. If none is usable, the regression is skipped and the reason is recorded in `ssrInfo`. |
 | `removeBadChannels` looped over both wavelengths as if they were separate channels, so a gap in the second wavelength could flag the wrong channel. | Loops over channels and checks both wavelengths. Results are identical on data without gaps. |
 | Exact-zero light intensity (a detector dropout) became infinite optical density. The old code replaced each infinite value with a neighboring one, but crashed if the first sample was zero. | Exact zeros are treated as missing, like saturation. Small negative readings, which are normal noise in some files, are left alone. |
@@ -65,8 +66,12 @@ removed. That check does not separate the MATLAB version from the code.
 | Accelerometer / gyroscope regression runs where the recording has that data ([Method notes](METHOD_NOTES.md)). | on when data exist |
 | Motion flags come from the Homer motion detector at fNIRSpreProcessing's thresholds, run on unfiltered optical density. They are for quality control and sensitivity analyses only. | on (flags only) |
 | Each scan gets a quality report (`qcReport`), and the study gets a summary (`compileQCReports`). | on |
-| Targeted PCA motion correction (`'tpca'`) is a corrected version of the old PCA option, which was removed. | available, not used |
+| Targeted PCA motion correction (`'tpca'`) follows Yücel et al. (2014) and Homer3: 97% of the variance, up to three passes. Until 2026-12-21 the option was the toolbox's own variant (90%, one pass, per channel). | available, not used |
+| Spline + Savitzky-Golay motion correction (`'splineSG'`; Jahani et al., 2018), ported from Homer3; needs the Curve Fitting Toolbox (added 2026-12-21). | available, not used |
+| Temporally embedded CCA (`ssr.regressor` "tcca"; von Lühmann et al., 2020), ported from Homer3 (added 2026-12-21). | available, not used |
+| `ssrVersions` writes one version of the study per short-channel regressor side by side, for example nearest, mean and principal components, each in its own output subfolder (added 2026-12-21). | off |
 | TDDR motion correction (`'tddr'`; Fishburn et al., 2019) runs the authors' reference code (added 2026-12-19). | available, not used |
+| Spline motion correction (`'spline'`; Scholkmann et al., 2010) and spline followed by wavelet (`'splineWavelet'`; Di Lorenzo et al., 2019) use Homer2's spline code and need the Curve Fitting Toolbox (added 2026-12-21). | available, not used |
 | Robust correlation for ISC (`isc.robust`) is AnalyzIR's `robust_corrcoef2`, ported exactly. | available, off |
 | Motion censoring for ISC (`isc.motionCensor`, `motionCensorMask` + `iscCensored`) is available (see [Motion censoring as a sensitivity analysis](OUTPUTS.md#motion-censoring-as-a-sensitivity-analysis)). | available, off |
 | ISC diagnostics include a band comparison (`iscBandDiagnostic`) and edge-handling checks (`iscEdgeSensitivity`, `dyadEdgeSensitivity`); see [Optional ISC checks](OPTIONAL_ISC_CHECKS.md). | analysis tools |

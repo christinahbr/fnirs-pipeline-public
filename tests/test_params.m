@@ -41,6 +41,10 @@ function test_params()
     % motion-correction methods are chosen by name (2026-12-07); numbers are not accepted
     [c5, n5] = motionCorrMethod('Wavelet'); [c8, n8] = motionCorrMethod('tpca'); [c9, n9] = motionCorrMethod('TDDR');
     fail = fail + check(c5 == 5 && strcmp(n5, 'wavelet') && c8 == 8 && strcmp(n8, 'tpca') && c9 == 9 && strcmp(n9, 'tddr'), 'method names are recognized (case-insensitive)');
+    [c10, n10] = motionCorrMethod('spline'); [c11, n11] = motionCorrMethod('splineWavelet');
+    fail = fail + check(c10 == 10 && strcmp(n10, 'spline') && c11 == 11 && strcmp(n11, 'splineWavelet'), 'spline and splineWavelet are recognized');
+    [c12, n12] = motionCorrMethod('splineSG'); fail = fail + check(c12 == 12 && strcmp(n12, 'splineSG'), 'splineSG is recognized');
+    fail = fail + check(P0tp(), 'tpca defaults are the published settings (0.97, 3 passes)');
     P0 = pipelineParams(); fail = fail + check(strcmp(P0.motionCorrection.method, 'wavelet') && ~isfield(P0.motionCorrection, 'motionCorrCode'), 'default method is wavelet; no numeric setting');
     try, motionCorrMethod(5); ok = false; catch ME, ok = strcmp(ME.identifier, 'motionCorrMethod:number'); end
     fail = fail + check(ok, 'a method given as a number is an error');
@@ -55,3 +59,7 @@ function test_params()
     if fail == 0, fprintf('ALL PARAMETER TESTS PASSED\n'); else, error('%d test(s) failed', fail); end
 end
 function f = check(ok, msg), if ok, fprintf('  [PASS] %s\n', msg); f = 0; else, fprintf('  [FAIL] %s\n', msg); f = 1; end, end
+
+function ok = P0tp()
+    P = pipelineParams(); ok = P.motionCorrection.tpca.nSV == 0.97 && P.motionCorrection.tpca.maxIter == 3 && ~isfield(P.motionCorrection.tpca, 'mode');
+end

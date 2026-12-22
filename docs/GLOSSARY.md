@@ -28,7 +28,7 @@ This page is part of the [fnirs-pipeline guide](../README.md#pages). The other p
 | Systemic signal | A change in blood flow from the body as a whole (heartbeat, breathing, blood pressure) rather than from brain activity. |
 | Modified Beer-Lambert law | The formula that converts changes in optical density into changes in HbO and HbR. |
 | Extinction coefficient | How strongly HbO or HbR absorbs light at a given wavelength. The conversion uses this value. |
-| PPF (partial pathlength factor) | How much longer than the source-detector distance the light's path through the head is. The conversion uses this factor (6 here). |
+| PPF (partial pathlength factor) | How much longer than the source-detector distance the light's path is inside the region where absorption changes. The partial pathlength factor equals the DPF (differential pathlength factor, the same ratio for all the tissue the light passes through) times a partial-volume factor. The conversion uses 6, which is an adult DPF with the partial-volume factor set to 1 ([Parameters](PARAMETERS.md)). |
 | SCI (scalp coupling index) | Measures how clearly the heartbeat shows in a channel, as a check that the optode touches the skin. |
 | ROI | A region of interest is the set of channels you analyze together. |
 | LSL | Lab Streaming Layer is software that sends task markers to the recording. |
